@@ -105,7 +105,6 @@
 :where(
   .basalte-button,
   .basalte-icon-button,
-  .basalte-fab,
   .basalte-segmented__item,
   .basalte-tab,
   .basalte-switch,
@@ -165,47 +164,6 @@
 
 .basalte-icon-button[data-variant='secondary']:hover:not(:disabled) {
   background: var(--panel-color-fill);
-}
-
-/* Le bouton posé sur l’aperçu : un plein à l’encre, en pilule, et la seule
-   ombre que porte un bouton — parce qu’il flotte au-dessus du site. */
-.basalte-fab {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: var(--panel-space-sm);
-  height: var(--panel-control-md);
-  min-width: var(--panel-control-md);
-  padding: 0 var(--panel-space-md);
-  border: 1px solid var(--panel-color-solid);
-  border-radius: var(--panel-radius-full);
-  background: var(--panel-color-solid);
-  color: var(--panel-color-on-solid);
-  font-family: inherit;
-  font-size: var(--panel-text-label);
-  font-weight: 500;
-  line-height: 1;
-  white-space: nowrap;
-  box-shadow: var(--panel-shadow-md);
-  cursor: pointer;
-  transition:
-    background-color var(--panel-motion-fast) var(--panel-motion-ease),
-    border-color var(--panel-motion-fast) var(--panel-motion-ease);
-}
-
-.basalte-fab > svg {
-  width: var(--panel-control-mark);
-  height: var(--panel-control-mark);
-  flex-shrink: 0;
-}
-
-.basalte-fab:hover:not(:disabled) {
-  border-color: var(--panel-color-solid-hover);
-  background: var(--panel-color-solid-hover);
-}
-
-.basalte-fab[data-extended='true'] {
-  padding: 0 var(--panel-space-lg) 0 var(--panel-space-md);
 }
 
 /* L’attente circulaire, à la taille d’une icône : une piste et un arc, à la
@@ -498,7 +456,6 @@ textarea.basalte-input {
    la taille sous laquelle un téléphone agrandit la page à la saisie. */
 @media (pointer: coarse) {
   .basalte-button,
-  .basalte-fab,
   .basalte-segmented,
   .basalte-tab {
     min-height: var(--panel-control-touch);

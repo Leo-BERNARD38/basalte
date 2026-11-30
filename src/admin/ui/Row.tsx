@@ -13,11 +13,6 @@ type RowProps = Omit<ComponentProps<'button'>, 'type'> & {
   readonly hidden?: boolean | undefined
   readonly wrong?: boolean | undefined
   /**
-   * La ligne vit dans un menu. Elle y a la même forme que dans une colonne :
-   * l’attribut ne sert qu’à la feuille d’un écran qui voudrait l’y distinguer.
-   */
-  readonly pill?: boolean | undefined
-  /**
    * La poignée de déplacement. Elle se pose à côté du bouton, jamais dedans :
    * dnd-kit la rend focalisable, et un élément qu’on atteint au clavier ne peut
    * pas vivre à l’intérieur d’un autre — c’est ce qui rend le réordonnancement
@@ -31,7 +26,6 @@ export function Row({
   current,
   hidden,
   wrong,
-  pill,
   handle,
   className,
   children,
@@ -43,7 +37,6 @@ export function Row({
       data-current={current === true ? 'true' : undefined}
       data-hidden={hidden === true ? 'true' : undefined}
       data-wrong={wrong === true ? 'true' : undefined}
-      data-pill={pill === true ? 'true' : undefined}
     >
       {handle}
       <button

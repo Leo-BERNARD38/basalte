@@ -100,7 +100,7 @@ export function Section({
 
       {onRemove !== undefined && (
         <Group>
-          <Button variant="ghost" tone="danger" onClick={onRemove}>
+          <Button tone="danger" onClick={onRemove}>
             Supprimer la section
           </Button>
         </Group>

@@ -478,7 +478,8 @@ refuse. C'est depuis `examples/demo` ou un dépôt client qu'ils tournent.
   l'attribut exprès : l'ordre des feuilles dans `<head>` diffère entre `astro
   dev` et le build, et une spécificité plus haute gagne dans les deux (D199).
 - **Une media query ne lit pas un token.** Les trois classes de fenêtre du
-  panel — 600, 840 et 1200 pixels — sont écrites en clair dans ses feuilles,
+  panel — 600, 840, 1 200 et 1 320 pixels — sont écrites en clair dans ses
+  feuilles,
   et `lint` les tolère parce qu'elles sont dans une condition, pas dans une
   règle.
 - **Un composant nommé `Symbol` casse React.** Le runtime JSX lit
@@ -507,8 +508,9 @@ refuse. C'est depuis `examples/demo` ou un dépôt client qu'ils tournent.
   descendre sous la largeur de son texte et pousse le bouton hors de la
   colonne — c'est ce qui coupait « Retirer » dans un volet de 400 pixels.
 - **Le volet d'édition ne se démonte pas quand il devient une couche.** Sous
-  1 200 pixels, `.basalte-inspector` passe en `position: absolute; inset: 0`
-  dans son écran, jamais en `position: fixed` : une couche posée sur la fenêtre
+  1 320 pixels, `.basalte-inspector` devient un tiroir au bord de fin de son
+  écran — `position: absolute; inset: 0 0 0 auto; width: min(100%,
+  var(--panel-width-aside))` —, jamais en `position: fixed` : une couche posée sur la fenêtre
   couvrirait la barre d'application, où « Enregistrer » et « Mettre en ligne »
   vivent à la même place partout (D214). C'est aussi pourquoi ce n'est pas une
   `Modal` — elle démonte ce qu'elle contient, ce qui imposerait deux arbres

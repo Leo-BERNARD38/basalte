@@ -163,14 +163,20 @@ export function Stage({
           />
 
           {href !== undefined && (
+            // Un lien qui a l’allure du bouton discret de la barre : il mène
+            // ailleurs, il s’écrit donc `<a>`, et le dessin du bouton le suit.
             <a
-              className="basalte-preview-link"
+              className="basalte-button basalte-preview-link"
+              data-variant="ghost"
+              data-size="sm"
               href={href}
               target="_blank"
               rel="noopener"
             >
               <OpenInNew />
-              Ouvrir dans un onglet
+              <span className="basalte-preview-link__text">
+                Ouvrir dans un onglet
+              </span>
             </a>
           )}
         </div>

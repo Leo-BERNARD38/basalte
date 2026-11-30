@@ -1,15 +1,16 @@
-// L’écran « Compte » : l’apparence du panel, le mot de passe, les appareils
-// reconnus et le journal des connexions.
+// L’écran « Compte » : le mot de passe, les appareils reconnus, l’apparence du
+// panel et le journal des connexions.
 //
 // Ce qu’on vient y faire — changer un mot de passe, oublier un appareil —
-// tient en trois cartes, côte à côte. Le journal vient dessous, sur toute la
-// largeur, et ne montre que ses dernières lignes : il vaut plus qu’un
-// verrouillage, parce qu’il montre au client ce qui se passe sur son site,
-// mais deux cents lignes de « connexion » posées à côté du mot de passe
-// prenaient l’écran sans rien lui apprendre de plus que les dix premières.
+// tient en deux cartes, côte à côte, en tête de l’écran. L’apparence tient en
+// une ligne, sous elles. Le journal vient en dernier, sur toute la largeur, et
+// ne montre que ses dernières lignes : il vaut plus qu’un verrouillage, parce
+// qu’il montre au client ce qui se passe sur son site, mais deux cents lignes
+// de « connexion » posées à côté du mot de passe prenaient l’écran sans rien
+// lui apprendre de plus que les dix premières.
 //
-// L’apparence est le seul réglage qui ne parte pas au serveur : le mode et
-// la couleur sont ceux de cet appareil, comme la taille d’une police (D208).
+// L’apparence est le seul réglage qui ne parte pas au serveur : le mode est
+// celui de cet appareil, comme la taille d’une police (D208, D226).
 //
 // C’est aussi là qu’il apprend à qui écrire. Un client qui ne sait pas qui
 // appeler appelle quand même, et il appelle plus tard qu’il n’aurait dû : la
@@ -172,28 +173,6 @@ export function Account({
 
       <div className="basalte-account">
         <Card>
-          <Stack gap="lg">
-            <Stack gap="xs">
-              <Title role="title">Apparence</Title>
-              <Text tone="meta" role="label">
-                Réglée pour ce navigateur seulement.
-              </Text>
-            </Stack>
-
-            <Stack gap="xs">
-              <span className="basalte-label">Mode</span>
-              <Segmented
-                block
-                label="Le mode du panel"
-                value={appearance.mode}
-                items={PREFERENCES}
-                onChange={(mode) => onAppearance({ ...appearance, mode })}
-              />
-            </Stack>
-          </Stack>
-        </Card>
-
-        <Card>
           {/* Aucun bouton du panel n’est de type « submit » : la touche
               entrée vaut le bouton, et ne relance pas ce qui est parti. */}
           <form
@@ -300,18 +279,35 @@ export function Account({
 
             <Group gap="md">
               <Spacer />
-              <Button
-                variant="ghost"
-                busy={forgetting}
-                onClick={() => setAsked(true)}
-              >
+              <Button busy={forgetting} onClick={() => setAsked(true)}>
                 Oublier tous les appareils
               </Button>
             </Group>
           </Stack>
         </Card>
 
-        <Card className="basalte-account__journal">
+        <Card className="basalte-account__wide">
+          <div className="basalte-account__setting">
+            <Stack gap="xs">
+              <Title role="title">Apparence</Title>
+              <Text tone="meta" role="label">
+                Réglée pour ce navigateur seulement.
+              </Text>
+            </Stack>
+
+            <div className="basalte-account__mode">
+              <Segmented
+                block
+                label="Le mode du panel"
+                value={appearance.mode}
+                items={PREFERENCES}
+                onChange={(mode) => onAppearance({ ...appearance, mode })}
+              />
+            </div>
+          </div>
+        </Card>
+
+        <Card className="basalte-account__wide">
           <Stack gap="lg">
             <Stack gap="xs">
               <Title role="title">Journal de connexion</Title>
@@ -366,11 +362,7 @@ export function Account({
 
             {hiddenCount > 0 && (
               <Group>
-                <Button
-                  variant="ghost"
-                  size="sm"
-                  onClick={() => setWhole(true)}
-                >
+                <Button size="sm" onClick={() => setWhole(true)}>
                   Voir les {hiddenCount} précédentes
                 </Button>
               </Group>
@@ -388,10 +380,12 @@ export function Account({
         foot={
           <>
             <Spacer />
-            <Button variant="ghost" onClick={() => setAsked(false)}>
-              Annuler
-            </Button>
-            <Button variant="ghost" tone="danger" onClick={() => void forget()}>
+            <Button onClick={() => setAsked(false)}>Annuler</Button>
+            <Button
+              variant="primary"
+              tone="danger"
+              onClick={() => void forget()}
+            >
               Oublier
             </Button>
           </>

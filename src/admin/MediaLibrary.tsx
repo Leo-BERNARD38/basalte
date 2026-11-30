@@ -29,7 +29,7 @@ import { Field, TextField } from './ui/Field.js'
 import { Group, Spacer, Stack } from './ui/Layout.js'
 import { Modal } from './ui/Overlay.js'
 import { Banner, Card, CardBody, Empty } from './ui/Surface.js'
-import { Eyebrow, Mono, Text, Title } from './ui/Text.js'
+import { Eyebrow, Text, Title } from './ui/Text.js'
 import { Tabs } from './ui/Tabs.js'
 import { Search } from './ui/icons.js'
 
@@ -111,7 +111,7 @@ export function MediaLibrary({
         )}
 
         <span className="basalte-search">
-          <Search size={18} />
+          <Search />
           <TextField
             value={search}
             aria-label={
@@ -365,10 +365,10 @@ function MediaDetail({
           />
         </button>
 
-        <Mono>
+        <Text tone="meta" role="caption">
           {entry.width} × {entry.height} · {entry.widths.length} largeurs ·{' '}
           {entry.format} · {usageLabel(entry.usage).toLowerCase()}
-        </Mono>
+        </Text>
 
         {languages.map((language) => (
           <Field
@@ -413,7 +413,6 @@ function MediaDetail({
         <Stack gap="xs">
           <Group>
             <Button
-              variant="ghost"
               tone="danger"
               busy={busy}
               disabled={entry.usage > 0}
@@ -438,7 +437,7 @@ function MediaDetail({
           <>
             <Spacer />
             <Button onClick={() => setAsked(false)}>La garder</Button>
-            <Button variant="ghost" tone="danger" onClick={() => void drop()}>
+            <Button variant="primary" tone="danger" onClick={() => void drop()}>
               Supprimer
             </Button>
           </>

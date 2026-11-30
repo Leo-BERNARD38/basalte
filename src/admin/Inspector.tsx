@@ -1,6 +1,6 @@
 // Le volet de droite : ce qu’on modifie, une chose à la fois.
 //
-// Au-dessus de 1 200 pixels il est une colonne à côté de l’aperçu ; en dessous,
+// Au-dessus de 1 320 pixels il est une colonne à côté de l’aperçu ; en dessous,
 // il vient par-dessus lui — mais jamais par-dessus la barre d’application, où
 // « Enregistrer » et « Mettre en ligne » vivent à la même place sur tous les
 // écrans (D214). C’est la feuille qui décide de sa forme, jamais une lecture de

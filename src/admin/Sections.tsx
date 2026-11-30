@@ -136,7 +136,7 @@ export function Sections({
                     )}
                     {hidden && (
                       <Mark hatched>
-                        <VisibilityOff size={12} />
+                        <VisibilityOff />
                         masquée
                       </Mark>
                     )}

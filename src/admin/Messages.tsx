@@ -231,7 +231,7 @@ export function Messages({
             <Spacer />
             <Button onClick={() => setAsked(undefined)}>Annuler</Button>
             <Button
-              variant="ghost"
+              variant="primary"
               tone="danger"
               onClick={() => asked !== undefined && void remove(asked)}
             >

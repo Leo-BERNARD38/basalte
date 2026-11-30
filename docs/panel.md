@@ -250,9 +250,9 @@ dans `src/admin/ui/`, un fichier par famille : la mise en place, la
 typographie, les boutons, le champ et ce qui l'entoure, la ligne de liste, les
 marques, les interrupteurs, les onglets, les surfaces, ce qui flotte, la
 navigation, ce qui dit qu'une chose se passe, et le jeu d'icônes. Chaque glyphe
-y porte le nom que Material lui donne, et lui seul : c'est ce qui permet de
-retrouver un tracé dans le catalogue, et d'en ajouter un sans se demander
-comment le nommer.
+y porte le nom du geste qu'il dit, et le tracé de Lucide qu'il recopie est noté
+à côté : c'est ce qui permet de retrouver un tracé dans le catalogue, et d'en
+ajouter un sans se demander comment le nommer.
 
 Une **carte peut tenir la hauteur qu'on lui laisse** (D221) : en `fill`, elle
 devient une colonne dont `CardHead` reste en place et dont `CardBody` porte
@@ -263,29 +263,27 @@ carte entière, et le titre de ce qu'on lisait sortait par le haut. Sous
 1 200 px, ces écrans rendent le défilement à la page : une colonne ne peut pas
 porter deux cartes à pleine hauteur l'une sous l'autre.
 
-Quatre mécaniques portent l'allure :
+Quatre mécaniques portent l'allure (D226) :
 
-- **Une surface s'élève par sa couleur** (D200). La surface, puis cinq
-  conteneurs de plus en plus clairs ; l'ombre ne vient qu'à ce qui se détache
-  vraiment — une carte élevée, un menu, une fenêtre, le bouton flottant.
-- **Ce qui se presse porte une couche d'état.** La couleur de son contenu,
-  posée dessus à huit pour cent au survol, dix au focus et à l'appui — une
-  seule règle, pour le bouton, la ligne, la puce et la destination du rail.
-- **Le bouton plein dit « fais »** (D201). Il change l'état du site ; le tonal
-  agit sur l'écran, le contour propose, le texte annule, et le ton d'erreur se
-  pose sur n'importe lequel. Le **bouton flottant** est à part : c'est l'action
-  première d'un écran, posée au-dessus de lui — le seul objet du panel qui
-  rouvre le volet quand il est devenu une couche.
-- **La forme pleine est celle de ce qui agit**, le rayon moyen celle de ce qui
-  contient (D202) : 0, 4, 8, 12, 16, 28 et le plein. Une ligne de liste de
-  deux hauteurs garde le rayon moyen, la forme pleine restant aux menus (D211).
+- **Chaque plan porte un filet**, et aucune élévation tonale. Le fond de
+  l'écran est `canvas`, ce qui s'y pose est `surface` sous un filet d'un
+  pixel ; l'ombre ne vient qu'à ce qui flotte — un menu, une fenêtre, la
+  snackbar, le volet devenu tiroir, le bouton posé sur l'aperçu.
+- **Un survol est une couleur.** Ce qui se presse prend `fill` au survol,
+  `fillHover` s'il était déjà choisi ; un contrôle éteint s'efface à la même
+  opacité partout. Aucun voile posé par-dessus.
+- **L'encre pleine dit « fais ».** Le bouton `primary` est noir en clair, blanc
+  en sombre, et change l'état du site ; le `secondary` porte un filet et
+  propose ; le `ghost` n'a rien et annule. Le ton `danger` se pose sur
+  n'importe lequel, et ne prend le plein que dans la fenêtre qui confirme.
+- **Deux rayons** : 6 px pour ce qui se presse ou se saisit, 12 px pour ce qui
+  contient ; 4 px pour ce qui tient dans une ligne de texte, et le plein pour
+  une pastille.
 
-L'échelle est celle de Material **resserrée d'un cran** (D209) : le corps à
-13 px, le champ à 40 px, le bouton à 36 px, l'icône à 20 px. Le panel est un
-outil de bureau, et les tailles dessinées pour le pouce y faisaient tout
-paraître écrasé. Dans le même geste, un contour est un filet sur
-`outlineVariant` et non un cadre sur `outline`, un tonal éteint perd son fond,
-et l'état « enregistré » de la barre se lit sans cadre. Un interrupteur qui
+L'échelle est celle d'un outil de bureau : le corps à 14 px, l'étiquette et le
+bouton à 13 px, la méta à 12 px, le bouton et le champ à 36 px, l'icône à
+16 px, au trait constant d'un pixel et demi. Sous un pointeur grossier, tout ce
+qui se presse atteint 44 px, et un champ s'écrit en 16 px. Un interrupteur qui
 accompagne un titre se pose en **ligne d'interrupteur** sous lui — `SwitchRow`
 —, jamais à côté (D211).
 
@@ -303,29 +301,29 @@ en ligne lancée » — qui s'efface d'elle-même (D205) ; ce qui a échoué au
 niveau du site reste un bandeau sous la barre d'application, jusqu'à ce que la
 cause disparaisse.
 
-La **police** est Roboto Flex, avec Roboto Mono pour le chiffre, en fontes
-variables auto-hébergées (D206) : le panel est servi depuis le VPS du client, et
-n'appelle pas un tiers pour s'afficher. Les deux `.woff2` vivent dans
-`src/admin/fonts/`, et `scripts/build.mjs` les recopie dans le paquet au même
-titre que la feuille. Les icônes sont des Material Symbols recopiés en chemins
-inline (D207).
+La **police** est Inter, en fonte variable auto-hébergée (D226) : le panel est
+servi depuis le VPS du client, et n'appelle pas un tiers pour s'afficher. Le
+`.woff2` vit dans `src/admin/fonts/`, et `scripts/build.mjs` le recopie dans le
+paquet au même titre que les feuilles. Le chiffre qui s'aligne passe en chasse
+fixe par la pile système. Les icônes sont des tracés de Lucide recopiés
+inline, sous licence ISC.
 
 ### Ce qui tient sur l'écran qu'on a
 
-Le panel suit les classes de fenêtre de Material. À partir de **1 200 px**,
-l'écran d'édition tient en trois colonnes (D212) : la structure — la page, la
-langue, les sections — à gauche, l'aperçu au centre, réduit à l'échelle de sa
-colonne (D213), et le formulaire à droite. En dessous, tout s'empile —
-structure, formulaire, puis aperçu : ce qu'on règle vient avant ce qu'on
-relit —, la structure sur deux colonnes tant que l'écran le permet. À partir de **840 px**, la navigation est un rail à gauche, avec la
-marque du site en tête et l'avatar du compte au pied ; en dessous, c'est une
-barre en bas de l'écran, et l'avatar rejoint la barre d'application (D204).
-Sous **600 px**, la barre d'application s'empile et tout ce qui se presse
-atteint 44 px.
+La navigation est une **barre latérale** à partir de **1 200 px** (D227) : la
+marque du site en tête, une ligne par destination, « Réglages » au pied. En
+dessous, c'est un **rail compact** d'icônes, dont le libellé paraît en bulle au
+survol et au focus ; sous **600 px**, une barre en bas de l'écran, et la roue
+rejoint la barre d'application, qui s'empile.
 
-L'écran de connexion tient en **deux volets** (D210) : le site à gauche, sur un
-dégradé tiré de sa graine ; le formulaire à droite, sur la surface. Sous
-840 px, le volet devient un bandeau au-dessus du formulaire.
+L'écran d'édition tient l'aperçu et le volet côte à côte à partir de
+**1 320 px** (D212, D227) : l'aperçu prend ce qui reste, réduit à l'échelle de
+sa colonne (D213), et le volet garde sa largeur. En dessous, le volet devient
+un **tiroir** posé au bord de fin de l'aperçu, qu'un bouton sur l'aperçu
+rouvre.
+
+L'écran de connexion tient en **une colonne** sur le fond (D227) : la marque du
+site, le titre, une phrase, et le formulaire dans une carte.
 
 ## Authentification
 

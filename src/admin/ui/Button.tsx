@@ -90,33 +90,6 @@ export function IconButton({
   )
 }
 
-type FabProps = Omit<ComponentProps<'button'>, 'type'> & {
-  readonly label: string
-  readonly icon: ReactNode
-  /** Le libellé écrit à côté de l’icône, quand la place le permet. */
-  readonly extended?: boolean | undefined
-}
-
-/**
- * Le bouton posé sur l’aperçu : l’action première d’un écran quand le volet
- * est replié, un plein à l’encre en pilule, qui flotte et porte donc une ombre.
- */
-export function Fab({ label, icon, extended, className, ...rest }: FabProps) {
-  return (
-    <button
-      type="button"
-      className={joined('basalte-fab', className)}
-      data-extended={extended === true ? 'true' : undefined}
-      aria-label={label}
-      title={extended === true ? undefined : label}
-      {...rest}
-    >
-      {icon}
-      {extended === true && label}
-    </button>
-  )
-}
-
 /** L’attente circulaire, à la couleur de ce qui l’entoure. */
 export function Spinner() {
   return <span className="basalte-spinner" />

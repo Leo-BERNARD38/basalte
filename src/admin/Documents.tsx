@@ -220,7 +220,6 @@ export function DocumentPanel({
                 <Stack gap="xs">
                   <Group>
                     <Button
-                      variant="ghost"
                       tone="danger"
                       busy={busy}
                       disabled={entry.usage > 0}
@@ -246,7 +245,7 @@ export function DocumentPanel({
                     <Spacer />
                     <Button onClick={() => setAsked(false)}>Le garder</Button>
                     <Button
-                      variant="ghost"
+                      variant="primary"
                       tone="danger"
                       onClick={() => void drop()}
                     >

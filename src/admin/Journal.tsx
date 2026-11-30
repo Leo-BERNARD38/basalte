@@ -1,11 +1,9 @@
 // L’écran « Actualités » : les billets du journal.
 //
-// C’est le sixième écran, et il en fallait un. D63 refusait le sixième parce
-// que « Réglages » était vide ; un journal ne l’est pas, et `panel.md` fait
-// suivre la hiérarchie du panel à la fréquence d’usage : qui poste tous les
-// jours vient ici plus souvent que partout ailleurs. Le sélecteur de
-// « Édition » ne pouvait pas l’accueillir — c’est un menu déroulant, et il
-// devient inutilisable à trente entrées.
+// Il a son propre écran parce que `panel.md` fait suivre la hiérarchie du
+// panel à la fréquence d’usage : qui poste tous les jours vient ici plus
+// souvent que partout ailleurs, et le menu des pages de « Édition » devient
+// inutilisable à trente entrées.
 //
 // L’écran a **deux niveaux**, parce que le client y fait trois gestes et pas
 // un de plus : créer un billet, en reprendre un, en supprimer un. Le premier
@@ -33,7 +31,7 @@ import { Inspector } from './Inspector.js'
 import { Language } from './Language.js'
 import { PostCard } from './PostCard.js'
 import { Stage } from './Stage.js'
-import { Button, Fab, IconButton } from './ui/Button.js'
+import { Button, IconButton } from './ui/Button.js'
 import { Field, TextField } from './ui/Field.js'
 import { ArrowBack, Edit, Add } from './ui/icons.js'
 import { Group, Spacer, Stack } from './ui/Layout.js'
@@ -192,13 +190,13 @@ export function Journal({
             }
           />
 
-          <Fab
+          <Button
             className="basalte-inspector__open"
-            extended
-            label="Le billet"
-            icon={<Edit size={18} />}
+            icon={<Edit />}
             onClick={() => setPanel(true)}
-          />
+          >
+            Le billet
+          </Button>
 
           <Inspector
             opened={panel}
@@ -248,7 +246,6 @@ export function Journal({
 
                 <Group>
                   <Button
-                    variant="ghost"
                     tone="danger"
                     disabled={busy}
                     onClick={() => setRemoving(open)}
@@ -308,7 +305,7 @@ export function Journal({
             <Spacer />
             <Button onClick={() => setRemoving(undefined)}>Le garder</Button>
             <Button
-              variant="ghost"
+              variant="primary"
               tone="danger"
               onClick={() => {
                 const slug = removing?.slug

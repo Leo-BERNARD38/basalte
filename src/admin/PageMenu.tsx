@@ -64,7 +64,6 @@ export function PageMenu({
         {orderedPages(payload.pages).map((entry) => (
           <Row
             key={entry.name}
-            pill
             current={entry.name === selected}
             onClick={() => choose(entry.name)}
           >
@@ -83,7 +82,6 @@ export function PageMenu({
         {asidesOf(payload).map((entry) => (
           <Row
             key={entry.entry}
-            pill
             current={entry.entry === selected}
             onClick={() => choose(entry.entry)}
           >
