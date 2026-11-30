@@ -9,18 +9,20 @@
 // se montre plutôt que de se perdre : combien d’essais restent, et à partir de
 // quand une nouvelle tentative sera acceptée.
 //
-// Deux volets (D210) : le site à gauche, sur la couleur de sa graine — c’est
-// la première chose qu’un client voit de son outil, et elle doit lui dire que
-// c’est le sien — ; le formulaire à droite, sur la surface, sans rien autour.
+// Une colonne au milieu du fond gris (D226) : la marque du site en tête —
+// c’est la première chose qu’un client voit de son outil, et elle lui dit que
+// c’est le sien —, le titre de l’étape et sa phrase, puis le formulaire dans
+// une carte, l’action pleine sur toute sa largeur.
 
 import { useEffect, useRef, useState } from 'react'
 
 import { signIn, submitCode } from './api.js'
 import { Button } from './ui/Button.js'
 import { Field, TextField } from './ui/Field.js'
-import { Group, Stack } from './ui/Layout.js'
-import { Banner } from './ui/Surface.js'
-import { Eyebrow, Text, Title } from './ui/Text.js'
+import { Stack } from './ui/Layout.js'
+import { Brand } from './ui/Navigation.js'
+import { Banner, Card } from './ui/Surface.js'
+import { Text, Title } from './ui/Text.js'
 import { Switch } from './ui/Toggle.js'
 
 const DIGITS = 6
@@ -163,159 +165,144 @@ export function SignIn({
   }
 
   return (
-    <div className="basalte-signin">
-      <aside className="basalte-signin__side" aria-hidden="true">
-        <Group gap="lg">
-          <span className="basalte-signin__mark">{initial(site)}</span>
-          <Eyebrow>Administration</Eyebrow>
-        </Group>
+    <div className="basalte-login">
+      <div className="basalte-login__column">
+        <Brand name={site} />
 
-        <Stack gap="lg">
-          <p className="basalte-signin__name">{site}</p>
-          <p className="basalte-signin__claim">
-            Vos textes, vos photos, l’ordre de vos sections : tout se modifie
-            ici, et rien ne part en ligne tant que vous ne le dites pas.
-          </p>
+        <Stack gap="xs">
+          <Title level={1} role="headline">
+            {step === 'password' ? 'Connexion' : 'Le code reçu'}
+          </Title>
+          <Text tone="muted">
+            {step === 'password'
+              ? `Entrez pour modifier ${site}.`
+              : `Un code à six chiffres vient de partir vers ${email}.${
+                  expiresAt === undefined
+                    ? ''
+                    : ` Il est valable ${minutesUntil(expiresAt, now)} minutes.`
+                }`}
+          </Text>
         </Stack>
 
-        <Eyebrow>Un site sous Basalte</Eyebrow>
-      </aside>
-
-      <div className="basalte-signin__form">
-        <form
-          onSubmit={(event) => {
-            event.preventDefault()
-            submit()
-          }}
-        >
-          <Stack gap="xxl">
-            <Stack gap="xs">
-              <Title level={1} role="headline">
-                {step === 'password' ? 'Connexion' : 'Le code reçu'}
-              </Title>
-              <Text tone="muted">
-                {step === 'password'
-                  ? `Entrez pour modifier ${site}.`
-                  : `Un code à six chiffres vient de partir vers ${email}.${
-                      expiresAt === undefined
-                        ? ''
-                        : ` Il est valable ${minutesUntil(expiresAt, now)} minutes.`
-                    }`}
-              </Text>
-            </Stack>
-
-            {notice !== '' && problem === '' && step === 'password' && (
-              <Banner tone="raised">{notice}</Banner>
-            )}
-
-            {problem !== '' && (
-              <Banner tone="refused">
-                <Stack gap="xs">
-                  <strong>Connexion refusée</strong>
-                  <Text tone="muted">{problem}</Text>
-                  {remaining !== undefined && (
-                    <Text tone="muted">
-                      Il reste {remaining} essai{remaining > 1 ? 's' : ''}.
-                    </Text>
-                  )}
-                  {locked && retryAt !== undefined && (
-                    <Text tone="muted">
-                      Réessayez dans {minutesUntil(retryAt, now)} minute
-                      {minutesUntil(retryAt, now) > 1 ? 's' : ''}.
-                    </Text>
-                  )}
-                </Stack>
-              </Banner>
-            )}
-
-            <Stack gap="lg">
-              {step === 'password' ? (
-                <>
-                  <Field label="Adresse email" required>
-                    {(bound) => (
-                      <TextField
-                        {...bound}
-                        ref={field}
-                        type="email"
-                        autoComplete="username"
-                        required
-                        disabled={busy}
-                        value={email}
-                        onChange={(event) =>
-                          setEmail(event.currentTarget.value)
-                        }
-                      />
-                    )}
-                  </Field>
-                  <Field label="Mot de passe" required>
-                    {(bound) => (
-                      <TextField
-                        {...bound}
-                        type="password"
-                        autoComplete="current-password"
-                        required
-                        disabled={busy}
-                        value={password}
-                        onChange={(event) =>
-                          setPassword(event.currentTarget.value)
-                        }
-                      />
-                    )}
-                  </Field>
-                </>
-              ) : (
-                <>
-                  <Field label="Code reçu par email" required>
-                    {(bound) => (
-                      <TextField
-                        {...bound}
-                        ref={field}
-                        mono
-                        inputMode="numeric"
-                        autoComplete="one-time-code"
-                        maxLength={DIGITS}
-                        required
-                        disabled={busy}
-                        value={code}
-                        onChange={(event) => change(event.currentTarget.value)}
-                      />
-                    )}
-                  </Field>
-                  <Switch
-                    on={remember}
-                    shown
-                    label={TRUSTED}
-                    disabled={busy}
-                    onChange={() => setRemember(!remember)}
-                  />
-                </>
+        <Card>
+          <form
+            onSubmit={(event) => {
+              event.preventDefault()
+              submit()
+            }}
+          >
+            <Stack gap="xl">
+              {notice !== '' && problem === '' && step === 'password' && (
+                <Banner tone="raised">{notice}</Banner>
               )}
-            </Stack>
 
-            <Stack gap="md">
-              <Button
-                type="submit"
-                variant="primary"
-                block
-                busy={busy}
-                disabled={locked}
-              >
-                {step === 'password' ? 'Continuer' : 'Se connecter'}
-              </Button>
+              {problem !== '' && (
+                <Banner tone="refused">
+                  <Stack gap="xs">
+                    <strong>Connexion refusée</strong>
+                    <Text>{problem}</Text>
+                    {remaining !== undefined && (
+                      <Text>
+                        Il reste {remaining} essai{remaining > 1 ? 's' : ''}.
+                      </Text>
+                    )}
+                    {locked && retryAt !== undefined && (
+                      <Text>
+                        Réessayez dans {minutesUntil(retryAt, now)} minute
+                        {minutesUntil(retryAt, now) > 1 ? 's' : ''}.
+                      </Text>
+                    )}
+                  </Stack>
+                </Banner>
+              )}
 
-              {step === 'code' && (
-                <Button variant="ghost" size="sm" block onClick={restart}>
-                  Reprendre avec une autre adresse
+              <Stack gap="lg">
+                {step === 'password' ? (
+                  <>
+                    <Field label="Adresse email" required>
+                      {(bound) => (
+                        <TextField
+                          {...bound}
+                          ref={field}
+                          type="email"
+                          autoComplete="username"
+                          required
+                          disabled={busy}
+                          value={email}
+                          onChange={(event) =>
+                            setEmail(event.currentTarget.value)
+                          }
+                        />
+                      )}
+                    </Field>
+                    <Field label="Mot de passe" required>
+                      {(bound) => (
+                        <TextField
+                          {...bound}
+                          type="password"
+                          autoComplete="current-password"
+                          required
+                          disabled={busy}
+                          value={password}
+                          onChange={(event) =>
+                            setPassword(event.currentTarget.value)
+                          }
+                        />
+                      )}
+                    </Field>
+                  </>
+                ) : (
+                  <>
+                    <Field label="Code reçu par email" required>
+                      {(bound) => (
+                        <TextField
+                          {...bound}
+                          ref={field}
+                          mono
+                          inputMode="numeric"
+                          autoComplete="one-time-code"
+                          maxLength={DIGITS}
+                          required
+                          disabled={busy}
+                          value={code}
+                          onChange={(event) =>
+                            change(event.currentTarget.value)
+                          }
+                        />
+                      )}
+                    </Field>
+                    <Switch
+                      on={remember}
+                      shown
+                      label={TRUSTED}
+                      disabled={busy}
+                      onChange={() => setRemember(!remember)}
+                    />
+                  </>
+                )}
+              </Stack>
+
+              <Stack gap="sm">
+                <Button
+                  type="submit"
+                  variant="primary"
+                  block
+                  busy={busy}
+                  disabled={locked}
+                >
+                  {step === 'password' ? 'Continuer' : 'Se connecter'}
                 </Button>
-              )}
+
+                {step === 'code' && (
+                  <Button variant="ghost" size="sm" block onClick={restart}>
+                    Reprendre avec une autre adresse
+                  </Button>
+                )}
+              </Stack>
             </Stack>
-          </Stack>
-        </form>
+          </form>
+        </Card>
       </div>
     </div>
   )
-}
-
-function initial(text: string): string {
-  return (text.trim().charAt(0) || '?').toUpperCase()
 }

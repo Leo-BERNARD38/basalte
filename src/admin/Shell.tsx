@@ -1,21 +1,22 @@
 // Le cadre du panel : la navigation, ce qui a échoué, la barre d’application
 // — seul endroit où agir sur l’état du site — et ce qui vient de se passer.
 //
-// La navigation est celle de Material (D204) : un rail à gauche sur un écran
-// large, une barre en bas sur un écran étroit, et les mêmes cinq destinations
-// dans les deux. Le compte n’en est pas une : il se tient derrière l’avatar,
-// au pied du rail ou au bout de la barre d’application, avec la déconnexion.
-// Cinq est le plafond d’une barre, et c’est ce qui a sorti « Compte » de la
-// liste — on y va une fois par mois, pas entre deux sections.
+// Le cadre est celui d’un outil de développeur (D226) : un fond gris, et sur
+// lui des plans blancs bordés d’un filet — la colonne de navigation, la barre
+// d’application, les cartes de l’écran. La navigation est une colonne à gauche,
+// réduite à ses icônes sur un écran moyen, et une barre en bas sur un
+// téléphone, avec les mêmes cinq destinations dans les trois formes. Le compte
+// n’en est pas une : il se tient derrière la roue, au pied de la colonne ou au
+// bout de la barre d’application, avec la déconnexion. Cinq est le plafond
+// d’une barre, et c’est ce qui a sorti « Compte » de la liste — on y va une
+// fois par mois, pas entre deux sections.
 //
 // La barre d’application dit trois choses, et chacune une seule fois : ce qui
-// est ouvert, par son titre ; l’état du site en ligne, par une marque à côté
-// du titre — en ligne depuis quand, jamais, en cours, ou échoué ; et s’il
-// reste quelque chose à enregistrer, par le bouton lui-même, qui lit
-// « Enregistré » tant qu’il n’y a rien à faire. Une ligne de contexte
-// concaténait ces états avec l’heure du dernier enregistrement et l’absence
-// d’historique git : trois natures d’information dans une phrase, dont deux
-// que le client ne demandait pas.
+// est ouvert, par son titre, précédé de l’écran quand le titre nomme une page
+// ou un billet ; l’état du site en ligne, par une marque à côté du titre — en
+// ligne depuis quand, jamais, en cours, ou échoué ; et s’il reste quelque
+// chose à enregistrer, par le bouton lui-même, qui lit « Enregistré » tant
+// qu’il n’y a rien à faire.
 //
 // Ce qui a échoué au niveau du site se dit en bandeau plein sous la barre,
 // sur les deux écrans qui mettent en ligne — c’est là qu’on y remédie ; les
@@ -57,7 +58,7 @@ import {
 } from './ui/Navigation.js'
 import { Row, RowGlyph, RowText } from './ui/Row.js'
 import { Alert, Banner } from './ui/Surface.js'
-import { Eyebrow, Text, Title } from './ui/Text.js'
+import { Text, Title } from './ui/Text.js'
 
 export type Screen =
   'edit' | 'journal' | 'media' | 'messages' | 'stats' | 'account'
@@ -66,7 +67,7 @@ export type Screen =
 // d’entre eux auraient dû fusionner (`panel.md`) ; « Actualités » vient en
 // second parce qu’un site qui tient un journal y revient chaque jour, quand il
 // n’édite ses pages que de loin en loin. « Compte » est le seul qui ne soit
-// pas une destination du rail.
+// pas une destination de la navigation.
 export const SCREENS: readonly {
   readonly value: Screen
   readonly label: string
@@ -80,12 +81,12 @@ export const SCREENS: readonly {
 ]
 
 const ICONS: Readonly<Record<Screen, ReactNode>> = {
-  edit: <EditIcon size={20} />,
-  journal: <Newspaper size={20} />,
-  media: <PhotoLibrary size={20} />,
-  messages: <Mail size={20} />,
-  stats: <Monitoring size={20} />,
-  account: <AccountCircle size={20} />,
+  edit: <EditIcon />,
+  journal: <Newspaper />,
+  media: <PhotoLibrary />,
+  messages: <Mail />,
+  stats: <Monitoring />,
+  account: <AccountCircle />,
 }
 
 /**
@@ -181,26 +182,22 @@ export function Shell({
       pending: entry.value === 'messages' ? payload.unread : undefined,
     }))
 
-  const account = (
-    <AccountMenu label="Réglages">
+  const account = (form?: 'nav') => (
+    <AccountMenu label="Réglages" form={form} current={screen === 'account'}>
       <Stack gap="xs">
         <div className="basalte-menu__note">
           <Text role="label" tone="meta">
             {payload.account}
           </Text>
         </div>
-        <Row
-          current={screen === 'account'}
-          pill
-          onClick={() => onScreen('account')}
-        >
+        <Row current={screen === 'account'} onClick={() => onScreen('account')}>
           <RowGlyph>{ICONS.account}</RowGlyph>
           <RowText>Compte</RowText>
         </Row>
         <Divider />
-        <Row disabled={busy} pill onClick={onSignOut}>
+        <Row disabled={busy} onClick={onSignOut}>
           <RowGlyph>
-            <Logout size={18} />
+            <Logout />
           </RowGlyph>
           <RowText>Se déconnecter</RowText>
         </Row>
@@ -208,35 +205,33 @@ export function Shell({
     </AccountMenu>
   )
 
-  const navigation = (form: 'rail' | 'bar') => (
+  const navigation = (form: 'side' | 'bottom') => (
     <Navigation
       form={form}
       items={destinations}
       current={screen}
       onChange={onScreen}
       head={<Brand name={payload.site.name} />}
-      foot={account}
+      foot={account('nav')}
     />
   )
 
-  // L’écran ne se nomme au-dessus du titre que lorsque le titre dit autre
-  // chose : une page, un billet. Sur « Médias », les deux lignes se répétaient.
+  // L’écran ne se nomme devant le titre que lorsque le titre dit autre chose :
+  // une page, un billet. Sur « Médias », le fil se serait répété.
   const context = SCREENS.find(
     (entry) => entry.value === screen && entry.label !== heading,
   )?.label
 
   return (
     <div className="basalte-shell">
-      {navigation('rail')}
+      {navigation('side')}
 
       <div className="basalte-shell__column">
         <TopAppBar
-          context={
-            context === undefined ? undefined : <Eyebrow>{context}</Eyebrow>
-          }
+          context={context}
           title={
             <Group gap="md" wrap>
-              <Title level={1} role="headline">
+              <Title level={1} role="title">
                 {heading}
               </Title>
               <Publication publication={publication} />
@@ -249,7 +244,7 @@ export function Shell({
                   variant="secondary"
                   disabled={!dirty}
                   busy={busy}
-                  icon={dirty ? undefined : <Check size={18} />}
+                  icon={dirty ? undefined : <Check />}
                   onClick={onSave}
                 >
                   {dirty ? 'Enregistrer' : 'Enregistré'}
@@ -268,7 +263,7 @@ export function Shell({
           tools={
             <>
               <Help key={screen} screen={screen} payload={payload} />
-              <span className="basalte-appbar__account">{account}</span>
+              <span className="basalte-appbar__settings">{account()}</span>
             </>
           }
         />
@@ -325,7 +320,7 @@ export function Shell({
         </main>
       </div>
 
-      {navigation('bar')}
+      {navigation('bottom')}
 
       <Snackbar message={notice} onDone={onNoticeDone} />
     </div>

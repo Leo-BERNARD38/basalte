@@ -1,178 +1,39 @@
 /* ---- Le cadre ---- */
 
+/* Le cadre d’un outil de développeur (D226) : le fond gris de la page, et sur
+   lui des plans blancs bordés d’un filet — la colonne de navigation, la
+   barre d’application, puis les cartes de l’écran. Le cadre ne porte ni
+   ombre ni couleur : la seule couleur vive de l’écran est le site du client,
+   dans l’aperçu. */
+
 /* L’attente d’avant le panel : la seule fois où l’écran ne porte rien. */
 .basalte-boot {
   display: flex;
   height: 100dvh;
   align-items: center;
   justify-content: center;
+  background: var(--panel-color-canvas);
 }
 
-/* La page ne défile jamais. Le rail tient la colonne de gauche, la colonne de
-   droite tient la barre d’application et l’écran, et le défilement descend
-   dans la région qui le demande — le contenu d’un écran, ou chacune des
-   colonnes d’un écran qui tient à l’écran. */
+/* La page ne défile jamais. La navigation tient la colonne de gauche, la
+   colonne de droite tient la barre d’application et l’écran, et le
+   défilement descend dans la région qui le demande — le contenu d’un écran,
+   ou chacune des colonnes d’un écran qui tient à l’écran. Sous 600 pixels,
+   la navigation passe en bas et le cadre s’empile. */
 .basalte-shell {
-  display: grid;
+  display: flex;
   height: 100dvh;
   overflow: hidden;
-  grid-template-columns: var(--panel-control-rail) minmax(0, 1fr);
-  grid-template-rows: minmax(0, 1fr);
-  background: var(--panel-color-surface);
+  background: var(--panel-color-canvas);
+  color: var(--panel-color-text);
 }
 
 .basalte-shell__column {
   display: flex;
+  flex: 1;
   min-width: 0;
   min-height: 0;
   flex-direction: column;
-}
-
-/* Le rail de navigation, et la barre qui le remplace sur un écran étroit.
-   Tous deux portent les mêmes destinations : une icône dans une pastille,
-   une étiquette dessous, et le conteneur secondaire sous celle qui est
-   ouverte. Le rail se tient sur la surface, comme la page ; la barre sur un
-   conteneur, parce qu’elle chevauche ce qui défile. */
-.basalte-nav {
-  display: flex;
-  flex-shrink: 0;
-}
-
-.basalte-nav[data-form='rail'] {
-  flex-direction: column;
-  align-items: center;
-  gap: var(--panel-space-md);
-  width: var(--panel-control-rail);
-  padding: var(--panel-space-lg) 0 var(--panel-space-xxl);
-  background: var(--panel-color-surface);
-}
-
-.basalte-nav[data-form='bar'] {
-  display: none;
-  height: var(--panel-control-bar);
-  justify-content: space-around;
-  padding: var(--panel-space-md) var(--panel-space-sm) var(--panel-space-md);
-  background: var(--panel-color-surface-container);
-}
-
-.basalte-nav__list {
-  display: flex;
-  flex-direction: column;
-  gap: var(--panel-space-md);
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
-.basalte-nav[data-form='bar'] .basalte-nav__list {
-  width: 100%;
-  flex-direction: row;
-  justify-content: space-around;
-  gap: 0;
-}
-
-.basalte-nav[data-form='bar'] .basalte-nav__list > li {
-  flex: 1;
-  min-width: 0;
-}
-
-.basalte-nav__item {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: var(--panel-space-xs);
-  width: 100%;
-  padding: 0;
-  border: 0;
-  background: transparent;
-  color: var(--panel-color-on-surface-variant);
-  font-family: inherit;
-  font-size: var(--panel-text-label-sm);
-  font-weight: 500;
-  letter-spacing: 0.03em;
-  line-height: 1.35;
-  cursor: pointer;
-}
-
-.basalte-nav__indicator {
-  position: relative;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  width: 48px;
-  height: 28px;
-  border-radius: var(--panel-radius-full);
-  color: var(--panel-color-on-surface-variant);
-  transition: background-color var(--panel-motion-short)
-    var(--panel-motion-standard);
-}
-
-.basalte-nav[data-form='bar'] .basalte-nav__indicator {
-  width: 56px;
-}
-
-.basalte-nav__item[data-on='true'] {
-  color: var(--panel-color-on-surface);
-  font-weight: 600;
-}
-
-.basalte-nav__item[data-on='true'] .basalte-nav__indicator {
-  background: var(--panel-color-secondary-container);
-  color: var(--panel-color-on-secondary-container);
-}
-
-/* La pastille de ce qui attend, posée sur le coin de l’indicateur. */
-.basalte-nav__indicator > .basalte-count {
-  position: absolute;
-  top: -3px;
-  left: 50%;
-  margin-left: var(--panel-space-sm);
-}
-
-.basalte-nav__label {
-  max-width: 100%;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-/* La marque du site, en tête du rail : une lettre sur le conteneur
-   principal. */
-.basalte-brand {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  width: var(--panel-control-md);
-  height: var(--panel-control-md);
-  margin-bottom: var(--panel-space-lg);
-  border-radius: var(--panel-radius-md);
-  background: var(--panel-color-primary);
-  color: var(--panel-color-on-primary);
-  font-size: var(--panel-text-title-md);
-  font-weight: 600;
-  letter-spacing: -0.02em;
-}
-
-.basalte-nav__foot {
-  margin-top: auto;
-}
-
-/* Au pied du rail, le menu du compte n’a pas de place en dessous : il s’ouvre
-   à droite de l’avatar, calé sur son bas. */
-.basalte-nav__foot .basalte-menu {
-  top: auto;
-  right: auto;
-  bottom: 0;
-  left: 100%;
-  width: auto;
-  min-width: 232px;
-  margin: 0 0 0 var(--panel-space-lg);
-}
-
-/* L’avatar de la barre d’application ne sert que sans rail : avec lui, le
-   compte est au pied du rail. */
-.basalte-appbar__account {
-  display: none;
 }
 
 /* L’encart de l’application. Le contenu tient dans une colonne centrée : au
@@ -182,73 +43,230 @@
 .basalte-appbar,
 .basalte-alert,
 .basalte-main {
-  --panel-inset: max(
-    var(--panel-space-xxxl),
+  --shell-inset: max(
+    var(--panel-space-xxl),
     (100% - var(--panel-width-shell)) / 2
   );
 
-  padding-right: var(--panel-inset);
-  padding-left: var(--panel-inset);
+  padding-right: var(--shell-inset);
+  padding-left: var(--shell-inset);
 }
 
-/* Ce qui a échoué au niveau du site : un bandeau d’un bord à l’autre, sous
-   la barre d’application, sur le conteneur du refus. Il n’est posé dans
-   aucun écran, il en sépare deux, et il ne défile pas : la cause est
-   ailleurs que dans ce qu’on est en train de lire. */
-.basalte-alert {
+/* ---- La navigation ---- */
+
+/* Trois formes pour les mêmes destinations. À partir de 1 200 pixels, une
+   barre latérale : la marque du site en tête, sur la hauteur de la barre
+   d’application et sous le même filet ; une ligne par destination, l’icône
+   et le mot ; la roue des réglages au pied. Entre 600 et 1 200, la même
+   colonne réduite à ses icônes, le mot en bulle au survol et au focus. Sous
+   600, une barre en bas, l’icône au-dessus du mot. La destination ouverte
+   porte l’aplat gris et un cran de graisse, comme la ligne choisie d’une
+   liste : jamais l’accent. */
+.basalte-nav {
   display: flex;
-  align-items: flex-start;
-  gap: var(--panel-space-lg);
   flex-shrink: 0;
-  padding-top: var(--panel-space-lg);
-  padding-bottom: var(--panel-space-lg);
-  background: var(--panel-color-error-container);
-  color: var(--panel-color-on-error-container);
-  font-size: var(--panel-text-body-md);
-  line-height: 1.45;
 }
 
-.basalte-alert > svg {
-  flex-shrink: 0;
-  margin-top: var(--panel-space-hair);
+/* La colonne passe au-dessus de l’écran : la bulle d’une destination et le
+   menu des réglages débordent sur lui. */
+.basalte-nav[data-form='side'] {
+  position: relative;
+  z-index: 50;
+  width: var(--panel-width-sidebar);
+  flex-direction: column;
+  border-right: 1px solid var(--panel-color-border);
+  background: var(--panel-color-surface);
 }
 
-.basalte-alert__text {
+.basalte-nav[data-form='bottom'] {
+  display: none;
+}
+
+.basalte-nav__head {
   display: flex;
-  min-width: 0;
+  flex-shrink: 0;
+  align-items: center;
+  height: var(--panel-control-bar);
+  padding: 0 var(--panel-space-lg);
+  border-bottom: 1px solid var(--panel-color-border);
+}
+
+.basalte-nav__list {
+  display: flex;
   flex-direction: column;
   gap: var(--panel-space-xxs);
+  margin: 0;
+  padding: var(--panel-space-md) var(--panel-space-sm);
+  list-style: none;
 }
 
-.basalte-alert__note {
+.basalte-nav__item {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: var(--panel-space-sm);
+  width: 100%;
+  min-height: var(--panel-control-md);
+  padding: 0 var(--panel-space-sm);
+  border: 0;
+  border-radius: var(--panel-radius-sm);
+  background: transparent;
+  color: var(--panel-color-text-muted);
+  font-family: inherit;
+  font-size: var(--panel-text-body);
+  font-weight: 400;
+  line-height: 1.3;
+  text-align: left;
+  cursor: pointer;
+}
+
+@media (hover: hover) {
+  .basalte-nav__item:hover {
+    background: var(--panel-color-fill);
+    color: var(--panel-color-text);
+  }
+}
+
+.basalte-nav__item[data-on='true'],
+.basalte-nav__item[aria-expanded='true'] {
+  background: var(--panel-color-fill);
+  color: var(--panel-color-text);
+}
+
+.basalte-nav__item[data-on='true'] {
+  font-weight: 500;
+}
+
+@media (hover: hover) {
+  .basalte-nav__item:is([data-on='true'], [aria-expanded='true']):hover {
+    background: var(--panel-color-fill-hover);
+  }
+}
+
+.basalte-nav__icon {
+  display: flex;
+  flex-shrink: 0;
+}
+
+.basalte-nav__label {
+  flex: 1;
   min-width: 0;
-  opacity: 0.85;
-  overflow-wrap: anywhere;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
-/* La barre d’application : le contexte, le titre, l’état, et le seul endroit
-   où l’on agit sur l’état du site. Sa place ne change pas d’un écran à
-   l’autre. Elle se tient sur la surface, sans filet : sous elle, l’écran est
-   d’un seul tenant. */
+/* Les réglages tiennent le pied de la colonne, sous un filet. */
+.basalte-nav__foot {
+  margin-top: auto;
+  padding: var(--panel-space-sm);
+  border-top: 1px solid var(--panel-color-border);
+}
+
+.basalte-nav__foot .basalte-anchor {
+  width: 100%;
+}
+
+/* Au pied de la colonne, le menu des réglages n’a pas de place en dessous :
+   il s’ouvre au-dessus de la roue, calé sur son bord gauche. */
+.basalte-nav__foot .basalte-menu {
+  top: auto;
+  right: auto;
+  bottom: 100%;
+  left: 0;
+  margin: 0 0 var(--panel-space-xs);
+}
+
+/* La marque du site : un carré à son initiale, à l’encre pleine, et son nom. */
+.basalte-brand {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  gap: var(--panel-space-sm);
+}
+
+.basalte-brand__mark {
+  display: flex;
+  width: var(--panel-control-xs);
+  height: var(--panel-control-xs);
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  border-radius: var(--panel-radius-sm);
+  background: var(--panel-color-solid);
+  color: var(--panel-color-on-solid);
+  font-size: var(--panel-text-label);
+  font-weight: 600;
+  line-height: 1;
+}
+
+.basalte-brand__name {
+  min-width: 0;
+  overflow: hidden;
+  color: var(--panel-color-text);
+  font-size: var(--panel-text-body);
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* La roue de la barre d’application ne sert que sans colonne : avec elle,
+   les réglages sont au pied de la colonne. */
+.basalte-appbar__settings {
+  display: none;
+}
+
+/* ---- La barre d’application ---- */
+
+/* Le contexte, le titre, l’état, et le seul endroit où l’on agit sur l’état
+   du site. Sa place ne change pas d’un écran à l’autre (D214). Elle est un
+   plan blanc sous son filet, à la hauteur de la tête de la navigation, et
+   les deux filets n’en font qu’un. */
 .basalte-appbar {
   position: relative;
   z-index: 30;
   display: flex;
   align-items: center;
-  gap: var(--panel-space-xxl);
+  gap: var(--panel-space-lg);
   flex-shrink: 0;
   min-height: var(--panel-control-bar);
-  padding-top: var(--panel-space-lg);
-  padding-bottom: var(--panel-space-lg);
+  padding-top: var(--panel-space-sm);
+  padding-bottom: var(--panel-space-sm);
+  border-bottom: 1px solid var(--panel-color-border);
+  background: var(--panel-color-surface);
 }
 
-/* Le titre tient sur une ligne et se coupe : c’est un billet ou une page
+/* Le fil : l’écran, une barre oblique, puis ce qui y est ouvert et son état.
+   Le titre tient sur une ligne et se coupe : c’est un billet ou une page
    qu’il nomme, et la barre n’est pas l’endroit où le lire en entier. */
-.basalte-appbar > .basalte-stack {
+.basalte-appbar__heading {
+  display: flex;
   min-width: 0;
+  align-items: center;
+  gap: var(--panel-space-sm);
+}
+
+.basalte-appbar__context {
+  flex-shrink: 0;
+  color: var(--panel-color-text-muted);
+  font-size: var(--panel-text-body);
+  white-space: nowrap;
+}
+
+.basalte-appbar__slash {
+  flex-shrink: 0;
+  color: var(--panel-color-border-strong);
+  font-size: var(--panel-text-body);
+}
+
+.basalte-appbar__heading > .basalte-group {
+  min-width: 0;
+  gap: var(--panel-space-sm) var(--panel-space-md);
 }
 
 .basalte-appbar .basalte-title {
+  min-width: 0;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -268,14 +286,14 @@
   margin-left: auto;
 }
 
-/* L’attente linéaire, sous la barre : une mise en ligne qui tourne. */
+/* L’attente linéaire, sous la barre : une mise en ligne qui tourne. Un trait
+   d’accent sur l’aplat gris, d’un bord à l’autre. */
 .basalte-progress {
   position: relative;
-  height: 3px;
+  height: var(--panel-space-xxs);
   flex-shrink: 0;
   overflow: hidden;
-  border-radius: var(--panel-radius-full);
-  background: var(--panel-color-secondary-container);
+  background: var(--panel-color-fill);
 }
 
 .basalte-progress::before {
@@ -283,9 +301,8 @@
   position: absolute;
   inset: 0;
   width: 40%;
-  border-radius: inherit;
-  background: var(--panel-color-primary);
-  animation: basalte-slide 1.4s var(--panel-motion-standard) infinite;
+  background: var(--panel-color-accent);
+  animation: basalte-slide 1.4s var(--panel-motion-ease) infinite;
 }
 
 @keyframes basalte-slide {
@@ -298,17 +315,61 @@
   }
 }
 
-/* L’écran se tient sur le conteneur bas, un ton sous la barre et le rail :
-   c’est ce qui détache les cartes blanches du fond, que la surface nue
-   laissait se confondre avec elles. */
+/* Ce qui a échoué au niveau du site : un bandeau d’un bord à l’autre, sous
+   la barre d’application, sur le fond du refus. Il n’est posé dans aucun
+   écran, il en sépare deux, et il ne défile pas : la cause est ailleurs que
+   dans ce qu’on est en train de lire. */
+.basalte-alert {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--panel-space-sm);
+  flex-shrink: 0;
+  padding-top: var(--panel-space-md);
+  padding-bottom: var(--panel-space-md);
+  border-bottom: 1px solid
+    color-mix(in srgb, var(--panel-color-danger) 30%, transparent);
+  background: var(--panel-color-danger-subtle);
+  color: var(--panel-color-text);
+  font-size: var(--panel-text-body);
+  line-height: 1.5;
+}
+
+.basalte-alert > svg {
+  flex-shrink: 0;
+  margin-top: var(--panel-space-xxs);
+  color: var(--panel-color-danger);
+}
+
+.basalte-alert__text {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  gap: var(--panel-space-xxs);
+}
+
+.basalte-alert__text > strong {
+  color: var(--panel-color-danger);
+  font-weight: 500;
+}
+
+.basalte-alert__note {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+/* ---- L’écran ---- */
+
+/* L’écran se tient sur le fond gris : c’est le filet de ses cartes qui les
+   en détache. Plus d’air sous le contenu qu’au-dessus — la fin d’un écran
+   ne doit pas buter contre le bord de la fenêtre. */
 .basalte-main {
   flex: 1;
   min-height: 0;
   overflow-y: auto;
   overscroll-behavior: contain;
   padding-top: var(--panel-space-xl);
-  padding-bottom: var(--panel-space-region);
-  background: var(--panel-color-surface-container-low);
+  padding-bottom: var(--panel-space-xxxl);
+  background: var(--panel-color-canvas);
 }
 
 /* Un écran qui tient dans la fenêtre : rien n’y défile en bloc, et l’aperçu
@@ -341,4 +402,247 @@
   ) {
   flex: 1;
   min-height: 0;
+}
+
+/* ---- L’entrée ---- */
+
+/* La connexion : une colonne de la largeur d’un formulaire, sur le fond
+   gris. La marque du site en tête, le titre de l’étape et sa phrase, puis
+   le formulaire dans une carte. La colonne s’accroche en haut et non au
+   milieu : passer du mot de passe au code ne la fait pas sauter. */
+.basalte-login {
+  display: flex;
+  min-height: 100dvh;
+  justify-content: center;
+  padding: clamp(
+      var(--panel-space-xxxl),
+      14vh,
+      calc(2 * var(--panel-space-xxxl))
+    )
+    var(--panel-space-lg) var(--panel-space-xxxl);
+  background: var(--panel-color-canvas);
+  color: var(--panel-color-text);
+}
+
+.basalte-login__column {
+  display: flex;
+  width: 100%;
+  max-width: var(--panel-width-form);
+  flex-direction: column;
+  gap: var(--panel-space-xl);
+}
+
+/* Plus d’air sous la marque qu’entre le titre et la carte : la marque dit à
+   qui est l’outil, le titre et la carte disent ce qu’on y fait. */
+.basalte-login__column > .basalte-brand {
+  margin-bottom: var(--panel-space-sm);
+}
+
+/* ---- Ce qui tient sur l’écran qu’on a ---- */
+
+/* Entre 600 et 1 200 pixels, la colonne se réduit à ses icônes. Le mot reste
+   le nom du bouton, et se montre en bulle à l’encre pleine au survol comme
+   au focus : il n’est jamais retiré, seulement rogné jusqu’à ce qu’on le
+   demande. Le compteur se pose sur le coin de l’icône. */
+@media (max-width: 1199px) {
+  .basalte-appbar,
+  .basalte-alert,
+  .basalte-main {
+    --shell-inset: var(--panel-space-xl);
+  }
+
+  .basalte-nav[data-form='side'] {
+    width: var(--panel-control-bar);
+  }
+
+  .basalte-nav[data-form='side'] .basalte-nav__head {
+    justify-content: center;
+    padding: 0;
+  }
+
+  .basalte-nav[data-form='side'] .basalte-brand__name {
+    display: none;
+  }
+
+  .basalte-nav[data-form='side'] .basalte-nav__list {
+    align-items: center;
+    gap: var(--panel-space-xs);
+    padding: var(--panel-space-md) 0;
+  }
+
+  .basalte-nav[data-form='side'] .basalte-nav__item {
+    justify-content: center;
+    width: var(--panel-control-md);
+    height: var(--panel-control-md);
+    padding: 0;
+  }
+
+  .basalte-nav[data-form='side'] .basalte-nav__icon > svg {
+    width: calc(var(--panel-control-mark) + var(--panel-space-xxs));
+    height: calc(var(--panel-control-mark) + var(--panel-space-xxs));
+  }
+
+  .basalte-nav[data-form='side'] .basalte-nav__label {
+    position: absolute;
+    top: 50%;
+    left: calc(100% + var(--panel-space-sm));
+    flex: none;
+    padding: var(--panel-space-xs) var(--panel-space-sm);
+    border-radius: var(--panel-radius-sm);
+    background: var(--panel-color-solid);
+    color: var(--panel-color-on-solid);
+    font-size: var(--panel-text-caption);
+    font-weight: 500;
+    line-height: 1.3;
+    box-shadow: var(--panel-shadow-md);
+    clip-path: inset(50%);
+    opacity: 0;
+    pointer-events: none;
+    transform: translateY(-50%);
+  }
+
+  .basalte-nav[data-form='side']
+    .basalte-nav__item:is(:hover, :focus-visible):not([aria-expanded='true'])
+    .basalte-nav__label {
+    clip-path: none;
+    opacity: 1;
+  }
+
+  .basalte-nav[data-form='side'] .basalte-nav__item > .basalte-count {
+    position: absolute;
+    top: calc(-1 * var(--panel-space-xxs));
+    right: calc(-1 * var(--panel-space-xxs));
+  }
+
+  .basalte-nav[data-form='side'] .basalte-nav__foot {
+    display: flex;
+    justify-content: center;
+    padding: var(--panel-space-sm) 0;
+  }
+
+  .basalte-nav[data-form='side'] .basalte-nav__foot .basalte-anchor {
+    width: auto;
+  }
+
+  /* Réduite, la colonne n’a pas la largeur d’un menu : il s’ouvre à droite
+     de la roue, calé sur son bas. */
+  .basalte-nav[data-form='side'] .basalte-nav__foot .basalte-menu {
+    bottom: 0;
+    left: 100%;
+    margin: 0 0 0 var(--panel-space-md);
+  }
+}
+
+/* Sous 600 pixels, la navigation passe en bas, sur toute la largeur, et la
+   roue des réglages remonte au bout de la barre d’application. La barre
+   d’application fait deux lignes, jamais trois : le titre et les outils sur
+   la première, les actions sur la seconde, d’un bord à l’autre. */
+@media (max-width: 599px) {
+  .basalte-shell {
+    flex-direction: column;
+  }
+
+  .basalte-appbar,
+  .basalte-alert,
+  .basalte-main {
+    --shell-inset: var(--panel-space-lg);
+  }
+
+  .basalte-nav[data-form='side'] {
+    display: none;
+  }
+
+  .basalte-nav[data-form='bottom'] {
+    display: flex;
+    padding: var(--panel-space-xs) var(--panel-space-xs)
+      calc(var(--panel-space-xs) + env(safe-area-inset-bottom));
+    border-top: 1px solid var(--panel-color-border);
+    background: var(--panel-color-surface);
+  }
+
+  .basalte-nav[data-form='bottom'] .basalte-nav__list {
+    width: 100%;
+    flex-direction: row;
+    gap: var(--panel-space-xxs);
+    padding: 0;
+  }
+
+  .basalte-nav[data-form='bottom'] .basalte-nav__list > li {
+    flex: 1;
+    min-width: 0;
+  }
+
+  .basalte-nav[data-form='bottom'] .basalte-nav__item {
+    flex-direction: column;
+    justify-content: center;
+    gap: var(--panel-space-xxs);
+    min-height: calc(var(--panel-control-bar) - 2 * var(--panel-space-xs));
+    padding: var(--panel-space-xs) var(--panel-space-xxs);
+    font-size: var(--panel-text-caption);
+    font-weight: 500;
+    text-align: center;
+  }
+
+  .basalte-nav[data-form='bottom'] .basalte-nav__icon > svg {
+    width: calc(var(--panel-control-mark) + var(--panel-space-xxs));
+    height: calc(var(--panel-control-mark) + var(--panel-space-xxs));
+  }
+
+  .basalte-nav[data-form='bottom'] .basalte-nav__label {
+    flex: none;
+    max-width: 100%;
+  }
+
+  .basalte-nav[data-form='bottom'] .basalte-nav__item > .basalte-count {
+    position: absolute;
+    top: var(--panel-space-xxs);
+    left: calc(50% + var(--panel-space-xs));
+  }
+
+  .basalte-appbar__settings {
+    display: flex;
+  }
+
+  .basalte-appbar {
+    flex-wrap: wrap;
+    gap: var(--panel-space-sm);
+  }
+
+  .basalte-appbar__context,
+  .basalte-appbar__slash {
+    display: none;
+  }
+
+  .basalte-appbar__heading {
+    flex: 1;
+    order: 1;
+  }
+
+  .basalte-appbar .basalte-title {
+    display: -webkit-box;
+    overflow: hidden;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    line-clamp: 2;
+    white-space: normal;
+  }
+
+  .basalte-appbar__tools {
+    order: 2;
+    margin-left: auto;
+  }
+
+  .basalte-appbar__actions {
+    width: 100%;
+    order: 3;
+    margin-left: 0;
+  }
+
+  .basalte-appbar__actions > .basalte-button {
+    flex: 1;
+  }
+
+  .basalte-snackbar {
+    bottom: calc(var(--panel-control-bar) + var(--panel-space-lg));
+  }
 }

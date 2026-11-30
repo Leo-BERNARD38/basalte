@@ -1,5 +1,6 @@
 // Ce qui flotte au-dessus de la page : la fenêtre, et le menu déroulant. Ce
-// sont les deux seuls plans qui portent une vraie ombre.
+// sont des plans comme les autres — blancs, un filet, le grand rayon —, et les
+// seuls, avec la snackbar, à porter une ombre (D226).
 //
 // Une fenêtre du panel ne se démonte pas : seul son `opened` change. Elle ne
 // rend rien tant qu’elle est fermée, et le composant qui la porte garde son
@@ -254,8 +255,8 @@ type SelectorProps = {
  *
  * En forme de champ, il empile les deux et se tient dans une colonne de
  * réglages, au-dessus de ce qu’il commande. En forme de barre, il les met sur
- * une ligne, le libellé en préfixe estompé : c’est l’adresse d’une chrome de
- * navigateur, et une barre d’outils n’a pas deux hauteurs à donner.
+ * une ligne, le libellé en préfixe estompé, à la hauteur et sous le filet d’un
+ * bouton secondaire : une barre d’outils n’a pas deux hauteurs à donner.
  */
 export function Selector({
   label,

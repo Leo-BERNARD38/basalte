@@ -1,6 +1,7 @@
-// Les surfaces. Une carte est un conteneur posé sur le fond : elle s’en
-// détache par sa couleur, la plus claire des surfaces, et par son rayon.
-// Élevée, elle porte la première ombre ; contournée, un filet (D200).
+// Les surfaces (D226). Une carte est un plan blanc posé sur le fond gris : un
+// filet d’un pixel, le grand rayon, et aucune ombre — l’ombre est à ce qui
+// flotte. Ce qui est en retrait dans une carte — un groupe de champs, une
+// citation, un état vide — prend le fond de la page sous le même filet.
 //
 // Une carte `fill` tient la hauteur qu’on lui laisse et confie le défilement à
 // son corps : son en-tête reste lisible pendant qu’on parcourt ce qu’elle
@@ -13,8 +14,7 @@ import { joined } from './Layout.js'
 import { Text } from './Text.js'
 
 type CardProps = ComponentProps<'div'> & {
-  readonly variant?: 'elevated' | 'outlined' | undefined
-  /** Le conteneur bas : une carte posée dans une autre, ou en retrait. */
+  /** En retrait : le fond de la page sous le filet, pour ce qu’on cite. */
   readonly tone?: 'raised' | undefined
   readonly nested?: boolean | undefined
   readonly pad?: 'sm' | 'lg' | undefined
@@ -24,7 +24,6 @@ type CardProps = ComponentProps<'div'> & {
 }
 
 export function Card({
-  variant,
   tone,
   nested,
   pad,
@@ -36,7 +35,6 @@ export function Card({
   return (
     <div
       className={joined('basalte-card', className)}
-      data-variant={variant}
       data-tone={tone}
       data-nested={nested === true ? 'true' : undefined}
       data-pad={pad}
@@ -105,8 +103,8 @@ export function Banner({
  * Ce qui a échoué au niveau du site, et qui n’est attaché à aucun champ : une
  * mise en ligne qui n’a pas abouti, un enregistrement que le serveur a refusé
  * en bloc. Le bandeau traverse la fenêtre sous la barre d’application, sur le
- * conteneur du refus — il n’appartient à aucun écran, il ne défile pas, et il
- * reste jusqu’à ce que la cause disparaisse.
+ * fond du refus — il n’appartient à aucun écran, il ne défile pas, et il reste
+ * jusqu’à ce que la cause disparaisse.
  *
  * C’est la forme réservée à l’**annonce** : une icône, un titre, une
  * précision, rien à cliquer. Ce qui se corrige champ par champ reste dans la
@@ -121,7 +119,7 @@ export function Alert({
 }) {
   return (
     <div className="basalte-alert" role="alert">
-      <ErrorMark size={18} />
+      <ErrorMark />
       <span className="basalte-alert__text">
         <strong>{title}</strong>
         {children !== undefined && (

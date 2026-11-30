@@ -1,35 +1,28 @@
 /* ---- La ligne de liste ---- */
 
-/* L’objet le plus vu du panel. Une ligne est pleine, comme tout ce qui se
-   presse, et ce qu’on est en train de modifier porte le conteneur secondaire
-   — la même marque que la destination ouverte du rail : un aplat, un cran de
-   graisse, et rien d’autre. */
+/* L’objet le plus vu du panel, et le même dans une colonne et dans un menu
+   (D226) : trente-six pixels, le petit rayon, l’encre pleine et rien au
+   repos. Le survol pose l’aplat gris ; ce qu’on est en train de modifier le
+   garde, avec un cran de graisse — la même marque que la destination ouverte
+   de la navigation. Aucun filet entre deux lignes : c’est l’air qui les
+   sépare. */
 /* `min-width: 0` : une ligne posée à côté d’un bouton — l’élément d’une liste
    répétable et son « Retirer » — refusait sinon de descendre sous la largeur
    de son texte, et poussait le bouton hors de la colonne. */
 .basalte-row {
   display: flex;
   align-items: center;
-  gap: var(--panel-space-md);
+  gap: var(--panel-space-sm);
   width: 100%;
   min-width: 0;
-  min-height: var(--panel-control-row);
-  padding: var(--panel-space-xs) var(--panel-space-lg);
+  min-height: var(--panel-control-md);
+  padding: 0 var(--panel-space-sm);
   border-radius: var(--panel-radius-sm);
   background: transparent;
-  color: var(--panel-color-on-surface-variant);
-  font-size: var(--panel-text-body-md);
+  color: var(--panel-color-text);
+  font-size: var(--panel-text-body);
   font-weight: 400;
-  letter-spacing: 0.01em;
-}
-
-/* Dans un menu, la ligne prend la forme pleine du tiroir de Material : elle
-   ne porte qu’un libellé, et le plein ne déborde pas. Dans une colonne, une
-   ligne de deux hauteurs — un titre et une date — garde le rayon moyen : le
-   plein arrondissait un bloc de texte en galet. */
-.basalte-row[data-pill='true'] {
-  padding-inline: var(--panel-space-xl);
-  border-radius: var(--panel-radius-full);
+  line-height: 1.4;
 }
 
 /* Ce qui se presse dans une ligne. La poignée est sa sœur, pas sa fille : on
@@ -39,35 +32,46 @@
   flex: 1;
   min-width: 0;
   align-items: center;
-  gap: var(--panel-space-md);
+  gap: var(--panel-space-sm);
+  align-self: stretch;
   padding: 0;
   border: 0;
   background: transparent;
   color: inherit;
   font: inherit;
-  letter-spacing: inherit;
   text-align: left;
   cursor: pointer;
 }
 
-.basalte-row:hover {
-  color: var(--panel-color-on-surface);
+.basalte-row__label:disabled {
+  opacity: var(--panel-state-disabled);
+  cursor: not-allowed;
 }
 
-.basalte-row[data-current='true'],
-.basalte-row[data-current='true']:hover {
-  background: var(--panel-color-secondary-container);
-  color: var(--panel-color-on-secondary-container);
+@media (hover: hover) {
+  .basalte-row:hover {
+    background: var(--panel-color-fill);
+  }
+}
+
+.basalte-row[data-current='true'] {
+  background: var(--panel-color-fill);
   font-weight: 500;
 }
 
+@media (hover: hover) {
+  .basalte-row[data-current='true']:hover {
+    background: var(--panel-color-fill-hover);
+  }
+}
+
 .basalte-row[data-hidden='true'] {
-  color: var(--panel-color-on-surface-variant);
+  color: var(--panel-color-text-muted);
 }
 
 .basalte-row[data-wrong='true'] {
-  background: var(--panel-color-error-container);
-  color: var(--panel-color-on-error-container);
+  background: var(--panel-color-danger-subtle);
+  color: var(--panel-color-danger);
 }
 
 .basalte-row__text {
@@ -84,7 +88,7 @@
   min-width: 0;
   flex-direction: column;
   gap: var(--panel-space-xxs);
-  padding-block: var(--panel-space-xs);
+  padding-block: var(--panel-space-sm);
 }
 
 /* Le titre d’une ligne à deux hauteurs tient sur deux lignes au plus, puis
@@ -95,7 +99,6 @@
   -webkit-box-orient: vertical;
   -webkit-line-clamp: 2;
   line-clamp: 2;
-  line-height: 1.35;
 }
 
 /* La colonne d’une ligne : une icône, une pastille, ou rien. Elle garde sa
@@ -107,25 +110,22 @@
   flex-shrink: 0;
   align-items: center;
   justify-content: center;
-  color: var(--panel-color-outline);
+  color: var(--panel-color-text-muted);
 }
 
-.basalte-row:hover .basalte-row__glyph,
-.basalte-row[data-current='true'] .basalte-row__glyph {
+.basalte-row[data-current='true'] .basalte-row__glyph,
+.basalte-row[data-wrong='true'] .basalte-row__glyph {
   color: currentColor;
 }
 
 /* La méta d’une ligne : une adresse, un compte, une date. */
 .basalte-row__note {
   flex-shrink: 0;
-  color: var(--panel-color-on-surface-variant);
-  font-size: var(--panel-text-label-sm);
-  letter-spacing: 0.02em;
+  color: var(--panel-color-text-muted);
+  font-size: var(--panel-text-caption);
+  font-weight: 400;
+  font-variant-numeric: tabular-nums;
   white-space: nowrap;
-}
-
-.basalte-row[data-current='true'] .basalte-row__note {
-  color: var(--panel-color-on-secondary-container);
 }
 
 .basalte-handle {
@@ -134,8 +134,9 @@
   align-items: center;
   padding: 0;
   border: 0;
+  border-radius: var(--panel-radius-xs);
   background: transparent;
-  color: var(--panel-color-outline-variant);
+  color: var(--panel-color-border-strong);
   cursor: grab;
 }
 
@@ -149,45 +150,45 @@
 .basalte-row:hover .basalte-handle,
 .basalte-handle:hover,
 .basalte-handle:focus-visible {
-  color: var(--panel-color-on-surface-variant);
+  color: var(--panel-color-text-muted);
 }
 
 /* ---- Les marques ---- */
 
-/* Une marque est une puce d’assistance : un contour, une étiquette, et le
-   point qui dit l’état. Trois puces pleines côte à côte se disputeraient
-   l’attention. */
+/* Une marque est une pilule basse : l’aplat gris et l’encre secondaire, et
+   le point de six pixels qui dit l’état. Un refus prend le fond et l’encre
+   de sa famille, et c’est la seule marque colorée. */
 .basalte-badge {
   display: inline-flex;
   align-items: center;
-  gap: var(--panel-space-sm);
-  height: var(--panel-control-xs);
-  padding: 0 var(--panel-space-md);
+  gap: var(--panel-space-xs);
+  height: calc(var(--panel-control-mark) + var(--panel-space-xs));
+  padding: 0 var(--panel-space-sm);
   border-radius: var(--panel-radius-full);
-  background: transparent;
-  color: var(--panel-color-on-surface);
-  font-size: var(--panel-text-label-md);
+  background: var(--panel-color-fill);
+  color: var(--panel-color-text);
+  font-size: var(--panel-text-caption);
   font-weight: 500;
-  letter-spacing: 0.02em;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
   white-space: nowrap;
 }
 
 .basalte-badge[data-tone='muted'] {
-  color: var(--panel-color-on-surface-variant);
+  color: var(--panel-color-text-muted);
 }
 
 .basalte-badge[data-tone='refused'] {
-  padding: 0 var(--panel-space-lg);
-  background: var(--panel-color-error-container);
-  color: var(--panel-color-on-error-container);
+  background: var(--panel-color-danger-subtle);
+  color: var(--panel-color-danger);
 }
 
 .basalte-badge__dot {
-  width: 7px;
-  height: 7px;
+  width: calc(var(--panel-space-xs) + var(--panel-space-xxs));
+  height: calc(var(--panel-space-xs) + var(--panel-space-xxs));
   flex-shrink: 0;
   border-radius: var(--panel-radius-full);
-  background: var(--panel-color-primary);
+  background: currentColor;
 }
 
 .basalte-badge__dot[data-tone='online'] {
@@ -195,45 +196,42 @@
 }
 
 /* La micro-marque tient dans la hauteur d’une ligne de liste : elle qualifie
-   une ligne sans qu’on la quitte du regard. */
+   une ligne sans qu’on la quitte du regard. Elle tient dans une ligne de
+   texte, et en prend le plus petit rayon. */
 .basalte-mark {
   display: inline-flex;
   align-items: center;
   gap: var(--panel-space-xs);
   height: var(--panel-control-mark);
-  padding: 0 var(--panel-space-sm);
-  border: 1px solid var(--panel-color-outline-variant);
+  padding: 0 var(--panel-space-xs);
+  border: 1px solid var(--panel-color-border);
   border-radius: var(--panel-radius-xs);
   background: transparent;
-  color: var(--panel-color-on-surface-variant);
-  font-size: var(--panel-text-label-sm);
+  color: var(--panel-color-text-muted);
+  font-size: var(--panel-text-caption);
   font-weight: 500;
-  letter-spacing: 0.04em;
+  line-height: 1;
   white-space: nowrap;
-}
-
-.basalte-row[data-current='true'] .basalte-mark {
-  border-color: color-mix(in srgb, currentColor 30%, transparent);
-  color: inherit;
 }
 
 .basalte-mark[data-hatched='true'] {
   background-image: var(--panel-hatch);
 }
 
-/* Le compteur : la pastille de Material, et le seul rouge qui ne dit pas
-   « refusé ». */
+/* Le compteur : ce qui attend, à l’encre pleine. Le rouge reste au refus. */
 .basalte-count {
   display: inline-flex;
+  flex-shrink: 0;
   align-items: center;
   justify-content: center;
-  min-width: 16px;
-  height: 16px;
+  min-width: var(--panel-control-mark);
+  height: var(--panel-control-mark);
   padding: 0 var(--panel-space-xs);
   border-radius: var(--panel-radius-full);
-  background: var(--panel-color-error);
-  color: var(--panel-color-on-error);
-  font-size: var(--panel-text-label-sm);
+  background: var(--panel-color-solid);
+  color: var(--panel-color-on-solid);
+  font-size: var(--panel-text-caption);
   font-weight: 500;
   line-height: 1;
+  font-variant-numeric: tabular-nums;
 }
