@@ -50,8 +50,8 @@ l'accent, et un site qui veut ce bandeau noir n'a plus d'accent nulle part.
 
 **Il n'y a pas de famille `shadow`** (D183) : sur le site, un filet d'un pixel
 sépare deux plans, et le seul élément qui flotte est l'en-tête collant. Le
-panel, lui, s'élève par ses conteneurs tonaux et cinq ombres — c'est le
-langage de Material (D200), et il reste le sien.
+panel tient la même règle, et la sienne s'y ajoute : trois ombres, pour ce qui
+flotte vraiment — un menu, une fenêtre, une snackbar (D226).
 
 Un besoin qui ne rentre pas dans cette liste est un token à ajouter au socle,
 jamais une valeur en dur dans un bloc.

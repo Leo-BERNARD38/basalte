@@ -11,7 +11,7 @@ authentification.
 
 Il n'ajoute **aucune dépendance** (D57, D175) : dnd-kit pour le
 réordonnancement, et rien d'autre. Ses composants sont écrits dans le dépôt,
-dans le langage de Material Design 3 (D194).
+dans une direction sobre d’outil de développeur (D226).
 
 ### Deux modes, deux durées de vie
 
@@ -161,42 +161,49 @@ description — recharge la médiathèque sans toucher au texte en cours.
 Le panel emploie **sa propre échelle**, jamais les tokens du site (D65) : la
 DA d'un client ne décide pas de la lisibilité de son outil de travail. La règle
 des tokens de `design.md` reste donc bornée aux blocs. Ce que le panel prend
-d'un client, c'est une graine de couleur (D195), et rien d'autre.
+d'un client, c'est une graine de couleur, qui ne donne que son accent (D195,
+D226), et rien d'autre.
 
 ### La couche de tokens
 
 Le panel porte sa propre couche de tokens (D95). Les valeurs vivent dans
-`src/admin/tokens.ts` : les rôles de couleur dans les deux modes, les opacités
-des couches d'état, le mouvement, les cinq ombres, le voile, les hachures,
-l'échelle de forme, les espacements, les tailles de texte, les polices, les
-hauteurs de contrôle et les largeurs de lecture. `panel.css` les pose en
-variables `--panel-*` — le clair sur `:root`, le sombre sous
-`prefers-color-scheme: dark` — et ne consomme rien d'autre.
+`src/admin/tokens.ts` : les rôles de couleur dans les deux modes, l'opacité
+d'un contrôle éteint, le mouvement, trois ombres, le voile, les hachures, les
+rayons, les espacements, les tailles de texte, les polices, les hauteurs de
+contrôle et les largeurs de lecture. `panel.css` les pose en variables
+`--panel-*` dans un seul `:root` — chaque couleur en `light-dark()`, ses deux
+modes ensemble — et importe les six feuilles de `src/admin/styles/`, une par
+domaine : le socle, les contrôles, les listes, les surfaces, le cadre, les
+écrans. Aucune ne consomme autre chose que ces variables.
 
-Les deux ne peuvent pas diverger : `src/admin/tokens.test.ts` relit les deux
-blocs et les compare au module — chaque token doit y être, à la même valeur,
+Les deux ne peuvent pas diverger : `src/admin/tokens.test.ts` relit le
+bloc et le compare au module — chaque token doit y être, à la même valeur,
 et la feuille ne peut en poser aucun que le module ne porte. La feuille reste
 donc écrite à la main, sans étape de génération, et reste juste.
 
 Le module des valeurs n'importe rien : `basalte lint` doit les relire depuis une
 commande Node (D164).
 
-#### La couleur vient d'une graine
+#### Des gris, et un accent
 
-Le panel parle Material Design 3 (D194), et ses couleurs sont des **rôles** :
-`primary`, `onPrimary`, `primaryContainer`, `secondaryContainer`, `surface`
-et ses cinq conteneurs, `onSurface`, `outline`, `error`, `inverseSurface` —
-quarante et un, plus le vert qui dit « en ligne » et l'ambre qui demande un
-regard, que Material n'a pas. Chaque rôle est un **ton** fixe d'une palette,
-et toutes les palettes se tirent d'une seule **graine** (D195).
+La direction est celle d'un outil de développeur, dense et calme (D226). Les
+couleurs sont des **rôles** : le fond de l'écran (`canvas`), ce qui s'y pose
+(`surface`), le fond d'un contrôle (`fill`, `fillHover`), deux filets
+(`border`, `borderStrong`), le contour d'une case (`control`), deux encres
+(`text`, `textMuted`), l'encre pleine de l'action (`solid`, `onSolid`), et
+trois états — `danger`, `success`, `warning` — chacun avec son fond teinté.
+Ces rôles sont des gris neutres et des tons fixes, écrits dans `tokens.ts`.
 
-`src/admin/scheme.ts` fait ce travail : la teinte et le chroma se lisent en
-OKLCH, le ton est la clarté L\* de CIELAB (D196). C'est L\* qui porte la
-garantie de Material — deux tons séparés de quarante se lisent à 3:1, de
-cinquante à 4,5:1, quelle que soit la graine —, et c'est ce que le lint mesure
-ensuite. Une graine grise garde tout gris : le neutre du panel est
-`#5c5c60`, et les deux schémas que `tokens.ts` écrit en clair sont sa sortie,
-que `scheme.test.ts` vérifie (D198).
+Un seul rôle change d'un site à l'autre : l'**accent** — `accent`,
+`accentHover`, `onAccent`, `accentText`, `accentSubtle` —, qui dit ce qui se
+clique et ce qui a le focus. Il est rare par construction : l'anneau de focus,
+un lien, une case cochée, un interrupteur allumé, une barre d'histogramme. Il
+se tire d'une **graine** (D195) : `src/admin/scheme.ts` lit sa teinte et son
+chroma en OKLCH et pose chaque rôle à une clarté L\* fixe (D196) — 47 pour le
+fond qui porte un blanc à 4,5:1, 45 pour un lien sur le fond clair, 72 sur le
+fond sombre —, quelle que soit la teinte. Sans graine, c'est le bleu du panel,
+`#0070f3`, et ce que `tokens.ts` écrit est sa sortie, que `scheme.test.ts`
+vérifie (D198).
 
 Un site déclare sa graine dans `site.config.ts` :
 
@@ -204,32 +211,33 @@ Un site déclare sa graine dans `site.config.ts` :
 panel: { seed: '#2f5bea' }
 ```
 
-`admin.astro` calcule alors les rôles côté serveur et les pose en `<style>`
-inline, sur `:root[data-seed]` (D199) — avant que l'island monte, et avec une
-spécificité qui gagne quel que soit l'ordre des feuilles. Le sombre suit
-`prefers-color-scheme` (D197).
+`admin.astro` calcule alors l'accent côté serveur et le pose en `<style>`
+inline, sur `:root[data-seed]` (D199), dans ses deux modes à la fois — avant
+que l'island monte, et avec une spécificité qui gagne quel que soit l'ordre des
+feuilles.
 
-Ce qu'un client règle par-dessus — un mode forcé, une graine à lui — se
-choisit dans « Compte » et vit dans son navigateur, pas sur le serveur (D208) :
-`src/admin/appearance.ts` range la préférence avec les deux schémas déjà
-calculés, et un script inline émis par `admin.astro` les pose sur `<html>`
-avant toute feuille, en variables inline qui gagnent sur `:root[data-seed]`.
-Revenir au défaut efface tout, et le panel repart du site et du système.
+Le mode suit `prefers-color-scheme` (D197). Un client peut le forcer dans
+« Compte » — système, clair ou sombre —, et ce choix vit dans son navigateur,
+pas sur le serveur (D208) : `src/admin/appearance.ts` le range, et un script
+inline émis par `admin.astro` pose `color-scheme` sur `<html>` avant toute
+feuille. Comme chaque couleur est en `light-dark()`, c'est tout ce qu'il y a à
+poser. Revenir au système efface ce qui était rangé.
 
 #### Ce que le lint mesure
 
 Le plancher est **vérifié par `basalte lint`** (D164) : `design/panel-contrast`
-mesure les paires que Material superpose vraiment — chaque encre sur la surface
-et ses cinq conteneurs, chaque « on » sur son conteneur, le texte coloré à même
-un plan, la snackbar — sur le schéma clair, sur le sombre, et sur la graine
-qu'un site déclare, au lint de son dépôt. Les règles `style/*` refusent une
-longueur ou une couleur écrite en clair dans `panel.css`.
+mesure les paires que la feuille superpose vraiment — chaque encre sur chaque
+plan, chaque « on » sur sa couleur pleine, le texte coloré à même un plan, le
+texte d'un bandeau sur son fond teinté — sur le schéma clair, sur le sombre, et
+sur la graine qu'un site déclare, au lint de son dépôt. Les règles `style/*`
+refusent une longueur ou une couleur écrite en clair dans `panel.css` et dans
+chaque feuille de `src/admin/styles/`.
 
 Le seuil du dessin, 3:1, ne vaut que pour ce qui **porte une information**
-(D177) : la barre d'un histogramme, l'anneau de focus, le contour d'un champ,
-le point « en ligne ». Le filet qui sépare (`outlineVariant`), les couches
-d'état et le ton d'un contrôle éteint en sont tenus dehors, et
-`panel.test.ts` vérifie qu'ils y restent.
+(D177) : la barre d'un histogramme, l'anneau de focus, le contour d'une case,
+le point « en ligne ». Les deux filets (`border`, `borderStrong`) — celui qui
+sépare deux plans, et le contour d'un champ, que son libellé nomme déjà — en
+sont tenus dehors, et `panel.test.ts` vérifie qu'ils y restent.
 
 Le reste du plancher — focus visible, cible tactile de 44 px sous 600 px,
 jamais la couleur seule pour porter un état — demande encore de regarder un
