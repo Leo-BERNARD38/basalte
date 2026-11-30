@@ -7,8 +7,9 @@
 // glose grise sous chaque ligne mangeait la colonne, et elle expliquait à
 // quelqu’un qui connaît le champ depuis sa deuxième visite.
 //
-// Le champ garde l’arête : une colonne de formulaire se lit sur un axe
-// vertical net. Le focus noircit le filet et pose l’anneau à côté.
+// Le contrôle est un blanc cerné d’un filet marqué, au rayon de ce qui se
+// saisit : le survol fonce le filet, le focus pose l’anneau d’accent à côté,
+// et une erreur le rougit (D226).
 
 import { useId, type ComponentProps, type ReactNode } from 'react'
 
@@ -83,7 +84,12 @@ export function Field({
       {(error !== undefined || foot !== undefined) && (
         <span className="basalte-field__foot">
           {error !== undefined && (
-            <span id={saidId} className="basalte-text" data-tone="refused">
+            <span
+              id={saidId}
+              className="basalte-text"
+              data-tone="refused"
+              data-role="label"
+            >
               {error}
             </span>
           )}

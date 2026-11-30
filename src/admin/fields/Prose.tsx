@@ -7,10 +7,10 @@
 // voit ce que la page affichera, et aucune balise ne peut venir du texte saisi
 // (invariant 1).
 //
-// Le compteur vit au bout de la ligne d’aide, à droite, et non entre le champ
-// et elle : posé entre les deux, il se lisait comme le début de la phrase
-// d’aide. Il ne se colore qu’en approchant de la borne — une valeur qui ne
-// bouge pas n’a rien à signaler.
+// Le compteur vit au pied du champ, à droite, en légende : c’est de la méta,
+// la plus petite taille et l’encre secondaire. Il ne prend l’encre pleine
+// qu’en approchant de la borne — une valeur qui ne bouge pas n’a rien à
+// signaler.
 
 import { renderRichtext } from '../../fields/richtext.js'
 import { translated, withLanguage } from '../draft.js'
@@ -75,7 +75,7 @@ export function Prose({ description, value, issues, onChange }: ControlProps) {
   const counter =
     description.max === undefined ? undefined : (
       <Text
-        role="label"
+        role="caption"
         tone={text.length >= description.max * CLOSE ? 'strong' : 'meta'}
       >
         {text.length} / {description.max}

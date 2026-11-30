@@ -1,6 +1,6 @@
-// Les deux interrupteurs. Le premier dit oui ou non, le second choisit parmi
-// deux ou trois. Tous deux sont pleinement arrondis : ce qui étiquette un état
-// prend la forme pleine, et seuls le champ, la ligne et la surface l’évitent.
+// Les deux interrupteurs. Le premier dit oui ou non, et son allumé est l’une
+// des rares places de l’accent ; le second choisit parmi deux ou trois, et le
+// choisi se lève de son creux gris, sans couleur (D226).
 
 import { useId, type ReactNode } from 'react'
 

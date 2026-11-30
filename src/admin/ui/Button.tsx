@@ -1,7 +1,8 @@
-// Les boutons de Material. Quatre formes, et l’ordre est celui de
-// l’engagement : le plein change l’état du site, le tonal agit sur l’écran,
-// le contour propose, le texte annule. Le ton d’erreur se pose sur n’importe
-// laquelle et dit qu’on détruit (D201).
+// Les boutons du panel (D226). Trois formes, et l’ordre est celui de
+// l’engagement : le plein, à l’encre, fait ; le cerné propose ; le nu annule
+// ou accompagne. Le ton de danger se pose sur n’importe laquelle et dit qu’on
+// détruit. Le bouton-icône est nu jusqu’au survol, et le bouton posé sur
+// l’aperçu est le seul à porter une ombre.
 
 import type { ComponentProps, ReactNode } from 'react'
 
@@ -58,7 +59,7 @@ type IconButtonProps = Omit<ComponentProps<'button'>, 'type'> & {
   readonly label: string
   readonly variant?: 'primary' | 'secondary' | undefined
   readonly size?: 'sm' | undefined
-  /** Un bouton-icône qui tient un état : choisi, il prend le conteneur. */
+  /** Un bouton-icône qui tient un état : choisi, il garde le fond du survol. */
   readonly toggled?: boolean | undefined
   readonly children: ReactNode
 }
@@ -96,7 +97,10 @@ type FabProps = Omit<ComponentProps<'button'>, 'type'> & {
   readonly extended?: boolean | undefined
 }
 
-/** Le bouton flottant : l’action première d’un écran, posée au-dessus de lui. */
+/**
+ * Le bouton posé sur l’aperçu : l’action première d’un écran quand le volet
+ * est replié, un plein à l’encre en pilule, qui flotte et porte donc une ombre.
+ */
 export function Fab({ label, icon, extended, className, ...rest }: FabProps) {
   return (
     <button
