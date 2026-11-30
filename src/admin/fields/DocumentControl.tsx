@@ -38,12 +38,12 @@ export function DocumentControl({
         <Card nested pad="sm" {...bound}>
           <Group gap="sm">
             {entry === undefined ? (
-              <Text tone="meta" role="label-md">
+              <Text tone="meta" role="label">
                 Aucun document
               </Text>
             ) : (
               <>
-                <Text role="label-md">{entry.name}</Text>
+                <Text role="label">{entry.name}</Text>
                 <Mono>{documentWeight(entry.bytes)}</Mono>
               </>
             )}
@@ -53,8 +53,8 @@ export function DocumentControl({
             </Button>
             {entry !== undefined && !description.required && (
               <Button
-                variant="text"
-                tone="error"
+                variant="ghost"
+                tone="danger"
                 size="xs"
                 onClick={() => onChange('')}
               >

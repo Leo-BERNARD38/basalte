@@ -50,7 +50,7 @@ export function DocumentPicker({
       foot={
         <>
           <DocumentUploadButton
-            variant="outlined"
+            variant="secondary"
             label="Importer"
             onDone={(added) => {
               setSelected(added.key)
@@ -61,7 +61,7 @@ export function DocumentPicker({
           <Spacer />
           <Button onClick={onClose}>Annuler</Button>
           <Button
-            variant="filled"
+            variant="primary"
             disabled={selected === ''}
             onClick={() => onChoose(selected)}
           >

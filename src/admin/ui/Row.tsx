@@ -1,8 +1,8 @@
-// La ligne de liste : l’objet le plus vu du panel. Elle garde l’arête, comme
-// le champ — c’est une colonne qu’on parcourt du regard, pas un objet qu’on
-// presse. Ce qu’on est en train de modifier porte l’aplat choisi — un gris
-// franc, sans teinte — et l’encre y reste noire : c’est le poids de l’aplat
-// qui désigne, jamais une couleur.
+// La ligne de liste : l’objet le plus vu du panel, et la même dans une colonne
+// et dans un menu (D226). Trente-six pixels, le petit rayon, rien au repos ; le
+// survol pose l’aplat gris, et ce qu’on est en train de modifier le garde,
+// avec un cran de graisse. L’encre ne change pas : c’est l’aplat qui désigne,
+// jamais une couleur.
 
 import type { ComponentProps, ReactNode } from 'react'
 
@@ -12,8 +12,6 @@ type RowProps = Omit<ComponentProps<'button'>, 'type'> & {
   readonly current?: boolean | undefined
   readonly hidden?: boolean | undefined
   readonly wrong?: boolean | undefined
-  /** La forme pleine, quand la ligne vit dans un menu et non dans une colonne. */
-  readonly pill?: boolean | undefined
   /**
    * La poignée de déplacement. Elle se pose à côté du bouton, jamais dedans :
    * dnd-kit la rend focalisable, et un élément qu’on atteint au clavier ne peut
@@ -28,7 +26,6 @@ export function Row({
   current,
   hidden,
   wrong,
-  pill,
   handle,
   className,
   children,
@@ -40,7 +37,6 @@ export function Row({
       data-current={current === true ? 'true' : undefined}
       data-hidden={hidden === true ? 'true' : undefined}
       data-wrong={wrong === true ? 'true' : undefined}
-      data-pill={pill === true ? 'true' : undefined}
     >
       {handle}
       <button

@@ -157,42 +157,40 @@ export function Stats({
         />
       </Group>
 
-      <Card tone="raised">
-        <div className="basalte-figures">
-          <Figure
-            label="Visites"
-            value={visits}
-            change={changeOf(visits, total(before))}
-            note="Pages vues sur la période, robots écartés."
-            spark={spark.map((day) => day.visits)}
-          />
-          <Figure
-            label="Visiteurs"
-            value={audience.visitors}
-            note="Sur les trente jours du rapport : deux personnes derrière la même connexion comptent pour une."
-            spark={spark.map((day) => day.visitors)}
-          />
-          <Figure
-            label="Visites par jour"
-            value={Math.round(mean)}
-            change={changeOf(mean, meanBefore)}
-            note="Moyenne des jours mesurés de la période."
-            spark={spark.map((day) => day.visits)}
-          />
-          <Figure
-            label="Messages envoyés"
-            value={audience.forms}
-            note="Formulaires de contact reçus, sur les trente jours du rapport."
-          />
-        </div>
-      </Card>
+      <div className="basalte-figures">
+        <Figure
+          label="Visites"
+          value={visits}
+          change={changeOf(visits, total(before))}
+          note="Pages vues sur la période, robots écartés."
+          spark={spark.map((day) => day.visits)}
+        />
+        <Figure
+          label="Visiteurs"
+          value={audience.visitors}
+          note="Sur les trente jours du rapport : deux personnes derrière la même connexion comptent pour une."
+          spark={spark.map((day) => day.visitors)}
+        />
+        <Figure
+          label="Visites par jour"
+          value={Math.round(mean)}
+          change={changeOf(mean, meanBefore)}
+          note="Moyenne des jours mesurés de la période."
+          spark={spark.map((day) => day.visits)}
+        />
+        <Figure
+          label="Messages envoyés"
+          value={audience.forms}
+          note="Formulaires de contact reçus, sur les trente jours du rapport."
+        />
+      </div>
 
       <Card>
         <Stack gap="lg">
-          <Title role="title-md">Visites par jour</Title>
+          <Title role="title">Visites par jour</Title>
 
           {measured === 0 ? (
-            <Text tone="meta" role="label-md">
+            <Text tone="meta" role="label">
               Aucune visite sur la période.
             </Text>
           ) : (
@@ -275,10 +273,12 @@ function Figure({
 
   return (
     <Stack gap="sm">
-      <Eyebrow>{name}</Eyebrow>
-      <Mono className="basalte-figure">{NUMBER.format(value)}</Mono>
+      <Text tone="muted" role="label">
+        {name}
+      </Text>
+      <span className="basalte-figure">{NUMBER.format(value)}</span>
       {change !== undefined && <Text tone="strong">{change}</Text>}
-      <Text tone="meta" role="label-md">
+      <Text tone="meta" role="label">
         {note}
       </Text>
       {spark !== undefined && spark.length > 0 && (
@@ -313,10 +313,10 @@ function Ranking({
   return (
     <Card>
       <Stack gap="lg">
-        <Title role="title-md">{title}</Title>
+        <Title role="title">{title}</Title>
 
         {rows.length === 0 ? (
-          <Text tone="meta" role="label-md">
+          <Text tone="meta" role="label">
             {empty}
           </Text>
         ) : (

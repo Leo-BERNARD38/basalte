@@ -1,27 +1,26 @@
-// La typographie du panel : l’échelle de type de Material. Un titre porte un
-// style de titre ou d’en-tête, un texte un style de corps ou d’étiquette, et
-// le contraste vient de la graisse et de la taille avant la couleur. Le
-// chiffre passe en chasse fixe pour qu’une colonne s’aligne.
+// La typographie du panel (D226) : six tailles, trois graisses, deux encres.
+// Un titre est d’écran, de carte ou de partie ; un texte est de corps,
+// d’étiquette ou de légende, et le contraste vient de la graisse et de
+// l’encre avant la taille. Le chiffre passe en chasse fixe pour qu’une
+// colonne s’aligne.
 
 import type { ComponentProps, ReactNode } from 'react'
 
 import { joined } from './Layout.js'
 
-export type TextRole =
-  'body-lg' | 'body-md' | 'body-sm' | 'label-lg' | 'label-md' | 'label-sm'
+export type TextRole = 'body' | 'label' | 'caption'
 
-export type TitleRole =
-  'headline-md' | 'headline-sm' | 'title-lg' | 'title-md' | 'title-sm'
+export type TitleRole = 'headline' | 'title' | 'subtitle'
 
 type TextProps = ComponentProps<'span'> & {
   readonly tone?: 'muted' | 'meta' | 'refused' | 'strong' | undefined
-  /** Le corps moyen par défaut. */
+  /** Le corps par défaut ; l’étiquette pour la méta, la légende en dessous. */
   readonly role?: TextRole | undefined
   readonly children: ReactNode
 }
 
 type TitleProps = ComponentProps<'h2'> & {
-  /** Le grand titre par défaut ; l’en-tête moyen pour le titre d’un écran. */
+  /** Le titre de carte par défaut ; le titre d’écran au rang 1. */
   readonly role?: TitleRole | undefined
   /** Le rang dans le plan de la page. Un écran en porte un et un seul. */
   readonly level?: 1 | undefined
@@ -53,7 +52,7 @@ export function Title({
   return (
     <Tag
       className={joined('basalte-title', className)}
-      data-role={role ?? (level === 1 ? 'headline-md' : undefined)}
+      data-role={role ?? (level === 1 ? 'headline' : undefined)}
       {...rest}
     >
       {children}

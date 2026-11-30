@@ -1,6 +1,6 @@
 // Les onglets : deux listes de même nature dans un même écran — les images et
-// les documents de la médiathèque. Une ligne sous celui qui est ouvert, et
-// c’est tout.
+// les documents de la médiathèque. L’encre pleine et un trait de deux pixels
+// sous celui qui est ouvert, et c’est tout.
 //
 // Ce n’est pas un troisième étage de navigation : un écran qui réclamerait des
 // onglets pour deux choses différentes serait deux écrans.

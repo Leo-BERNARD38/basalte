@@ -1,0 +1,434 @@
+/* ---- Les surfaces ---- */
+
+/* Une carte est un plan blanc posé sur le fond gris (D226) : un filet d’un
+   pixel, le grand rayon, et aucune ombre — l’ombre est à ce qui flotte. Ce
+   qui est en retrait dans une carte — un groupe de champs, une citation, un
+   état vide — prend le fond de la page sous le même filet : c’est la seule
+   autre profondeur du panel. */
+.basalte-card {
+  /* La marge que l’en-tête et le corps reprennent quand la carte tient la
+     hauteur. Déclarée ici pour que `CardBody` vaille aussi hors `fill`. */
+  --card-gutter: var(--panel-space-xl);
+
+  min-width: 0;
+  padding: var(--card-gutter);
+  border: 1px solid var(--panel-color-border);
+  border-radius: var(--panel-radius-md);
+  background: var(--panel-color-surface);
+}
+
+.basalte-card[data-pad='sm'] {
+  --card-gutter: var(--panel-space-lg);
+}
+
+.basalte-card[data-pad='lg'] {
+  --card-gutter: var(--panel-space-xxl);
+}
+
+/* En retrait : ce qu’une carte cite ou regroupe, sur le fond de la page. */
+.basalte-card[data-tone='raised'],
+.basalte-card[data-nested='true'] {
+  background: var(--panel-color-canvas);
+}
+
+.basalte-card[data-nested='true'] {
+  --card-gutter: var(--panel-space-lg);
+}
+
+/* Une carte qui tient la hauteur qu’on lui laisse. Elle ne porte plus sa marge
+   intérieure : ce sont son en-tête et son corps qui la portent, faute de quoi
+   le corps défilerait sous une gouttière. Elle la leur passe par
+   `--card-gutter`, pour que `pad` continue de valoir en pleine hauteur. */
+.basalte-card[data-fill='true'] {
+  display: flex;
+  min-height: 0;
+  flex: 1;
+  flex-direction: column;
+  padding: 0;
+}
+
+/* L’en-tête reste en place pendant qu’on parcourt le corps, sur le même plan
+   que lui : rien ne l’en sépare que l’écart. */
+.basalte-card__head {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  gap: var(--panel-space-sm);
+  padding: var(--card-gutter) var(--card-gutter) var(--panel-space-lg);
+}
+
+/* Le corps, et lui seul, défile. */
+.basalte-card__body {
+  min-height: 0;
+  flex: 1;
+  padding: var(--card-gutter);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+/* Sous un en-tête, le corps ne redouble pas la marge : il ne garde que la
+   gouttière que l’anneau de focus du premier contrôle demande, sans quoi le
+   défilement la rognerait. */
+.basalte-card__head + .basalte-card__body {
+  padding-top: var(--panel-space-xs);
+  margin-top: calc(-1 * var(--panel-space-xs));
+}
+
+/* Un champ composite — image, document, groupe, liste — porte son refus sur
+   son conteneur : l’erreur se lit sous le champ, encore faut-il voir lequel. */
+.basalte-card[data-wrong='true'],
+.basalte-stack[data-wrong='true'] {
+  padding: var(--panel-space-lg);
+  border: 1px solid var(--panel-color-danger);
+  border-radius: var(--panel-radius-md);
+  background: var(--panel-color-danger-subtle);
+}
+
+/* Un bandeau dit l’état du site, pas son contenu. Sans ton, il se pose à
+   même le fond, sur l’axe de la page ; avec, il devient un plan sous son
+   filet — le fond de sa famille pour un refus ou un regard, le gris pour une
+   annonce, les hachures pour ce qui n’est pas en ligne. Le titre prend
+   l’encre de la famille, la phrase garde l’encre pleine. */
+.basalte-banner {
+  font-size: var(--panel-text-body);
+  line-height: 1.5;
+}
+
+.basalte-banner[data-tone='refused'],
+.basalte-banner[data-tone='watch'],
+.basalte-banner[data-tone='raised'],
+.basalte-banner[data-hatched='true'] {
+  padding: var(--panel-space-md) var(--panel-space-lg);
+  border: 1px solid var(--panel-color-border);
+  border-radius: var(--panel-radius-md);
+}
+
+.basalte-banner[data-tone='refused'] {
+  border-color: color-mix(in srgb, var(--panel-color-danger) 30%, transparent);
+  background: var(--panel-color-danger-subtle);
+  color: var(--panel-color-text);
+}
+
+.basalte-banner[data-tone='watch'] {
+  border-color: color-mix(in srgb, var(--panel-color-warning) 30%, transparent);
+  background: var(--panel-color-warning-subtle);
+  color: var(--panel-color-text);
+}
+
+.basalte-banner[data-tone='refused'] strong {
+  color: var(--panel-color-danger);
+}
+
+.basalte-banner[data-tone='watch'] strong {
+  color: var(--panel-color-warning);
+}
+
+.basalte-banner[data-tone='refused'] .basalte-link,
+.basalte-banner[data-tone='watch'] .basalte-link {
+  color: inherit;
+}
+
+.basalte-banner[data-tone='raised'] {
+  background: var(--panel-color-fill);
+  color: var(--panel-color-text-muted);
+  font-size: var(--panel-text-label);
+}
+
+/* Un groupe de points, sous la page qu’il vise. Le filet le sépare du suivant :
+   sans lui, trois pages de reproches se lisaient comme un seul paragraphe. */
+.basalte-points + .basalte-points {
+  padding-top: var(--panel-space-md);
+  border-top: 1px solid color-mix(in srgb, currentColor 15%, transparent);
+}
+
+/* Les hachures ne décorent pas : elles disent « pas en ligne ». */
+.basalte-banner[data-hatched='true'] {
+  background-image: var(--panel-hatch);
+  color: var(--panel-color-text-muted);
+  font-size: var(--panel-text-label);
+}
+
+/* L’état vide : en retrait, comme ce qu’une carte cite, et centré. */
+.basalte-empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--panel-space-xs);
+  padding: var(--panel-space-xxl) var(--panel-space-xl);
+  border: 1px solid var(--panel-color-border);
+  border-radius: var(--panel-radius-md);
+  background: var(--panel-color-canvas);
+  color: var(--panel-color-text-muted);
+  font-size: var(--panel-text-body);
+  text-align: center;
+  text-wrap: balance;
+}
+
+.basalte-empty > strong {
+  color: var(--panel-color-text);
+  font-weight: 500;
+}
+
+/* ---- Ce qui flotte ---- */
+
+/* Ce qui flotte est un plan comme les autres — blanc, un filet, le grand
+   rayon — et le seul à porter une ombre : la grande sous la fenêtre, la
+   moyenne sous le menu et la snackbar. */
+
+.basalte-scrim {
+  position: fixed;
+  inset: 0;
+  z-index: 80;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: var(--panel-space-xxxl);
+  background: var(--panel-scrim);
+}
+
+/* La fenêtre : son titre en tête, ses actions au pied, sur le fond de la
+   page et sous un filet, alignées à droite. */
+.basalte-modal {
+  display: flex;
+  width: 100%;
+  max-height: 100%;
+  flex-direction: column;
+  overflow: hidden;
+  border: 1px solid var(--panel-color-border);
+  border-radius: var(--panel-radius-md);
+  background: var(--panel-color-surface);
+  color: var(--panel-color-text);
+  box-shadow: var(--panel-shadow-lg);
+}
+
+.basalte-modal__head {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--panel-space-lg);
+  flex-shrink: 0;
+  padding: var(--panel-space-xl) var(--panel-space-xl) var(--panel-space-lg);
+}
+
+/* Le bouton de fermeture se cale sur la première ligne du titre. */
+.basalte-modal__head > .basalte-icon-button {
+  margin: calc(-1 * var(--panel-space-xs)) calc(-1 * var(--panel-space-sm)) 0 0;
+}
+
+.basalte-modal__body {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+  padding: 0 var(--panel-space-xl) var(--panel-space-xl);
+}
+
+.basalte-modal__foot {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: var(--panel-space-sm);
+  flex-shrink: 0;
+  padding: var(--panel-space-md) var(--panel-space-xl);
+  border-top: 1px solid var(--panel-color-border);
+  background: var(--panel-color-canvas);
+}
+
+/* Le menu défile plutôt que de sortir de l’écran : la bibliothèque d’un site
+   porte une quinzaine de types, et le dernier doit rester atteignable. */
+.basalte-menu {
+  position: absolute;
+  z-index: 60;
+  top: 100%;
+  right: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--panel-space-hair);
+  width: var(--panel-width-menu);
+  max-height: 60vh;
+  /* Un menu est un plan détaché : rien de la ligne qui le porte ne doit le
+     traverser — ancré dans une barre, il en héritait le `nowrap`. */
+  white-space: normal;
+  /* `overflow-y: auto` seul ne suffit pas : un axe laissé à `visible` en face
+     d’un axe qui défile est calculé à `auto`, et le menu défilait aussi de
+     gauche à droite dès qu’une adresse passait sa largeur. */
+  overflow-x: hidden;
+  overflow-y: auto;
+  scrollbar-gutter: stable;
+  margin-top: var(--panel-space-xs);
+  padding: var(--panel-space-xs);
+  border: 1px solid var(--panel-color-border);
+  border-radius: var(--panel-radius-md);
+  background: var(--panel-color-surface);
+  color: var(--panel-color-text);
+  font-size: var(--panel-text-body);
+  font-weight: 400;
+  text-align: left;
+  box-shadow: var(--panel-shadow-md);
+}
+
+.basalte-menu[data-align='left'] {
+  right: auto;
+  left: 0;
+}
+
+/* Ce qu’un menu porte garde sa hauteur : une colonne qui défile rétrécit
+   ses enfants à leur hauteur minimale, et une ligne de deux hauteurs se
+   tassait sur la suivante. */
+.basalte-menu > * {
+  flex-shrink: 0;
+}
+
+/* Dans un menu, le filet qui sépare deux groupes de lignes va d’un bord à
+   l’autre du plan. */
+.basalte-menu :where(.basalte-divider),
+.basalte-menu__rule {
+  width: auto;
+  height: 1px;
+  margin: var(--panel-space-xs) calc(-1 * var(--panel-space-xs));
+  background: var(--panel-color-border);
+}
+
+.basalte-menu__note {
+  overflow-wrap: anywhere;
+  padding: var(--panel-space-sm) var(--panel-space-sm) var(--panel-space-xs);
+}
+
+.basalte-anchor {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+/* Plein, l’ancrage prend sa colonne, et le menu s’aligne sur lui. */
+.basalte-anchor[data-fill='true'] {
+  width: 100%;
+}
+
+.basalte-anchor[data-fill='true'] > .basalte-menu {
+  right: 0;
+  left: 0;
+  width: auto;
+}
+
+/* Le bouton d’un choix : ce qu’on choisit au-dessus, ce qui est choisi en
+   dessous, le chevron au bout. Il a la forme d’un champ — le filet fort, le
+   petit rayon — parce qu’il se tient dans une colonne de réglages. */
+.basalte-selector {
+  display: flex;
+  align-items: center;
+  gap: var(--panel-space-sm);
+  width: 100%;
+  min-height: var(--panel-control-touch);
+  padding: var(--panel-space-xs) var(--panel-space-sm) var(--panel-space-xs)
+    var(--panel-space-md);
+  border: 1px solid var(--panel-color-border-strong);
+  border-radius: var(--panel-radius-sm);
+  background: var(--panel-color-surface);
+  color: var(--panel-color-text);
+  font-family: inherit;
+  text-align: left;
+  cursor: pointer;
+  transition:
+    background-color var(--panel-motion-fast) var(--panel-motion-ease),
+    border-color var(--panel-motion-fast) var(--panel-motion-ease);
+}
+
+.basalte-selector:hover,
+.basalte-selector[aria-expanded='true'] {
+  border-color: var(--panel-color-control);
+}
+
+.basalte-selector__text {
+  display: flex;
+  flex: 1;
+  min-width: 0;
+  flex-direction: column;
+  gap: var(--panel-space-hair);
+}
+
+.basalte-selector__label {
+  color: var(--panel-color-text-muted);
+  font-size: var(--panel-text-caption);
+  font-weight: 500;
+  line-height: 1.3;
+}
+
+.basalte-selector__value {
+  overflow: hidden;
+  font-size: var(--panel-text-body);
+  font-weight: 500;
+  line-height: 1.3;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.basalte-selector > svg:last-child {
+  flex-shrink: 0;
+  color: var(--panel-color-text-muted);
+}
+
+/* En barre, le choix tient sur une ligne : le libellé passe en préfixe
+   estompé devant la valeur, et le bouton prend la forme d’un bouton
+   secondaire. Il ne prend que la place qu’il lui faut — la barre en a
+   d’autres à loger. */
+.basalte-selector[data-form='bar'] {
+  width: auto;
+  min-width: 0;
+  min-height: var(--panel-control-md);
+  padding: 0 var(--panel-space-sm) 0 var(--panel-space-md);
+}
+
+.basalte-selector[data-form='bar']:hover,
+.basalte-selector[data-form='bar'][aria-expanded='true'] {
+  border-color: var(--panel-color-border-strong);
+  background: var(--panel-color-fill);
+}
+
+.basalte-selector[data-form='bar'] .basalte-selector__text {
+  flex-direction: row;
+  align-items: baseline;
+  gap: var(--panel-space-xs);
+}
+
+.basalte-selector[data-form='bar'] .basalte-selector__label {
+  flex-shrink: 0;
+  font-size: var(--panel-text-label);
+  font-weight: 400;
+}
+
+.basalte-selector[data-form='bar'] .basalte-selector__value {
+  font-size: var(--panel-text-label);
+}
+
+/* La snackbar : ce qui vient de se passer, dit une fois, en bas, sur une
+   carte flottante. Elle disparaît d’elle-même — rien à fermer. */
+.basalte-snackbar {
+  position: fixed;
+  bottom: var(--panel-space-xl);
+  left: 50%;
+  z-index: 70;
+  display: flex;
+  align-items: center;
+  gap: var(--panel-space-lg);
+  min-width: min(
+    var(--panel-width-menu),
+    calc(100vw - 2 * var(--panel-space-lg))
+  );
+  max-width: min(
+    var(--panel-width-snackbar),
+    calc(100vw - 2 * var(--panel-space-lg))
+  );
+  min-height: var(--panel-control-touch);
+  padding: var(--panel-space-sm) var(--panel-space-md) var(--panel-space-sm)
+    var(--panel-space-lg);
+  border: 1px solid var(--panel-color-border);
+  border-radius: var(--panel-radius-md);
+  background: var(--panel-color-surface);
+  color: var(--panel-color-text);
+  font-size: var(--panel-text-body);
+  box-shadow: var(--panel-shadow-md);
+  transform: translateX(-50%);
+}
+
+.basalte-snackbar .basalte-button {
+  margin-left: auto;
+}

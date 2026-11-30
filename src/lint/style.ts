@@ -98,7 +98,7 @@ export const SITE: StyleSystem = {
  */
 export const PANEL: StyleSystem = {
   prefix: 'panel-',
-  colour: '--panel-color-on-surface',
+  colour: '--panel-color-text',
   families: new Set(['space', 'text', 'radius', 'width']),
   whole: true,
 }

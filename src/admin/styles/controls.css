@@ -1,0 +1,480 @@
+/* ---- Le bouton ---- */
+
+/* Trois formes, et l’ordre est celui de l’engagement (D226) : le plein, à
+   l’encre, fait ; le cerné propose ; le nu annule ou accompagne. Le danger se
+   pose sur n’importe laquelle : il rougit le texte d’un cerné ou d’un nu, et
+   le fond d’un plein — qu’on garde pour la confirmation d’un geste qui
+   détruit. Le survol change une couleur, jamais une ombre. */
+.basalte-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--panel-space-sm);
+  height: var(--panel-control-md);
+  padding: 0 var(--panel-space-lg);
+  border: 1px solid transparent;
+  border-radius: var(--panel-radius-sm);
+  background: transparent;
+  color: var(--panel-color-text);
+  font-family: inherit;
+  font-size: var(--panel-text-label);
+  font-weight: 500;
+  line-height: 1;
+  white-space: nowrap;
+  cursor: pointer;
+  transition:
+    background-color var(--panel-motion-fast) var(--panel-motion-ease),
+    border-color var(--panel-motion-fast) var(--panel-motion-ease),
+    color var(--panel-motion-fast) var(--panel-motion-ease);
+}
+
+/* L’icône qui précède le libellé recule d’un pixel ou deux : un glyphe a
+   plus de blanc autour de lui qu’une lettre. */
+.basalte-button > svg {
+  width: var(--panel-control-mark);
+  height: var(--panel-control-mark);
+  flex-shrink: 0;
+  margin-left: calc(-1 * var(--panel-space-xxs));
+}
+
+.basalte-button[data-variant='primary'] {
+  border-color: var(--panel-color-solid);
+  background: var(--panel-color-solid);
+  color: var(--panel-color-on-solid);
+}
+
+.basalte-button[data-variant='primary']:hover:not(:disabled) {
+  border-color: var(--panel-color-solid-hover);
+  background: var(--panel-color-solid-hover);
+}
+
+.basalte-button[data-variant='secondary'] {
+  border-color: var(--panel-color-border-strong);
+  background: var(--panel-color-surface);
+}
+
+.basalte-button[data-variant='secondary']:hover:not(:disabled),
+.basalte-button[data-variant='ghost']:hover:not(:disabled) {
+  background: var(--panel-color-fill);
+}
+
+.basalte-button[data-tone='danger'] {
+  color: var(--panel-color-danger);
+}
+
+.basalte-button[data-tone='danger']:hover:not(:disabled) {
+  background: var(--panel-color-danger-subtle);
+}
+
+.basalte-button[data-tone='danger'][data-variant='primary'] {
+  border-color: var(--panel-color-danger-solid);
+  background: var(--panel-color-danger-solid);
+  color: var(--panel-color-on-danger);
+}
+
+.basalte-button[data-tone='danger'][data-variant='primary']:hover:not(
+    :disabled
+  ) {
+  border-color: var(--panel-color-danger-solid-hover);
+  background: var(--panel-color-danger-solid-hover);
+}
+
+.basalte-button[data-size='sm'] {
+  height: var(--panel-control-sm);
+  padding: 0 var(--panel-space-md);
+}
+
+.basalte-button[data-size='xs'] {
+  gap: var(--panel-space-xs);
+  height: var(--panel-control-xs);
+  padding: 0 var(--panel-space-sm);
+  font-size: var(--panel-text-caption);
+}
+
+.basalte-button[data-size='xs'] > svg {
+  width: calc(var(--panel-control-mark) - var(--panel-space-xxs));
+  height: calc(var(--panel-control-mark) - var(--panel-space-xxs));
+}
+
+.basalte-button[data-block='true'] {
+  width: 100%;
+}
+
+/* Un contrôle éteint s’efface à la même opacité partout, sans changer de
+   teinte : il garde sa place et sa forme, et dit qu’il n’agit pas. */
+:where(
+  .basalte-button,
+  .basalte-icon-button,
+  .basalte-segmented__item,
+  .basalte-tab,
+  .basalte-switch,
+  .basalte-input
+):disabled {
+  opacity: var(--panel-state-disabled);
+  cursor: not-allowed;
+}
+
+/* Le bouton-icône est un carré nu à l’encre secondaire : il ne prend de fond
+   qu’au survol, ou quand il tient un état. */
+.basalte-icon-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--panel-control-md);
+  height: var(--panel-control-md);
+  flex-shrink: 0;
+  padding: 0;
+  border: 1px solid transparent;
+  border-radius: var(--panel-radius-sm);
+  background: transparent;
+  color: var(--panel-color-text-muted);
+  cursor: pointer;
+  transition:
+    background-color var(--panel-motion-fast) var(--panel-motion-ease),
+    border-color var(--panel-motion-fast) var(--panel-motion-ease),
+    color var(--panel-motion-fast) var(--panel-motion-ease);
+}
+
+.basalte-icon-button:hover:not(:disabled),
+.basalte-icon-button[data-toggled='true'] {
+  background: var(--panel-color-fill);
+  color: var(--panel-color-text);
+}
+
+.basalte-icon-button[data-size='sm'] {
+  width: var(--panel-control-sm);
+  height: var(--panel-control-sm);
+}
+
+.basalte-icon-button[data-variant='primary'] {
+  border-color: var(--panel-color-solid);
+  background: var(--panel-color-solid);
+  color: var(--panel-color-on-solid);
+}
+
+.basalte-icon-button[data-variant='primary']:hover:not(:disabled) {
+  border-color: var(--panel-color-solid-hover);
+  background: var(--panel-color-solid-hover);
+}
+
+.basalte-icon-button[data-variant='secondary'] {
+  border-color: var(--panel-color-border-strong);
+  background: var(--panel-color-surface);
+}
+
+.basalte-icon-button[data-variant='secondary']:hover:not(:disabled) {
+  background: var(--panel-color-fill);
+}
+
+/* L’attente circulaire, à la taille d’une icône : une piste et un arc, à la
+   couleur de ce qui l’entoure. */
+.basalte-spinner {
+  width: var(--panel-control-mark);
+  height: var(--panel-control-mark);
+  flex-shrink: 0;
+  border: 2px solid color-mix(in srgb, currentColor 25%, transparent);
+  border-top-color: currentColor;
+  border-radius: var(--panel-radius-full);
+  animation: basalte-turn 0.8s linear infinite;
+}
+
+@keyframes basalte-turn {
+  to {
+    transform: rotate(1turn);
+  }
+}
+
+/* ---- Le champ ---- */
+
+/* Le libellé se tient au-dessus du contrôle, jamais dedans : un champ
+   composite — une image, une liste — n’a pas de bord où le faire flotter, et
+   c’est le même libellé qui vise le contrôle pour que l’erreur l’atteigne
+   (D166, D203). Le contrôle est un blanc cerné d’un filet marqué, qui fonce
+   au survol ; le focus pose l’anneau commun à côté. */
+.basalte-field {
+  display: flex;
+  flex-direction: column;
+  gap: var(--panel-space-sm);
+  min-width: 0;
+}
+
+/* Le pied du champ : l’erreur à gauche, la mesure à droite, sur une ligne. */
+.basalte-field__foot {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--panel-space-lg);
+}
+
+.basalte-field__meta {
+  flex-shrink: 0;
+  margin-left: auto;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+.basalte-input {
+  width: 100%;
+  height: var(--panel-control-md);
+  padding: 0 var(--panel-space-md);
+  border: 1px solid var(--panel-color-border-strong);
+  border-radius: var(--panel-radius-sm);
+  background: var(--panel-color-surface);
+  color: var(--panel-color-text);
+  font-family: inherit;
+  font-size: var(--panel-text-body);
+  transition: border-color var(--panel-motion-fast) var(--panel-motion-ease);
+}
+
+.basalte-input::placeholder {
+  color: var(--panel-color-text-muted);
+  opacity: 1;
+}
+
+.basalte-input:hover:not(:disabled) {
+  border-color: var(--panel-color-control);
+}
+
+.basalte-input[data-wrong='true'],
+.basalte-input[data-wrong='true']:hover:not(:disabled) {
+  border-color: var(--panel-color-danger);
+}
+
+/* La zone grandit avec ce qu’on y écrit, sans descendre sous quatre lignes.
+   Un navigateur qui ne connaît pas `field-sizing` garde `rows`. */
+textarea.basalte-input {
+  height: auto;
+  min-height: calc(4lh + 2 * var(--panel-space-sm));
+  field-sizing: content;
+  padding: var(--panel-space-sm) var(--panel-space-md);
+  line-height: 1.5;
+  resize: vertical;
+}
+
+.basalte-input[data-mono='true'] {
+  font-family: var(--panel-font-mono);
+  font-size: var(--panel-text-label);
+}
+
+.basalte-select {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+.basalte-select > .basalte-input {
+  appearance: none;
+  padding-right: var(--panel-space-xxl);
+  cursor: pointer;
+}
+
+.basalte-select > svg {
+  position: absolute;
+  right: var(--panel-space-md);
+  color: var(--panel-color-text-muted);
+  pointer-events: none;
+}
+
+/* ---- Les interrupteurs ---- */
+
+/* L’interrupteur : une piste étroite, grise et cernée quand il est éteint,
+   pleine d’accent quand il est allumé — l’une des rares places de l’accent.
+   Le pouce, blanc dans les deux modes, glisse sans changer de taille. */
+.basalte-switch {
+  position: relative;
+  display: flex;
+  width: 32px;
+  height: 18px;
+  flex-shrink: 0;
+  padding: 0;
+  border: 1px solid var(--panel-color-control);
+  border-radius: var(--panel-radius-full);
+  background: var(--panel-color-fill-hover);
+  cursor: pointer;
+  transition:
+    background-color var(--panel-motion-fast) var(--panel-motion-ease),
+    border-color var(--panel-motion-fast) var(--panel-motion-ease);
+}
+
+.basalte-switch__thumb {
+  position: absolute;
+  top: 50%;
+  left: 1px;
+  width: 14px;
+  height: 14px;
+  border-radius: var(--panel-radius-full);
+  background: var(--panel-color-on-accent);
+  box-shadow: var(--panel-shadow-sm);
+  transform: translateY(-50%);
+  transition: transform var(--panel-motion-base) var(--panel-motion-ease);
+}
+
+.basalte-switch[data-on='true'] {
+  border-color: var(--panel-color-accent);
+  background: var(--panel-color-accent);
+}
+
+.basalte-switch[data-on='true']:hover:not(:disabled) {
+  border-color: var(--panel-color-accent-hover);
+  background: var(--panel-color-accent-hover);
+}
+
+.basalte-switch[data-on='true'] .basalte-switch__thumb {
+  transform: translate(14px, -50%);
+}
+
+.basalte-switch-line {
+  display: flex;
+  align-items: center;
+  gap: var(--panel-space-sm);
+  min-width: 0;
+}
+
+.basalte-switch-line > .basalte-text {
+  min-width: 0;
+  color: var(--panel-color-text);
+}
+
+/* Une ligne d’interrupteur : le libellé à gauche, l’interrupteur au bout,
+   dans un filet qui les tient ensemble. C’est ce qui remplace un
+   interrupteur flottant à côté d’un titre, qui passait à la ligne dès que la
+   colonne se resserrait. */
+.basalte-switch-row {
+  display: flex;
+  min-height: var(--panel-control-md);
+  padding: var(--panel-space-xs) var(--panel-space-md);
+  border: 1px solid var(--panel-color-border);
+  border-radius: var(--panel-radius-sm);
+  background: var(--panel-color-surface);
+}
+
+.basalte-switch-row > .basalte-switch-line {
+  flex: 1;
+  flex-direction: row-reverse;
+  justify-content: space-between;
+}
+
+/* Le bouton segmenté : deux ou trois choix dans un creux gris, et le choisi
+   s’en lève — blanc, cerné, la plus petite ombre. Le rayon d’un segment est
+   celui du creux moins son retrait, pour que les deux coins restent
+   concentriques. */
+.basalte-segmented {
+  display: flex;
+  height: var(--panel-control-md);
+  flex-shrink: 0;
+  gap: var(--panel-space-xxs);
+  padding: var(--panel-space-xxs);
+  border-radius: var(--panel-radius-sm);
+  background: var(--panel-color-fill);
+}
+
+.basalte-segmented__item {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  justify-content: center;
+  gap: var(--panel-space-sm);
+  padding: 0 var(--panel-space-md);
+  border: 1px solid transparent;
+  border-radius: var(--panel-radius-xs);
+  background: transparent;
+  color: var(--panel-color-text-muted);
+  font-family: inherit;
+  font-size: var(--panel-text-label);
+  font-weight: 500;
+  line-height: 1;
+  white-space: nowrap;
+  cursor: pointer;
+  transition:
+    background-color var(--panel-motion-fast) var(--panel-motion-ease),
+    border-color var(--panel-motion-fast) var(--panel-motion-ease),
+    color var(--panel-motion-fast) var(--panel-motion-ease),
+    box-shadow var(--panel-motion-fast) var(--panel-motion-ease);
+}
+
+.basalte-segmented__item:hover:not(:disabled) {
+  color: var(--panel-color-text);
+}
+
+.basalte-segmented__item > svg {
+  width: var(--panel-control-mark);
+  height: var(--panel-control-mark);
+}
+
+.basalte-segmented__item[data-on='true'] {
+  border-color: var(--panel-color-border);
+  background: var(--panel-color-surface);
+  color: var(--panel-color-text);
+  box-shadow: var(--panel-shadow-sm);
+}
+
+.basalte-segmented[data-block='true'] {
+  width: 100%;
+}
+
+/* Les onglets, quand un écran tient deux listes de même nature : l’encre
+   secondaire, et l’encre pleine soulignée de deux pixels sous celui qui est
+   ouvert. Le filet de la rangée court sous tous. */
+.basalte-tabs {
+  display: flex;
+  border-bottom: 1px solid var(--panel-color-border);
+}
+
+.basalte-tab {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--panel-space-sm);
+  height: var(--panel-control-md);
+  padding: 0 var(--panel-space-md);
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  color: var(--panel-color-text-muted);
+  font-family: inherit;
+  font-size: var(--panel-text-body);
+  white-space: nowrap;
+  cursor: pointer;
+  transition:
+    color var(--panel-motion-fast) var(--panel-motion-ease),
+    box-shadow var(--panel-motion-fast) var(--panel-motion-ease);
+}
+
+.basalte-tab:hover:not(:disabled),
+.basalte-tab[data-on='true'] {
+  color: var(--panel-color-text);
+}
+
+.basalte-tab[data-on='true'] {
+  box-shadow: inset 0 -2px 0 var(--panel-color-solid);
+}
+
+/* ---- Sous le doigt ---- */
+
+/* Un pointeur grossier ne vise pas un carré de vingt-huit pixels : tout ce
+   qui se presse atteint la cible tactile, et un champ écrit en seize pixels,
+   la taille sous laquelle un téléphone agrandit la page à la saisie. */
+@media (pointer: coarse) {
+  .basalte-button,
+  .basalte-segmented,
+  .basalte-tab {
+    min-height: var(--panel-control-touch);
+  }
+
+  .basalte-icon-button {
+    min-width: var(--panel-control-touch);
+    min-height: var(--panel-control-touch);
+  }
+
+  .basalte-input {
+    min-height: var(--panel-control-touch);
+    font-size: var(--panel-text-title);
+  }
+}
+
+/* Le pouce ne glisse plus : il saute d’un bord à l’autre. */
+@media (prefers-reduced-motion: reduce) {
+  .basalte-switch__thumb {
+    transition: none;
+  }
+}

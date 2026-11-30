@@ -4,9 +4,6 @@
 // L’aperçu est la surface de travail : on y désigne une section en cliquant
 // dessus, et on y demande une section de plus entre deux autres. Le choix de la
 // page se fait dans sa barre, comme l’adresse dans une chrome de navigateur.
-// Une troisième colonne portait la page, la langue et la liste des sections ;
-// la sélection s’y faisait, et c’était sa raison d’être — elle se fait
-// maintenant là où l’on voit ce qu’on désigne.
 //
 // Le volet ne montre qu’une chose à la fois : la liste des sections, ce qui
 // appartient à la page, ou le formulaire de la section choisie. Empilées, les
@@ -35,7 +32,7 @@ import { Problems } from './Problems.js'
 import { Section } from './Section.js'
 import { Sections } from './Sections.js'
 import { Stage } from './Stage.js'
-import { Button, Fab } from './ui/Button.js'
+import { Button } from './ui/Button.js'
 import { ArrowBack, Description } from './ui/icons.js'
 import { Spacer, Stack } from './ui/Layout.js'
 import { Modal } from './ui/Overlay.js'
@@ -91,7 +88,7 @@ export function Edit({
   const [focus, setFocus] = useState<Focus>(BROWSE)
   /** La page à laquelle le choix courant appartient. */
   const [openedPage, setOpenedPage] = useState<string>(selected)
-  /** Vrai quand le volet est déployé : sous 1 200 px, il couvre l’aperçu. */
+  /** Vrai quand le volet est déployé : sous 1 320 px, il couvre l’aperçu. */
   const [opened, setOpened] = useState(false)
   const [followed, setFollowed] = useState<ContentIssue | undefined>(undefined)
   const [pages, setPages] = useState(false)
@@ -245,18 +242,16 @@ export function Edit({
         title="Aperçu de la page"
       />
 
-      {/* Sous 1 200 pixels, le volet vient par-dessus l’aperçu : ce bouton est
-          alors le seul chemin vers la liste, puisqu’on n’a rien désigné. C’est
-          l’action première de l’écran, posée au-dessus de lui — le bouton
-          flottant du système, et la seule chose qui porte ici la troisième
-          ombre (D200). */}
-      <Fab
+      {/* Sous 1 320 pixels, le volet vient par-dessus l’aperçu : ce bouton est
+          alors le seul chemin vers la liste, puisqu’on n’a rien désigné. Il se
+          pose sur l’aperçu, et c’est la seule chose de l’écran qui flotte. */}
+      <Button
         className="basalte-inspector__open"
-        extended
-        label={fixed ? 'Emplacements' : 'Sections'}
-        icon={<Description size={18} />}
+        icon={<Description />}
         onClick={() => setOpened(true)}
-      />
+      >
+        {fixed ? 'Emplacements' : 'Sections'}
+      </Button>
 
       <Inspector
         opened={opened}
@@ -265,9 +260,9 @@ export function Edit({
           <>
             {active.kind === 'block' ? (
               <Button
-                variant="text"
+                variant="ghost"
                 size="sm"
-                icon={<ArrowBack size={18} />}
+                icon={<ArrowBack />}
                 onClick={() =>
                   setFocus({ kind: 'browse', tab: 'sections', from: active.id })
                 }
@@ -275,7 +270,7 @@ export function Edit({
                 {fixed ? 'Emplacements' : 'Sections'}
               </Button>
             ) : fixed ? (
-              <Title role="title-md">Emplacements</Title>
+              <Title role="title">Emplacements</Title>
             ) : (
               <Segmented
                 label="Ce que vous modifiez"
@@ -361,7 +356,7 @@ export function Edit({
         opened={inserting !== undefined}
         title="Ajouter une section"
         note={
-          <Text tone="meta" role="label-md">
+          <Text tone="meta" role="label">
             {neighbour === undefined
               ? 'Elle se posera à la fin de la page.'
               : `Elle se posera avant « ${neighbour} ».`}
@@ -380,7 +375,7 @@ export function Edit({
             >
               <strong>{type.label}</strong>
               {type.help !== undefined && (
-                <Text tone="meta" role="body-sm">
+                <Text tone="meta" role="label">
                   {type.help}
                 </Text>
               )}

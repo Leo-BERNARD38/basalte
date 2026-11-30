@@ -12,7 +12,7 @@ import { Mark } from './ui/Badge.js'
 import { Button } from './ui/Button.js'
 import { VisibilityOff, Image } from './ui/icons.js'
 import { Spacer } from './ui/Layout.js'
-import { Mono } from './ui/Text.js'
+import { Text } from './ui/Text.js'
 
 export function PostCard({
   post,
@@ -44,16 +44,16 @@ export function PostCard({
         </span>
         <span className="basalte-post__text">
           <strong>{post.title}</strong>
-          <Mono className="basalte-row__note">
+          <Text tone="meta" role="caption">
             {formatDate(post.date, language)}
-          </Mono>
+          </Text>
         </span>
       </button>
 
       <div className="basalte-post__marks">
         {away && (
           <Mark hatched>
-            <VisibilityOff size={12} />
+            <VisibilityOff />
             brouillon
           </Mark>
         )}
@@ -64,7 +64,7 @@ export function PostCard({
           </Mark>
         )}
         <Spacer />
-        <Button variant="text" size="xs" tone="error" onClick={onRemove}>
+        <Button variant="ghost" size="xs" tone="danger" onClick={onRemove}>
           Supprimer
         </Button>
       </div>

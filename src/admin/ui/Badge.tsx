@@ -1,7 +1,8 @@
-// Les marques. Une marque est un filet et un point de six pixels, pas un aplat
-// de couleur : posés côte à côte, trois badges pleins se disputent l’attention
-// et l’écran devient une guirlande. Le contenant est arrondi jusqu’au bout,
-// comme le point qu’il contient.
+// Les marques (D226). Une marque est une pilule basse sur un aplat gris, et
+// le point de six pixels qui la précède dit l’état : vert pour ce qui est en
+// ligne, l’encre pour ce qui est en cours. Seul un refus prend la couleur de
+// sa famille, fond et texte — trois marques colorées côte à côte se
+// disputeraient l’attention.
 
 import type { ReactNode } from 'react'
 
@@ -32,8 +33,8 @@ type MarkProps = {
 }
 
 /**
- * La micro-marque de dix-neuf pixels : elle tient dans la hauteur d’une ligne
- * de liste, et qualifie celle-ci sans qu’on la quitte du regard.
+ * La micro-marque de seize pixels : elle tient dans la hauteur d’une ligne de
+ * liste, et qualifie celle-ci sans qu’on la quitte du regard.
  */
 export function Mark({ hatched, children }: MarkProps) {
   return (
@@ -46,7 +47,7 @@ export function Mark({ hatched, children }: MarkProps) {
   )
 }
 
-/** Le seul compteur du panel, et le seul rouge qui ne dise pas « refusé ». */
+/** Le seul compteur du panel : ce qui attend, à l’encre pleine. */
 export function Count({ children }: { readonly children: ReactNode }) {
   return <span className="basalte-count">{children}</span>
 }

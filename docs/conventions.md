@@ -17,7 +17,7 @@ quelqu'un de corriger un texte.
 
 | Règle | Ce qui est refusé |
 |---|---|
-| aucune valeur de style en dur | une couleur, un espacement, une taille, une police ou un rayon écrits en clair dans le `<style>` d'un bloc — ou dans `src/admin/panel.css`, sur la couche de tokens du panel (D164) |
+| aucune valeur de style en dur | une couleur, un espacement, une taille, une police ou un rayon écrits en clair dans le `<style>` d'un bloc — ou dans une feuille du panel (`src/admin/panel.css` et `src/admin/styles/`), sur sa couche de tokens (D164) |
 | un bloc ne valide rien à la main | un `.refine()`, un `throw`, un import de Zod dans un `schema.ts` de bloc |
 | pas de fourre-tout | un fichier ou un dossier nommé `utils`, `helpers`, `common`, `misc`, `shared`, `divers` |
 | le plancher du design | une paire de tokens dont le contraste tombe sous 4,5:1 — côté site, et côté panel sur les paires qu'il superpose vraiment |
@@ -28,8 +28,8 @@ sans préfixe, celui du panel occupe une feuille entière et préfixe les sienne
 (D65). Un système ne porte pas forcément toutes les familles — le panel ne
 contrôle pas la police, qu'un `@font-face` nomme forcément en clair —, et une
 propriété d'une famille absente échappe au contrôle. Le contraste du panel se
-mesure sur ses deux schémas, clair et sombre, et sur la graine qu'un site
-déclare (D195).
+mesure sur ses deux schémas, clair et sombre, et sur l'accent que la graine
+d'un site lui donne (D195, D226).
 
 Deux choses sont **signalées sans être refusées**, pour la même raison :
 aucune machine ne peut décider à la place de l'auteur si elles sont méritées.

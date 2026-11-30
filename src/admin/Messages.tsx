@@ -157,7 +157,7 @@ export function Messages({
                     <RowStack>
                       <RowText>{lead.name}</RowText>
                       <RowText>
-                        <Text tone="meta" role="label-md">
+                        <Text tone="meta" role="label">
                           {previewOf(lead)}
                         </Text>
                       </RowText>
@@ -181,7 +181,7 @@ export function Messages({
               <CardBody>
                 <Stack gap="xl">
                   <Stack gap="xs">
-                    <Title role="title-md">{current.name}</Title>
+                    <Title role="title">{current.name}</Title>
                     <Text tone="muted">{current.email}</Text>
                     <Eyebrow>
                       {MOMENT.format(current.at)} · reçu depuis {current.page}
@@ -207,8 +207,8 @@ export function Messages({
                     </a>
                     <Spacer />
                     <Button
-                      variant="text"
-                      tone="error"
+                      variant="ghost"
+                      tone="danger"
                       size="sm"
                       onClick={() => setAsked(current)}
                     >
@@ -231,8 +231,8 @@ export function Messages({
             <Spacer />
             <Button onClick={() => setAsked(undefined)}>Annuler</Button>
             <Button
-              variant="text"
-              tone="error"
+              variant="primary"
+              tone="danger"
               onClick={() => asked !== undefined && void remove(asked)}
             >
               Supprimer

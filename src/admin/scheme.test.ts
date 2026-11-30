@@ -2,7 +2,14 @@ import { describe, expect, it } from 'vitest'
 
 import { contrast } from '../lint/contrast.js'
 import { schemePairs } from '../lint/panel.js'
-import { NEUTRAL_SEED, ROLES, scheme, schemeCss, tone } from './scheme.js'
+import {
+  ACCENT_ROLES,
+  accent,
+  DEFAULT_SEED,
+  scheme,
+  schemeCss,
+  tone,
+} from './scheme.js'
 import { tokens } from './tokens.js'
 
 /** Quarante graines réparties sur le cercle, à trois chromas. */
@@ -52,28 +59,41 @@ function hsl(hue: number, saturation: number, lightness: number): string {
     .join('')}`
 }
 
-describe('le schéma tiré d’une graine', () => {
+describe('l’accent tiré d’une graine', () => {
   it('donne le noir et le blanc exacts aux deux bouts de l’échelle', () => {
     expect(tone(250, 0.15, 0)).toBe('#000000')
     expect(tone(250, 0.15, 100)).toBe('#ffffff')
   })
 
-  it('porte tous les rôles, en hexadécimal court', () => {
+  it('porte tous ses rôles, en hexadécimal court', () => {
     for (const mode of ['light', 'dark'] as const) {
-      const colours = scheme('#2f5bea', mode)
+      const colours = accent('#2f5bea', mode)
 
-      for (const role of ROLES) {
+      for (const role of ACCENT_ROLES) {
         expect(colours[role]).toMatch(/^#[0-9a-f]{6}$/)
       }
     }
   })
 
-  // C’est ce qui fait que les valeurs de `tokens.ts` sont vérifiées et non
-  // seulement écrites : elles sont la sortie du générateur pour la graine
-  // neutre, et une retouche à la main s’y verrait.
-  it('est ce que les tokens du panel écrivent, pour la graine neutre', () => {
-    expect(tokens.color.light).toEqual(scheme(NEUTRAL_SEED, 'light'))
-    expect(tokens.color.dark).toEqual(scheme(NEUTRAL_SEED, 'dark'))
+  // C’est ce qui fait que l’accent de `tokens.ts` est vérifié et non
+  // seulement écrit : il est la sortie du générateur pour la graine par
+  // défaut, et une retouche à la main s’y verrait.
+  it('est ce que les tokens du panel écrivent, pour la graine par défaut', () => {
+    for (const mode of ['light', 'dark'] as const) {
+      const written = Object.fromEntries(
+        ACCENT_ROLES.map((role) => [role, tokens.color[mode][role]]),
+      )
+
+      expect(written).toEqual(accent(DEFAULT_SEED, mode))
+    }
+  })
+
+  it('ne change que l’accent : les neutres et les états sont ceux du panel', () => {
+    const colours = scheme('#b3261e', 'light')
+
+    expect(colours.canvas).toBe(tokens.color.light.canvas)
+    expect(colours.danger).toBe(tokens.color.light.danger)
+    expect(colours.accent).not.toBe(tokens.color.light.accent)
   })
 
   it('tient le plancher de contraste pour toute graine, dans les deux modes', () => {
@@ -97,23 +117,19 @@ describe('le schéma tiré d’une graine', () => {
   })
 
   it('reste gris pour une graine grise, coloré pour une couleur', () => {
-    const grey = scheme(NEUTRAL_SEED, 'light')
-    const blue = scheme('#2f5bea', 'light')
-
-    expect(spread(grey.primary)).toBeLessThan(8)
-    expect(spread(blue.primary)).toBeGreaterThan(80)
+    expect(spread(accent('#5c5c60', 'light').accent)).toBeLessThan(8)
+    expect(spread(accent('#2f5bea', 'light').accent)).toBeGreaterThan(80)
   })
 
-  it('écrit la feuille d’une graine sous l’attribut, en clair puis en sombre', () => {
+  it('écrit la feuille d’une graine sous l’attribut, les deux modes ensemble', () => {
     const css = schemeCss('#2f5bea')
 
-    expect(css.startsWith(':root[data-seed]{--panel-color-primary:#')).toBe(
-      true,
-    )
-    expect(css).toContain(
-      '@media (prefers-color-scheme: dark){:root[data-seed]{',
-    )
-    expect(css).toContain('--panel-color-surface-container-highest:#')
+    expect(
+      css.startsWith(':root[data-seed]{--panel-color-accent:light-dark(#'),
+    ).toBe(true)
+    expect(css).toContain('--panel-color-accent-subtle:light-dark(#')
+    expect(css).not.toContain('@media')
+    expect(css).not.toContain('--panel-color-canvas')
   })
 })
 

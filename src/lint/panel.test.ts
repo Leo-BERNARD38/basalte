@@ -9,16 +9,7 @@ import {
   seedContrast,
 } from './panel.js'
 
-const PLANES = [
-  'surface',
-  'surfaceDim',
-  'surfaceBright',
-  'surfaceContainerLowest',
-  'surfaceContainerLow',
-  'surfaceContainer',
-  'surfaceContainerHigh',
-  'surfaceContainerHighest',
-]
+const PLANES = ['canvas', 'surface', 'fill', 'fillHover']
 
 describe('le plancher de contraste du panel', () => {
   it('tient sur chaque paire que le panel superpose vraiment', () => {
@@ -40,11 +31,11 @@ describe('le plancher de contraste du panel', () => {
     expect(panelContrast('src/admin/tokens.ts')).toEqual([])
   })
 
-  it('couvre les deux encres sur la surface et ses cinq conteneurs, dans les deux modes', () => {
+  it('couvre les deux encres sur chaque plan, dans les deux modes', () => {
     const pairs = panelPairs()
 
     for (const mode of ['light', 'dark']) {
-      for (const ink of ['onSurface', 'onSurfaceVariant']) {
+      for (const ink of ['text', 'textMuted']) {
         const backs = new Set(
           pairs
             .filter((pair) => pair.front === `${mode}.${ink}`)
@@ -61,26 +52,24 @@ describe('le plancher de contraste du panel', () => {
     }
   })
 
-  it('lit la snackbar : ses deux encres sur la surface inverse', () => {
-    const fronts = new Set(
+  it('lit le bouton plein : son encre sur l’encre pleine, au repos et survolé', () => {
+    const backs = new Set(
       panelPairs()
-        .filter((pair) => pair.back === 'light.inverseSurface')
-        .map((pair) => pair.front),
+        .filter((pair) => pair.front === 'light.onSolid')
+        .map((pair) => pair.back),
     )
 
-    expect(fronts).toEqual(
-      new Set(['light.inverseOnSurface', 'light.inversePrimary']),
-    )
+    expect(backs).toEqual(new Set(['light.solid', 'light.solidHover']))
   })
 
   it('lit ce qui porte une valeur au seuil du graphique, le texte au sien', () => {
     const pairs = panelPairs()
-    const bar = pairs.find(
-      (pair) => pair.front === 'light.primary' && pair.ratio === GRAPHIC_RATIO,
+    const ring = pairs.find(
+      (pair) => pair.front === 'light.accent' && pair.ratio === GRAPHIC_RATIO,
     )
-    const ink = pairs.find((pair) => pair.front === 'light.onSurface')
+    const ink = pairs.find((pair) => pair.front === 'light.text')
 
-    expect(bar).toBeDefined()
+    expect(ring).toBeDefined()
     expect(ink?.ratio).toBe(MINIMUM_RATIO)
   })
 
@@ -89,9 +78,9 @@ describe('le plancher de contraste du panel', () => {
 
     // Le filet entre deux plans ne porte aucune information : le mesurer
     // obligerait à l’assombrir jusqu’à ce qu’il se lise comme du contenu.
-    expect(fronts.has('light.outlineVariant')).toBe(false)
-    expect(fronts.has('dark.outlineVariant')).toBe(false)
-    expect(fronts.has('light.scrim')).toBe(false)
+    expect(fronts.has('light.border')).toBe(false)
+    expect(fronts.has('dark.border')).toBe(false)
+    expect(fronts.has('light.borderStrong')).toBe(false)
   })
 
   it('mesure la graine d’un site, et n’a rien à redire à une couleur franche', () => {
@@ -102,7 +91,7 @@ describe('le plancher de contraste du panel', () => {
     expect(contrast('#9ea3af', tokens.color.light.surface)).toBeLessThan(
       MINIMUM_RATIO,
     )
-    expect(contrast('#71757f', tokens.color.light.surface)).toBeLessThan(
+    expect(contrast('#7d7d7d', tokens.color.light.surface)).toBeLessThan(
       MINIMUM_RATIO,
     )
   })

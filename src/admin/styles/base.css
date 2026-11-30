@@ -1,0 +1,286 @@
+/* ---- Le socle ---- */
+
+/* Une largeur est ce qu’on mesure à l’écran, rembourrage et filet compris.
+   Sans cette règle, un champ à cent pour cent dépasse sa colonne de la somme
+   des deux, et le débordement ne se voit pas — rien ne le rogne. */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+/* Le fond de la page est le gris le plus clair : les cartes, en blanc et
+   cernées d’un filet, s’en détachent sans ombre (D226). */
+body {
+  margin: 0;
+  background: var(--panel-color-canvas);
+  color: var(--panel-color-text);
+  font-family: var(--panel-font-sans);
+  font-size: var(--panel-text-body);
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+/* Trois graisses, 400, 500 et 600 : le gras du navigateur pèserait sept
+   cents, au-dessus de la plus haute. */
+strong,
+b {
+  font-weight: 600;
+}
+
+/* L’anneau de focus, le même pour tout ce qui se presse ou se saisit : deux
+   pixels d’accent, posés à côté, qui ne déplacent rien. */
+:where(a, button, input, textarea, select, [tabindex]):focus-visible {
+  outline: 2px solid var(--panel-color-accent);
+  outline-offset: 2px;
+}
+
+::selection {
+  background: var(--panel-color-accent-subtle);
+  color: var(--panel-color-text);
+}
+
+/* Le lien porte l’encre de l’accent et un soulignement discret, qui se fonce
+   sous le curseur. C’est l’une des rares places de l’accent. */
+.basalte-link {
+  padding: 0;
+  border: 0;
+  background: transparent;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  color: var(--panel-color-accent-text);
+  text-decoration: underline;
+  text-decoration-color: color-mix(in srgb, currentColor 35%, transparent);
+  text-decoration-thickness: 1px;
+  text-underline-offset: 3px;
+  transition:
+    color var(--panel-motion-fast) var(--panel-motion-ease),
+    text-decoration-color var(--panel-motion-fast) var(--panel-motion-ease);
+}
+
+.basalte-link:hover {
+  text-decoration-color: currentColor;
+}
+
+/* La ligne d’un incident : elle nomme la section et le champ, puis y mène. */
+.basalte-notice {
+  max-width: var(--panel-width-page);
+}
+
+/* La barre de défilement du panel : un pouce et rien d’autre. Celle du système
+   pose une gouttière grise permanente qui découpe une colonne en deux ; ici
+   elle ne se voit que là où quelque chose défile. Les deux écritures
+   cohabitent — la standard pour Firefox, celle de WebKit pour les autres. */
+.basalte-shell :where(*),
+.basalte-scrim :where(*) {
+  scrollbar-width: thin;
+  scrollbar-color: var(--panel-color-border-strong) transparent;
+}
+
+.basalte-shell :where(*)::-webkit-scrollbar,
+.basalte-scrim :where(*)::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
+}
+
+.basalte-shell :where(*)::-webkit-scrollbar-track,
+.basalte-scrim :where(*)::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.basalte-shell :where(*)::-webkit-scrollbar-thumb,
+.basalte-scrim :where(*)::-webkit-scrollbar-thumb {
+  border: 3px solid transparent;
+  border-radius: var(--panel-radius-full);
+  background: var(--panel-color-border-strong);
+  background-clip: padding-box;
+}
+
+.basalte-shell :where(*)::-webkit-scrollbar-thumb:hover,
+.basalte-scrim :where(*)::-webkit-scrollbar-thumb:hover {
+  background: var(--panel-color-control);
+  background-clip: padding-box;
+}
+
+/* Le chiffre passe en chasse fixe, pour qu’une colonne s’aligne. La chasse
+   fixe paraît plus grande que l’Inter à taille égale : elle descend d’un
+   cran. */
+.basalte-mono {
+  font-family: var(--panel-font-mono);
+  font-size: var(--panel-text-label);
+  font-variant-numeric: tabular-nums;
+}
+
+/* ---- La mise en place ---- */
+
+.basalte-stack,
+.basalte-group {
+  display: flex;
+  gap: var(--panel-space-lg);
+  min-width: 0;
+}
+
+.basalte-stack {
+  flex-direction: column;
+}
+
+.basalte-group {
+  align-items: center;
+}
+
+.basalte-group[data-align='start'] {
+  align-items: flex-start;
+}
+
+/* Une rangée qui passe à la ligne plutôt que de se serrer : c’est le contrôle
+   entier qui descend, jamais son libellé qui se coupe en deux. */
+.basalte-group[data-wrap='true'] {
+  flex-wrap: wrap;
+}
+
+.basalte-group[data-wrap='true']
+  > :where(.basalte-switch-line, .basalte-button) {
+  white-space: nowrap;
+}
+
+.basalte-group[data-align='baseline'] {
+  align-items: baseline;
+}
+
+.basalte-stack[data-gap='hair'],
+.basalte-group[data-gap='hair'] {
+  gap: var(--panel-space-hair);
+}
+
+.basalte-stack[data-gap='xs'],
+.basalte-group[data-gap='xs'] {
+  gap: var(--panel-space-xs);
+}
+
+.basalte-stack[data-gap='sm'],
+.basalte-group[data-gap='sm'] {
+  gap: var(--panel-space-sm);
+}
+
+.basalte-stack[data-gap='md'],
+.basalte-group[data-gap='md'] {
+  gap: var(--panel-space-md);
+}
+
+.basalte-stack[data-gap='xl'],
+.basalte-group[data-gap='xl'] {
+  gap: var(--panel-space-xl);
+}
+
+.basalte-stack[data-gap='xxl'],
+.basalte-group[data-gap='xxl'] {
+  gap: var(--panel-space-xxl);
+}
+
+.basalte-stack[data-gap='xxxl'],
+.basalte-group[data-gap='xxxl'] {
+  gap: var(--panel-space-xxxl);
+}
+
+/* L’écart entre deux régions d’un écran, le plus large des trois niveaux de
+   rythme : il ne sert jamais à l’intérieur d’un objet. */
+.basalte-stack[data-gap='region'],
+.basalte-group[data-gap='region'] {
+  gap: var(--panel-space-xxl);
+}
+
+.basalte-spacer {
+  margin-left: auto;
+}
+
+.basalte-stack > .basalte-spacer {
+  margin-top: auto;
+  margin-left: 0;
+}
+
+/* Le filet qui sépare deux parties d’une même surface. */
+.basalte-divider {
+  width: 100%;
+  height: 1px;
+  flex-shrink: 0;
+  border: 0;
+  margin: 0;
+  background: var(--panel-color-border);
+}
+
+/* ---- La typographie ---- */
+
+/* Six tailles, trois graisses, deux encres (D226). Un texte de lecture tient
+   un interligne d’une fois et demie, un titre d’une fois trois dixièmes et
+   une approche resserrée, d’autant plus que le titre est grand. Le contraste
+   vient de la graisse et de l’encre avant la taille. */
+.basalte-title {
+  margin: 0;
+  font-size: var(--panel-text-title);
+  font-weight: 600;
+  line-height: 1.3;
+  letter-spacing: -0.01em;
+  text-wrap: balance;
+}
+
+.basalte-title[data-role='headline'] {
+  font-size: var(--panel-text-headline);
+  letter-spacing: -0.02em;
+}
+
+/* Le titre d’une partie de carte : la taille du corps, la graisse d’un titre. */
+.basalte-title[data-role='subtitle'] {
+  font-size: var(--panel-text-body);
+  line-height: 1.5;
+}
+
+.basalte-text {
+  margin: 0;
+  font-size: var(--panel-text-body);
+  line-height: 1.5;
+}
+
+.basalte-text[data-role='label'] {
+  font-size: var(--panel-text-label);
+}
+
+.basalte-text[data-role='caption'] {
+  font-size: var(--panel-text-caption);
+}
+
+.basalte-text[data-tone='muted'],
+.basalte-text[data-tone='meta'] {
+  color: var(--panel-color-text-muted);
+}
+
+.basalte-text[data-tone='refused'] {
+  color: var(--panel-color-danger);
+}
+
+/* Ce qui appelle le regard au milieu de la méta : l’encre pleine et un cran
+   de graisse. */
+.basalte-text[data-tone='strong'] {
+  color: var(--panel-color-text);
+  font-weight: 500;
+}
+
+/* La ligne de contexte : la plus petite taille, l’encre secondaire, et
+   jamais une phrase. Elle se distingue d’un libellé de champ par la taille et
+   par l’encre à la fois. */
+.basalte-eyebrow {
+  font-size: var(--panel-text-caption);
+  font-weight: 500;
+  line-height: 1.5;
+  color: var(--panel-color-text-muted);
+}
+
+/* Le libellé d’un champ porte l’encre pleine : c’est lui qu’on cherche en
+   parcourant une colonne de formulaire (D203). */
+.basalte-label {
+  font-size: var(--panel-text-label);
+  font-weight: 500;
+  line-height: 1.5;
+  color: var(--panel-color-text);
+}

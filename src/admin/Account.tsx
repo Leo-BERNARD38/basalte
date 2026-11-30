@@ -1,15 +1,16 @@
-// L’écran « Compte » : l’apparence du panel, le mot de passe, les appareils
-// reconnus et le journal des connexions.
+// L’écran « Compte » : le mot de passe, les appareils reconnus, l’apparence du
+// panel et le journal des connexions.
 //
 // Ce qu’on vient y faire — changer un mot de passe, oublier un appareil —
-// tient en trois cartes, côte à côte. Le journal vient dessous, sur toute la
-// largeur, et ne montre que ses dernières lignes : il vaut plus qu’un
-// verrouillage, parce qu’il montre au client ce qui se passe sur son site,
-// mais deux cents lignes de « connexion » posées à côté du mot de passe
-// prenaient l’écran sans rien lui apprendre de plus que les dix premières.
+// tient en deux cartes, côte à côte, en tête de l’écran. L’apparence tient en
+// une ligne, sous elles. Le journal vient en dernier, sur toute la largeur, et
+// ne montre que ses dernières lignes : il vaut plus qu’un verrouillage, parce
+// qu’il montre au client ce qui se passe sur son site, mais deux cents lignes
+// de « connexion » posées à côté du mot de passe prenaient l’écran sans rien
+// lui apprendre de plus que les dix premières.
 //
-// L’apparence est le seul réglage qui ne parte pas au serveur : le mode et
-// la couleur sont ceux de cet appareil, comme la taille d’une police (D208).
+// L’apparence est le seul réglage qui ne parte pas au serveur : le mode est
+// celui de cet appareil, comme la taille d’une police (D208, D226).
 //
 // C’est aussi là qu’il apprend à qui écrire. Un client qui ne sait pas qui
 // appeler appelle quand même, et il appelle plus tard qu’il n’aurait dû : la
@@ -25,7 +26,7 @@ import {
   readSession,
   type SessionInfo,
 } from './api.js'
-import { PREFERENCES, PRESETS, seedOf, type Appearance } from './appearance.js'
+import { PREFERENCES, type Appearance } from './appearance.js'
 import { Waiting } from './Waiting.js'
 import { Button, IconButton } from './ui/Button.js'
 import { Field, TextField } from './ui/Field.js'
@@ -56,13 +57,10 @@ const JOURNAL_COLUMNS = '148px minmax(0, 1fr) minmax(0, 1fr) 116px'
 
 export function Account({
   appearance,
-  siteSeed,
   onAppearance,
   onSignedOut,
 }: {
   readonly appearance: Appearance
-  /** La graine du site : ce à quoi « Couleur du site » revient. */
-  readonly siteSeed: string | undefined
   readonly onAppearance: (appearance: Appearance) => void
   readonly onSignedOut: (message: string) => void
 }) {
@@ -175,37 +173,6 @@ export function Account({
 
       <div className="basalte-account">
         <Card>
-          <Stack gap="lg">
-            <Stack gap="xs">
-              <Title role="title-md">Apparence</Title>
-              <Text tone="meta" role="label-md">
-                Réglée pour ce navigateur seulement.
-              </Text>
-            </Stack>
-
-            <Stack gap="xs">
-              <span className="basalte-label">Mode</span>
-              <Segmented
-                block
-                label="Le mode du panel"
-                value={appearance.mode}
-                items={PREFERENCES}
-                onChange={(mode) => onAppearance({ ...appearance, mode })}
-              />
-            </Stack>
-
-            <Stack gap="xs">
-              <span className="basalte-label">Couleur</span>
-              <Swatches
-                appearance={appearance}
-                siteSeed={siteSeed}
-                onAppearance={onAppearance}
-              />
-            </Stack>
-          </Stack>
-        </Card>
-
-        <Card>
           {/* Aucun bouton du panel n’est de type « submit » : la touche
               entrée vaut le bouton, et ne relance pas ce qui est parti. */}
           <form
@@ -219,7 +186,7 @@ export function Account({
             }}
           >
             <Stack gap="lg">
-              <Title role="title-md">Mot de passe</Title>
+              <Title role="title">Mot de passe</Title>
 
               <Field label="Mot de passe actuel">
                 {(bound) => (
@@ -253,7 +220,7 @@ export function Account({
               <Group gap="md">
                 <Spacer />
                 <Button
-                  variant="filled"
+                  variant="primary"
                   busy={changing}
                   disabled={!ready}
                   onClick={() => void change()}
@@ -268,8 +235,8 @@ export function Account({
         <Card>
           <Stack gap="lg">
             <Stack gap="xs">
-              <Title role="title-md">Appareils reconnus</Title>
-              <Text tone="meta" role="label-md">
+              <Title role="title">Appareils reconnus</Title>
+              <Text tone="meta" role="label">
                 Sur un appareil reconnu, le code par email n’est plus demandé
                 pendant trente jours.
               </Text>
@@ -278,7 +245,7 @@ export function Account({
             {session === undefined ? (
               <Waiting what="Lecture de la session…" />
             ) : session.devices.length === 0 ? (
-              <Text tone="meta" role="label-md">
+              <Text tone="meta" role="label">
                 Aucun appareil retenu : le code est demandé à chaque connexion.
               </Text>
             ) : (
@@ -312,22 +279,39 @@ export function Account({
 
             <Group gap="md">
               <Spacer />
-              <Button
-                variant="text"
-                busy={forgetting}
-                onClick={() => setAsked(true)}
-              >
+              <Button busy={forgetting} onClick={() => setAsked(true)}>
                 Oublier tous les appareils
               </Button>
             </Group>
           </Stack>
         </Card>
 
-        <Card className="basalte-account__journal">
+        <Card className="basalte-account__wide">
+          <div className="basalte-account__setting">
+            <Stack gap="xs">
+              <Title role="title">Apparence</Title>
+              <Text tone="meta" role="label">
+                Réglée pour ce navigateur seulement.
+              </Text>
+            </Stack>
+
+            <div className="basalte-account__mode">
+              <Segmented
+                block
+                label="Le mode du panel"
+                value={appearance.mode}
+                items={PREFERENCES}
+                onChange={(mode) => onAppearance({ ...appearance, mode })}
+              />
+            </div>
+          </div>
+        </Card>
+
+        <Card className="basalte-account__wide">
           <Stack gap="lg">
             <Stack gap="xs">
-              <Title role="title-md">Journal de connexion</Title>
-              <Text tone="meta" role="label-md">
+              <Title role="title">Journal de connexion</Title>
+              <Text tone="meta" role="label">
                 Chaque connexion à ce panel, réussie ou non. Une entrée que vous
                 ne reconnaissez pas mérite un changement de mot de passe.
               </Text>
@@ -336,7 +320,7 @@ export function Account({
             {session === undefined ? (
               <Waiting what="Lecture du journal…" />
             ) : journal.length === 0 ? (
-              <Text tone="meta" role="label-md">
+              <Text tone="meta" role="label">
                 Rien à afficher pour l’instant.
               </Text>
             ) : (
@@ -378,7 +362,7 @@ export function Account({
 
             {hiddenCount > 0 && (
               <Group>
-                <Button variant="text" size="sm" onClick={() => setWhole(true)}>
+                <Button size="sm" onClick={() => setWhole(true)}>
                   Voir les {hiddenCount} précédentes
                 </Button>
               </Group>
@@ -396,10 +380,12 @@ export function Account({
         foot={
           <>
             <Spacer />
-            <Button variant="text" onClick={() => setAsked(false)}>
-              Annuler
-            </Button>
-            <Button variant="text" tone="error" onClick={() => void forget()}>
+            <Button onClick={() => setAsked(false)}>Annuler</Button>
+            <Button
+              variant="primary"
+              tone="danger"
+              onClick={() => void forget()}
+            >
               Oublier
             </Button>
           </>
@@ -411,79 +397,5 @@ export function Account({
         </Text>
       </Modal>
     </Stack>
-  )
-}
-
-/**
- * Les graines : celle du site d’abord, puis les propositions, puis une
- * couleur libre. La choisie porte un anneau, jamais une coche — une coche
- * blanche se perd sur une graine claire, un anneau se lit sur toutes.
- */
-function Swatches({
-  appearance,
-  siteSeed,
-  onAppearance,
-}: {
-  readonly appearance: Appearance
-  readonly siteSeed: string | undefined
-  readonly onAppearance: (appearance: Appearance) => void
-}) {
-  const chosen = appearance.seed
-  const site = seedOf({ mode: appearance.mode }, siteSeed)
-  const known = new Set([site, ...PRESETS.map((preset) => preset.seed)])
-  const custom = chosen !== undefined && !known.has(chosen)
-
-  const choose = (seed: string | undefined) =>
-    onAppearance(
-      seed === undefined
-        ? { mode: appearance.mode }
-        : { mode: appearance.mode, seed },
-    )
-
-  const swatch = (
-    seed: string,
-    label: string,
-    on: boolean,
-    onClick: () => void,
-  ) => (
-    <button
-      key={label}
-      type="button"
-      className="basalte-swatch"
-      style={{ '--swatch': seed } as React.CSSProperties}
-      data-on={on ? 'true' : undefined}
-      aria-pressed={on}
-      aria-label={label}
-      title={label}
-      onClick={onClick}
-    />
-  )
-
-  return (
-    <div className="basalte-swatches">
-      {swatch(
-        'var(--panel-color-primary)',
-        'Couleur du site',
-        chosen === undefined,
-        () => choose(undefined),
-      )}
-      {PRESETS.filter((preset) => preset.seed !== site).map((preset) =>
-        swatch(preset.seed, preset.label, chosen === preset.seed, () =>
-          choose(preset.seed),
-        ),
-      )}
-      <label
-        className="basalte-swatch basalte-swatch--custom"
-        data-on={custom ? 'true' : undefined}
-        title="Une autre couleur"
-      >
-        <input
-          type="color"
-          aria-label="Une autre couleur"
-          value={chosen ?? site}
-          onChange={(event) => choose(event.currentTarget.value.toLowerCase())}
-        />
-      </label>
-    </div>
   )
 }

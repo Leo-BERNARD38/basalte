@@ -69,7 +69,7 @@ export function ImageControl({
 
           <Group gap="sm">
             {entry !== undefined && (
-              <Text tone="meta" role="label-md">
+              <Text tone="meta" role="label">
                 {translated(entry.alt, editing.language) || 'Sans description'}
               </Text>
             )}
@@ -79,8 +79,8 @@ export function ImageControl({
             </Button>
             {entry !== undefined && !description.required && (
               <Button
-                variant="text"
-                tone="error"
+                variant="ghost"
+                tone="danger"
                 size="xs"
                 onClick={() => onChange('')}
               >

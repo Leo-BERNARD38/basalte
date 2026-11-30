@@ -10,7 +10,7 @@
 // `node_modules` vient du socle, il a passé les mêmes règles chez lui, et le
 // signaler ici donnerait un rapport que personne ne peut corriger.
 
-import { readFile, stat } from 'node:fs/promises'
+import { readdir, readFile, stat } from 'node:fs/promises'
 import path from 'node:path'
 
 import { findBlocks, type BlockSource } from '../blocks/scan.js'
@@ -108,16 +108,41 @@ async function base(root: string): Promise<readonly Finding[]> {
  * feuille du socle lui donnerait un rapport qu’il ne peut pas corriger.
  */
 async function panel(root: string): Promise<readonly Finding[]> {
-  const sheet = path.join(root, 'src', 'admin', 'panel.css')
-
-  if (!(await exists(sheet))) return []
-
-  const named = relative(root, sheet)
-
-  return [
-    ...hardcodedStyle(named, await readFile(sheet, 'utf8'), PANEL),
-    ...panelContrast('src/admin/tokens.ts'),
+  const folder = path.join(root, 'src', 'admin')
+  const sheets = [
+    path.join(folder, 'panel.css'),
+    ...(await sheetsIn(path.join(folder, 'styles'))),
   ]
+
+  if (!(await exists(sheets[0] ?? ''))) return []
+
+  const findings: Finding[] = []
+
+  for (const sheet of sheets) {
+    findings.push(
+      ...hardcodedStyle(
+        relative(root, sheet),
+        await readFile(sheet, 'utf8'),
+        PANEL,
+      ),
+    )
+  }
+
+  return [...findings, ...panelContrast('src/admin/tokens.ts')]
+}
+
+/** Les feuilles d’un dossier, dans l’ordre du nom : le rapport reste stable. */
+async function sheetsIn(folder: string): Promise<readonly string[]> {
+  try {
+    const names = await readdir(folder)
+
+    return names
+      .filter((name) => name.endsWith('.css'))
+      .sort()
+      .map((name) => path.join(folder, name))
+  } catch {
+    return []
+  }
 }
 
 async function exists(file: string): Promise<boolean> {

@@ -11,7 +11,7 @@ authentification.
 
 Il n'ajoute **aucune dépendance** (D57, D175) : dnd-kit pour le
 réordonnancement, et rien d'autre. Ses composants sont écrits dans le dépôt,
-dans le langage de Material Design 3 (D194).
+dans une direction sobre d’outil de développeur (D226).
 
 ### Deux modes, deux durées de vie
 
@@ -161,42 +161,49 @@ description — recharge la médiathèque sans toucher au texte en cours.
 Le panel emploie **sa propre échelle**, jamais les tokens du site (D65) : la
 DA d'un client ne décide pas de la lisibilité de son outil de travail. La règle
 des tokens de `design.md` reste donc bornée aux blocs. Ce que le panel prend
-d'un client, c'est une graine de couleur (D195), et rien d'autre.
+d'un client, c'est une graine de couleur, qui ne donne que son accent (D195,
+D226), et rien d'autre.
 
 ### La couche de tokens
 
 Le panel porte sa propre couche de tokens (D95). Les valeurs vivent dans
-`src/admin/tokens.ts` : les rôles de couleur dans les deux modes, les opacités
-des couches d'état, le mouvement, les cinq ombres, le voile, les hachures,
-l'échelle de forme, les espacements, les tailles de texte, les polices, les
-hauteurs de contrôle et les largeurs de lecture. `panel.css` les pose en
-variables `--panel-*` — le clair sur `:root`, le sombre sous
-`prefers-color-scheme: dark` — et ne consomme rien d'autre.
+`src/admin/tokens.ts` : les rôles de couleur dans les deux modes, l'opacité
+d'un contrôle éteint, le mouvement, trois ombres, le voile, les hachures, les
+rayons, les espacements, les tailles de texte, les polices, les hauteurs de
+contrôle et les largeurs de lecture. `panel.css` les pose en variables
+`--panel-*` dans un seul `:root` — chaque couleur en `light-dark()`, ses deux
+modes ensemble — et importe les six feuilles de `src/admin/styles/`, une par
+domaine : le socle, les contrôles, les listes, les surfaces, le cadre, les
+écrans. Aucune ne consomme autre chose que ces variables.
 
-Les deux ne peuvent pas diverger : `src/admin/tokens.test.ts` relit les deux
-blocs et les compare au module — chaque token doit y être, à la même valeur,
+Les deux ne peuvent pas diverger : `src/admin/tokens.test.ts` relit le
+bloc et le compare au module — chaque token doit y être, à la même valeur,
 et la feuille ne peut en poser aucun que le module ne porte. La feuille reste
 donc écrite à la main, sans étape de génération, et reste juste.
 
 Le module des valeurs n'importe rien : `basalte lint` doit les relire depuis une
 commande Node (D164).
 
-#### La couleur vient d'une graine
+#### Des gris, et un accent
 
-Le panel parle Material Design 3 (D194), et ses couleurs sont des **rôles** :
-`primary`, `onPrimary`, `primaryContainer`, `secondaryContainer`, `surface`
-et ses cinq conteneurs, `onSurface`, `outline`, `error`, `inverseSurface` —
-quarante et un, plus le vert qui dit « en ligne » et l'ambre qui demande un
-regard, que Material n'a pas. Chaque rôle est un **ton** fixe d'une palette,
-et toutes les palettes se tirent d'une seule **graine** (D195).
+La direction est celle d'un outil de développeur, dense et calme (D226). Les
+couleurs sont des **rôles** : le fond de l'écran (`canvas`), ce qui s'y pose
+(`surface`), le fond d'un contrôle (`fill`, `fillHover`), deux filets
+(`border`, `borderStrong`), le contour d'une case (`control`), deux encres
+(`text`, `textMuted`), l'encre pleine de l'action (`solid`, `onSolid`), et
+trois états — `danger`, `success`, `warning` — chacun avec son fond teinté.
+Ces rôles sont des gris neutres et des tons fixes, écrits dans `tokens.ts`.
 
-`src/admin/scheme.ts` fait ce travail : la teinte et le chroma se lisent en
-OKLCH, le ton est la clarté L\* de CIELAB (D196). C'est L\* qui porte la
-garantie de Material — deux tons séparés de quarante se lisent à 3:1, de
-cinquante à 4,5:1, quelle que soit la graine —, et c'est ce que le lint mesure
-ensuite. Une graine grise garde tout gris : le neutre du panel est
-`#5c5c60`, et les deux schémas que `tokens.ts` écrit en clair sont sa sortie,
-que `scheme.test.ts` vérifie (D198).
+Un seul rôle change d'un site à l'autre : l'**accent** — `accent`,
+`accentHover`, `onAccent`, `accentText`, `accentSubtle` —, qui dit ce qui se
+clique et ce qui a le focus. Il est rare par construction : l'anneau de focus,
+un lien, une case cochée, un interrupteur allumé, une barre d'histogramme. Il
+se tire d'une **graine** (D195) : `src/admin/scheme.ts` lit sa teinte et son
+chroma en OKLCH et pose chaque rôle à une clarté L\* fixe (D196) — 47 pour le
+fond qui porte un blanc à 4,5:1, 45 pour un lien sur le fond clair, 72 sur le
+fond sombre —, quelle que soit la teinte. Sans graine, c'est le bleu du panel,
+`#0070f3`, et ce que `tokens.ts` écrit est sa sortie, que `scheme.test.ts`
+vérifie (D198).
 
 Un site déclare sa graine dans `site.config.ts` :
 
@@ -204,32 +211,33 @@ Un site déclare sa graine dans `site.config.ts` :
 panel: { seed: '#2f5bea' }
 ```
 
-`admin.astro` calcule alors les rôles côté serveur et les pose en `<style>`
-inline, sur `:root[data-seed]` (D199) — avant que l'island monte, et avec une
-spécificité qui gagne quel que soit l'ordre des feuilles. Le sombre suit
-`prefers-color-scheme` (D197).
+`admin.astro` calcule alors l'accent côté serveur et le pose en `<style>`
+inline, sur `:root[data-seed]` (D199), dans ses deux modes à la fois — avant
+que l'island monte, et avec une spécificité qui gagne quel que soit l'ordre des
+feuilles.
 
-Ce qu'un client règle par-dessus — un mode forcé, une graine à lui — se
-choisit dans « Compte » et vit dans son navigateur, pas sur le serveur (D208) :
-`src/admin/appearance.ts` range la préférence avec les deux schémas déjà
-calculés, et un script inline émis par `admin.astro` les pose sur `<html>`
-avant toute feuille, en variables inline qui gagnent sur `:root[data-seed]`.
-Revenir au défaut efface tout, et le panel repart du site et du système.
+Le mode suit `prefers-color-scheme` (D197). Un client peut le forcer dans
+« Compte » — système, clair ou sombre —, et ce choix vit dans son navigateur,
+pas sur le serveur (D208) : `src/admin/appearance.ts` le range, et un script
+inline émis par `admin.astro` pose `color-scheme` sur `<html>` avant toute
+feuille. Comme chaque couleur est en `light-dark()`, c'est tout ce qu'il y a à
+poser. Revenir au système efface ce qui était rangé.
 
 #### Ce que le lint mesure
 
 Le plancher est **vérifié par `basalte lint`** (D164) : `design/panel-contrast`
-mesure les paires que Material superpose vraiment — chaque encre sur la surface
-et ses cinq conteneurs, chaque « on » sur son conteneur, le texte coloré à même
-un plan, la snackbar — sur le schéma clair, sur le sombre, et sur la graine
-qu'un site déclare, au lint de son dépôt. Les règles `style/*` refusent une
-longueur ou une couleur écrite en clair dans `panel.css`.
+mesure les paires que la feuille superpose vraiment — chaque encre sur chaque
+plan, chaque « on » sur sa couleur pleine, le texte coloré à même un plan, le
+texte d'un bandeau sur son fond teinté — sur le schéma clair, sur le sombre, et
+sur la graine qu'un site déclare, au lint de son dépôt. Les règles `style/*`
+refusent une longueur ou une couleur écrite en clair dans `panel.css` et dans
+chaque feuille de `src/admin/styles/`.
 
 Le seuil du dessin, 3:1, ne vaut que pour ce qui **porte une information**
-(D177) : la barre d'un histogramme, l'anneau de focus, le contour d'un champ,
-le point « en ligne ». Le filet qui sépare (`outlineVariant`), les couches
-d'état et le ton d'un contrôle éteint en sont tenus dehors, et
-`panel.test.ts` vérifie qu'ils y restent.
+(D177) : la barre d'un histogramme, l'anneau de focus, le contour d'une case,
+le point « en ligne ». Les deux filets (`border`, `borderStrong`) — celui qui
+sépare deux plans, et le contour d'un champ, que son libellé nomme déjà — en
+sont tenus dehors, et `panel.test.ts` vérifie qu'ils y restent.
 
 Le reste du plancher — focus visible, cible tactile de 44 px sous 600 px,
 jamais la couleur seule pour porter un état — demande encore de regarder un
@@ -242,9 +250,9 @@ dans `src/admin/ui/`, un fichier par famille : la mise en place, la
 typographie, les boutons, le champ et ce qui l'entoure, la ligne de liste, les
 marques, les interrupteurs, les onglets, les surfaces, ce qui flotte, la
 navigation, ce qui dit qu'une chose se passe, et le jeu d'icônes. Chaque glyphe
-y porte le nom que Material lui donne, et lui seul : c'est ce qui permet de
-retrouver un tracé dans le catalogue, et d'en ajouter un sans se demander
-comment le nommer.
+y porte le nom du geste qu'il dit, et le tracé de Lucide qu'il recopie est noté
+à côté : c'est ce qui permet de retrouver un tracé dans le catalogue, et d'en
+ajouter un sans se demander comment le nommer.
 
 Une **carte peut tenir la hauteur qu'on lui laisse** (D221) : en `fill`, elle
 devient une colonne dont `CardHead` reste en place et dont `CardBody` porte
@@ -255,29 +263,27 @@ carte entière, et le titre de ce qu'on lisait sortait par le haut. Sous
 1 200 px, ces écrans rendent le défilement à la page : une colonne ne peut pas
 porter deux cartes à pleine hauteur l'une sous l'autre.
 
-Quatre mécaniques portent l'allure :
+Quatre mécaniques portent l'allure (D226) :
 
-- **Une surface s'élève par sa couleur** (D200). La surface, puis cinq
-  conteneurs de plus en plus clairs ; l'ombre ne vient qu'à ce qui se détache
-  vraiment — une carte élevée, un menu, une fenêtre, le bouton flottant.
-- **Ce qui se presse porte une couche d'état.** La couleur de son contenu,
-  posée dessus à huit pour cent au survol, dix au focus et à l'appui — une
-  seule règle, pour le bouton, la ligne, la puce et la destination du rail.
-- **Le bouton plein dit « fais »** (D201). Il change l'état du site ; le tonal
-  agit sur l'écran, le contour propose, le texte annule, et le ton d'erreur se
-  pose sur n'importe lequel. Le **bouton flottant** est à part : c'est l'action
-  première d'un écran, posée au-dessus de lui — le seul objet du panel qui
-  rouvre le volet quand il est devenu une couche.
-- **La forme pleine est celle de ce qui agit**, le rayon moyen celle de ce qui
-  contient (D202) : 0, 4, 8, 12, 16, 28 et le plein. Une ligne de liste de
-  deux hauteurs garde le rayon moyen, la forme pleine restant aux menus (D211).
+- **Chaque plan porte un filet**, et aucune élévation tonale. Le fond de
+  l'écran est `canvas`, ce qui s'y pose est `surface` sous un filet d'un
+  pixel ; l'ombre ne vient qu'à ce qui flotte — un menu, une fenêtre, la
+  snackbar, le volet devenu tiroir, le bouton posé sur l'aperçu.
+- **Un survol est une couleur.** Ce qui se presse prend `fill` au survol,
+  `fillHover` s'il était déjà choisi ; un contrôle éteint s'efface à la même
+  opacité partout. Aucun voile posé par-dessus.
+- **L'encre pleine dit « fais ».** Le bouton `primary` est noir en clair, blanc
+  en sombre, et change l'état du site ; le `secondary` porte un filet et
+  propose ; le `ghost` n'a rien et annule. Le ton `danger` se pose sur
+  n'importe lequel, et ne prend le plein que dans la fenêtre qui confirme.
+- **Deux rayons** : 6 px pour ce qui se presse ou se saisit, 12 px pour ce qui
+  contient ; 4 px pour ce qui tient dans une ligne de texte, et le plein pour
+  une pastille.
 
-L'échelle est celle de Material **resserrée d'un cran** (D209) : le corps à
-13 px, le champ à 40 px, le bouton à 36 px, l'icône à 20 px. Le panel est un
-outil de bureau, et les tailles dessinées pour le pouce y faisaient tout
-paraître écrasé. Dans le même geste, un contour est un filet sur
-`outlineVariant` et non un cadre sur `outline`, un tonal éteint perd son fond,
-et l'état « enregistré » de la barre se lit sans cadre. Un interrupteur qui
+L'échelle est celle d'un outil de bureau : le corps à 14 px, l'étiquette et le
+bouton à 13 px, la méta à 12 px, le bouton et le champ à 36 px, l'icône à
+16 px, au trait constant d'un pixel et demi. Sous un pointeur grossier, tout ce
+qui se presse atteint 44 px, et un champ s'écrit en 16 px. Un interrupteur qui
 accompagne un titre se pose en **ligne d'interrupteur** sous lui — `SwitchRow`
 —, jamais à côté (D211).
 
@@ -295,29 +301,29 @@ en ligne lancée » — qui s'efface d'elle-même (D205) ; ce qui a échoué au
 niveau du site reste un bandeau sous la barre d'application, jusqu'à ce que la
 cause disparaisse.
 
-La **police** est Roboto Flex, avec Roboto Mono pour le chiffre, en fontes
-variables auto-hébergées (D206) : le panel est servi depuis le VPS du client, et
-n'appelle pas un tiers pour s'afficher. Les deux `.woff2` vivent dans
-`src/admin/fonts/`, et `scripts/build.mjs` les recopie dans le paquet au même
-titre que la feuille. Les icônes sont des Material Symbols recopiés en chemins
-inline (D207).
+La **police** est Inter, en fonte variable auto-hébergée (D226) : le panel est
+servi depuis le VPS du client, et n'appelle pas un tiers pour s'afficher. Le
+`.woff2` vit dans `src/admin/fonts/`, et `scripts/build.mjs` le recopie dans le
+paquet au même titre que les feuilles. Le chiffre qui s'aligne passe en chasse
+fixe par la pile système. Les icônes sont des tracés de Lucide recopiés
+inline, sous licence ISC.
 
 ### Ce qui tient sur l'écran qu'on a
 
-Le panel suit les classes de fenêtre de Material. À partir de **1 200 px**,
-l'écran d'édition tient en trois colonnes (D212) : la structure — la page, la
-langue, les sections — à gauche, l'aperçu au centre, réduit à l'échelle de sa
-colonne (D213), et le formulaire à droite. En dessous, tout s'empile —
-structure, formulaire, puis aperçu : ce qu'on règle vient avant ce qu'on
-relit —, la structure sur deux colonnes tant que l'écran le permet. À partir de **840 px**, la navigation est un rail à gauche, avec la
-marque du site en tête et l'avatar du compte au pied ; en dessous, c'est une
-barre en bas de l'écran, et l'avatar rejoint la barre d'application (D204).
-Sous **600 px**, la barre d'application s'empile et tout ce qui se presse
-atteint 44 px.
+La navigation est une **barre latérale** à partir de **1 200 px** (D227) : la
+marque du site en tête, une ligne par destination, « Réglages » au pied. En
+dessous, c'est un **rail compact** d'icônes, dont le libellé paraît en bulle au
+survol et au focus ; sous **600 px**, une barre en bas de l'écran, et la roue
+rejoint la barre d'application, qui s'empile.
 
-L'écran de connexion tient en **deux volets** (D210) : le site à gauche, sur un
-dégradé tiré de sa graine ; le formulaire à droite, sur la surface. Sous
-840 px, le volet devient un bandeau au-dessus du formulaire.
+L'écran d'édition tient l'aperçu et le volet côte à côte à partir de
+**1 320 px** (D212, D227) : l'aperçu prend ce qui reste, réduit à l'échelle de
+sa colonne (D213), et le volet garde sa largeur. En dessous, le volet devient
+un **tiroir** posé au bord de fin de l'aperçu, qu'un bouton sur l'aperçu
+rouvre.
+
+L'écran de connexion tient en **une colonne** sur le fond (D227) : la marque du
+site, le titre, une phrase, et le formulaire dans une carte.
 
 ## Authentification
 

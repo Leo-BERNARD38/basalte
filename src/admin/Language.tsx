@@ -38,7 +38,7 @@ function draftMark(language: PanelLanguage | undefined) {
 
   return (
     <Mark hatched>
-      <VisibilityOff size={12} />
+      <VisibilityOff />
       en préparation
     </Mark>
   )
@@ -82,7 +82,6 @@ export function Language({ form }: { readonly form?: 'bar' | undefined }) {
         {editing.languages.map((entry) => (
           <Row
             key={entry.code}
-            pill
             current={entry.code === editing.language}
             onClick={() => {
               editing.onLanguage(entry.code)
