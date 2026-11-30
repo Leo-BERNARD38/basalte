@@ -185,7 +185,7 @@ export function Shell({
     <AccountMenu label="Réglages">
       <Stack gap="xs">
         <div className="basalte-menu__note">
-          <Text role="label-md" tone="meta">
+          <Text role="label" tone="meta">
             {payload.account}
           </Text>
         </div>
@@ -236,7 +236,7 @@ export function Shell({
           }
           title={
             <Group gap="md" wrap>
-              <Title level={1} role="headline-sm">
+              <Title level={1} role="headline">
                 {heading}
               </Title>
               <Publication publication={publication} />
@@ -246,7 +246,7 @@ export function Shell({
             writes ? (
               <>
                 <Button
-                  variant="tonal"
+                  variant="secondary"
                   disabled={!dirty}
                   busy={busy}
                   icon={dirty ? undefined : <Check size={18} />}
@@ -255,7 +255,7 @@ export function Shell({
                   {dirty ? 'Enregistrer' : 'Enregistré'}
                 </Button>
                 <Button
-                  variant="filled"
+                  variant="primary"
                   disabled={busy}
                   busy={busyOnline}
                   onClick={onPublish}

@@ -64,7 +64,7 @@ export function PostCard({
           </Mark>
         )}
         <Spacer />
-        <Button variant="text" size="xs" tone="error" onClick={onRemove}>
+        <Button variant="ghost" size="xs" tone="danger" onClick={onRemove}>
           Supprimer
         </Button>
       </div>

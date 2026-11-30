@@ -190,7 +190,7 @@ export function SignIn({
         >
           <Stack gap="xxl">
             <Stack gap="xs">
-              <Title level={1} role="headline-sm">
+              <Title level={1} role="headline">
                 {step === 'password' ? 'Connexion' : 'Le code reçu'}
               </Title>
               <Text tone="muted">
@@ -295,7 +295,7 @@ export function SignIn({
             <Stack gap="md">
               <Button
                 type="submit"
-                variant="filled"
+                variant="primary"
                 block
                 busy={busy}
                 disabled={locked}
@@ -304,7 +304,7 @@ export function SignIn({
               </Button>
 
               {step === 'code' && (
-                <Button variant="text" size="sm" block onClick={restart}>
+                <Button variant="ghost" size="sm" block onClick={restart}>
                   Reprendre avec une autre adresse
                 </Button>
               )}

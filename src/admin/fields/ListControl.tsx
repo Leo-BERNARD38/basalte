@@ -90,7 +90,7 @@ export function ListControl({
         <Stack gap="sm" {...bound}>
           <Group gap="sm">
             <Spacer />
-            <Text tone="meta" role="label-md">
+            <Text tone="meta" role="label">
               {items.length} élément{items.length > 1 ? 's' : ''}
               {description.max === undefined ? '' : ` sur ${description.max}`}
             </Text>
@@ -137,8 +137,8 @@ export function ListControl({
                           </RowGlyph>
                         </Row>
                         <Button
-                          variant="text"
-                          tone="error"
+                          variant="ghost"
+                          tone="danger"
                           size="xs"
                           disabled={scarce}
                           onClick={() =>
@@ -181,12 +181,12 @@ export function ListControl({
               Ajouter un élément
             </Button>
             {full && (
-              <Text tone="meta" role="label-md">
+              <Text tone="meta" role="label">
                 La mise en page de ce bloc n’en porte pas davantage.
               </Text>
             )}
             {scarce && (
-              <Text tone="meta" role="label-md">
+              <Text tone="meta" role="label">
                 Ce bloc en demande au moins {description.min} : « Retirer »
                 attendra qu’il y en ait un de plus.
               </Text>
@@ -205,8 +205,8 @@ export function ListControl({
                 <Spacer />
                 <Button onClick={() => setAsked(null)}>Le garder</Button>
                 <Button
-                  variant="text"
-                  tone="error"
+                  variant="ghost"
+                  tone="danger"
                   onClick={() => asked !== null && drop(asked)}
                 >
                   Retirer

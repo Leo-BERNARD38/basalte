@@ -340,10 +340,10 @@ function MediaDetail({
     <>
       <Stack>
         <Group gap="md">
-          <Title role="title-md">Cette image</Title>
+          <Title role="title">Cette image</Title>
           <Spacer />
           {saved && !busy && (
-            <Text tone="meta" role="label-md">
+            <Text tone="meta" role="label">
               Enregistré
             </Text>
           )}
@@ -402,7 +402,7 @@ function MediaDetail({
 
         <Stack gap="xs">
           <Eyebrow>Point focal</Eyebrow>
-          <Text id={`${name}-focal`} tone="muted" role="label-md">
+          <Text id={`${name}-focal`} tone="muted" role="label">
             Cliquez le sujet de l’image, ou déplacez le point aux flèches :
             c’est lui que le cadrage garde toujours visible, quel que soit le
             format de l’emplacement. Il est à {focal.x} % depuis la gauche et{' '}
@@ -413,8 +413,8 @@ function MediaDetail({
         <Stack gap="xs">
           <Group>
             <Button
-              variant="text"
-              tone="error"
+              variant="ghost"
+              tone="danger"
               busy={busy}
               disabled={entry.usage > 0}
               onClick={() => setAsked(true)}
@@ -423,7 +423,7 @@ function MediaDetail({
             </Button>
           </Group>
           {entry.usage > 0 && (
-            <Text tone="meta" role="label-md">
+            <Text tone="meta" role="label">
               Une section l’emploie : retirez-la d’abord de la page.
             </Text>
           )}
@@ -438,7 +438,7 @@ function MediaDetail({
           <>
             <Spacer />
             <Button onClick={() => setAsked(false)}>La garder</Button>
-            <Button variant="text" tone="error" onClick={() => void drop()}>
+            <Button variant="ghost" tone="danger" onClick={() => void drop()}>
               Supprimer
             </Button>
           </>

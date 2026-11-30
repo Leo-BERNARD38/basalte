@@ -176,7 +176,7 @@ export function Stage({
         </div>
 
         {href !== undefined && stale && (
-          <Text className="basalte-stage__note" tone="meta" role="label-md">
+          <Text className="basalte-stage__note" tone="meta" role="label">
             L’aperçu montre le dernier enregistrement. Enregistrez pour le voir
             se mettre à jour.
           </Text>

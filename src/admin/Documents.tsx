@@ -42,7 +42,7 @@ export function DocumentList({
         >
           <RowText>{entry.name}</RowText>
           {entry.usage === 0 && <Mark>jamais utilisé</Mark>}
-          <Text tone="meta" role="label-md">
+          <Text tone="meta" role="label">
             {documentWeight(entry.bytes)}
           </Text>
         </Row>
@@ -60,12 +60,12 @@ function usageLabel(usage: number): string {
 
 export function DocumentUploadButton({
   label = 'Ajouter un document',
-  variant = 'filled',
+  variant = 'primary',
   onDone,
   onError,
 }: {
   readonly label?: string | undefined
-  readonly variant?: 'filled' | 'outlined' | undefined
+  readonly variant?: 'primary' | 'secondary' | undefined
   readonly onDone: (document: DocumentSummary) => void
   readonly onError: (message: string) => void
 }) {
@@ -194,7 +194,7 @@ export function DocumentPanel({
           ) : (
             <>
               <Stack>
-                <Title role="title-md">{entry.name}</Title>
+                <Title role="title">{entry.name}</Title>
 
                 <Mono>
                   {documentWeight(entry.bytes)} · {usageLabel(entry.usage)}
@@ -220,8 +220,8 @@ export function DocumentPanel({
                 <Stack gap="xs">
                   <Group>
                     <Button
-                      variant="text"
-                      tone="error"
+                      variant="ghost"
+                      tone="danger"
                       busy={busy}
                       disabled={entry.usage > 0}
                       onClick={() => setAsked(true)}
@@ -230,7 +230,7 @@ export function DocumentPanel({
                     </Button>
                   </Group>
                   {entry.usage > 0 && (
-                    <Text tone="meta" role="label-md">
+                    <Text tone="meta" role="label">
                       Une section y mène : retirez-le d’abord de la page.
                     </Text>
                   )}
@@ -246,8 +246,8 @@ export function DocumentPanel({
                     <Spacer />
                     <Button onClick={() => setAsked(false)}>Le garder</Button>
                     <Button
-                      variant="text"
-                      tone="error"
+                      variant="ghost"
+                      tone="danger"
                       onClick={() => void drop()}
                     >
                       Supprimer

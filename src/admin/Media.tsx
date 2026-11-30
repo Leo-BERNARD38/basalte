@@ -121,12 +121,12 @@ type Chosen = {
 
 export function UploadButton({
   label = 'Ajouter une image',
-  variant = 'filled',
+  variant = 'primary',
   onDone,
   onError,
 }: {
   readonly label?: string | undefined
-  readonly variant?: 'filled' | 'outlined' | undefined
+  readonly variant?: 'primary' | 'secondary' | undefined
   readonly onDone: (media: MediaSummary) => void
   readonly onError: (message: string) => void
 }) {
@@ -199,7 +199,7 @@ export function UploadButton({
         opened={chosen !== undefined}
         title="Décrire l’image"
         note={
-          <Text tone="muted" role="label-md">
+          <Text tone="muted" role="label">
             Décrivez ce que montre l’image : c’est ce que lisent les personnes
             qui ne la voient pas, et ce que comprend Google.
           </Text>
@@ -210,7 +210,7 @@ export function UploadButton({
             <Spacer />
             <Button onClick={close}>Annuler</Button>
             <Button
-              variant="filled"
+              variant="primary"
               disabled={!complete}
               busy={busy}
               onClick={() => void send()}

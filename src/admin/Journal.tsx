@@ -115,13 +115,13 @@ export function Journal({
     <div className="basalte-journal">
       <Card fill>
         <CardHead>
-          <Title role="title-md">Billets</Title>
-          <Text tone="meta" role="label-md">
+          <Title role="title">Billets</Title>
+          <Text tone="meta" role="label">
             {posts.length} {plural(posts.length, 'billet')}
           </Text>
           <Spacer />
           <Button
-            variant="filled"
+            variant="primary"
             icon={<Add />}
             onClick={() => setWriting(true)}
           >
@@ -165,7 +165,7 @@ export function Journal({
           >
             <ArrowBack />
           </IconButton>
-          <Title role="title-md">{open?.title ?? 'Billet'}</Title>
+          <Title role="title">{open?.title ?? 'Billet'}</Title>
           {open !== undefined && (
             <Mono className="basalte-row__note">{open.route}</Mono>
           )}
@@ -205,7 +205,7 @@ export function Journal({
             onClose={() => setPanel(false)}
             head={
               <>
-                <Title role="title-md">Le billet</Title>
+                <Title role="title">Le billet</Title>
                 <Spacer />
                 <Language form="bar" />
               </>
@@ -232,7 +232,7 @@ export function Journal({
                       })
                     }
                   />
-                  <Text tone="meta" role="label-md">
+                  <Text tone="meta" role="label">
                     {hidden
                       ? 'Masqué : ce billet ne partira pas à la prochaine mise en ligne.'
                       : 'Ce billet partira à la prochaine mise en ligne.'}
@@ -248,8 +248,8 @@ export function Journal({
 
                 <Group>
                   <Button
-                    variant="text"
-                    tone="error"
+                    variant="ghost"
+                    tone="danger"
                     disabled={busy}
                     onClick={() => setRemoving(open)}
                   >
@@ -271,7 +271,7 @@ export function Journal({
             <Spacer />
             <Button onClick={() => setWriting(false)}>Annuler</Button>
             <Button
-              variant="filled"
+              variant="primary"
               disabled={title.trim() === ''}
               onClick={compose}
             >
@@ -308,8 +308,8 @@ export function Journal({
             <Spacer />
             <Button onClick={() => setRemoving(undefined)}>Le garder</Button>
             <Button
-              variant="text"
-              tone="error"
+              variant="ghost"
+              tone="danger"
               onClick={() => {
                 const slug = removing?.slug
 

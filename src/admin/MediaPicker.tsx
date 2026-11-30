@@ -78,7 +78,7 @@ export function MediaPicker({
       title="Bibliothèque d’images"
       width="var(--panel-width-modal)"
       note={
-        <Text tone="muted" data-role="label-md">
+        <Text tone="muted" data-role="label">
           Toutes vos images, quelle que soit la page.
         </Text>
       }
@@ -92,7 +92,7 @@ export function MediaPicker({
           <Spacer />
           <Button onClick={onClose}>Annuler</Button>
           <Button
-            variant="filled"
+            variant="primary"
             disabled={selected === ''}
             onClick={() => onChoose(selected)}
           >
@@ -162,7 +162,7 @@ export function MediaPicker({
 
           <Stack gap="lg" className="basalte-picker-aside">
             {entry === undefined ? (
-              <Text tone="meta" data-role="label-md">
+              <Text tone="meta" data-role="label">
                 Choisissez une image pour voir ce qu’elle porte.
               </Text>
             ) : (
@@ -172,7 +172,7 @@ export function MediaPicker({
                 </Eyebrow>
                 <Stack gap="xs">
                   <span className="basalte-label">Texte alternatif</span>
-                  <Text tone="muted" data-role="label-md">
+                  <Text tone="muted" data-role="label">
                     {alt(entry) === ''
                       ? 'Rien n’est écrit. Il se règle dans l’onglet Médias.'
                       : alt(entry)}
@@ -181,7 +181,7 @@ export function MediaPicker({
                 <Stack gap="xs">
                   <span className="basalte-label">Utilisée dans</span>
                   {places.length === 0 ? (
-                    <Text tone="meta" data-role="label-md">
+                    <Text tone="meta" data-role="label">
                       Nulle part pour l’instant.
                     </Text>
                   ) : (
@@ -189,7 +189,7 @@ export function MediaPicker({
                       <Text
                         key={`${place.kind}-${place.entry}`}
                         tone="muted"
-                        data-role="label-md"
+                        data-role="label"
                       >
                         {place.label}
                       </Text>
@@ -199,7 +199,7 @@ export function MediaPicker({
               </>
             )}
             <Spacer />
-            <Text tone="meta" data-role="label-md">
+            <Text tone="meta" data-role="label">
               Le texte alternatif et le point focal se règlent dans l’onglet
               Médias. Aucun recadrage : le site cadre autour du point focal
               {ratio === undefined ? '' : `, y compris en ${ratio}`}.

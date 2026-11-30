@@ -7,11 +7,9 @@ import type { ComponentProps, ReactNode } from 'react'
 
 import { joined } from './Layout.js'
 
-export type TextRole =
-  'body-lg' | 'body-md' | 'body-sm' | 'label-lg' | 'label-md' | 'label-sm'
+export type TextRole = 'body' | 'label' | 'caption'
 
-export type TitleRole =
-  'headline-md' | 'headline-sm' | 'title-lg' | 'title-md' | 'title-sm'
+export type TitleRole = 'headline' | 'title' | 'subtitle'
 
 type TextProps = ComponentProps<'span'> & {
   readonly tone?: 'muted' | 'meta' | 'refused' | 'strong' | undefined
@@ -53,7 +51,7 @@ export function Title({
   return (
     <Tag
       className={joined('basalte-title', className)}
-      data-role={role ?? (level === 1 ? 'headline-md' : undefined)}
+      data-role={role ?? (level === 1 ? 'headline' : undefined)}
       {...rest}
     >
       {children}

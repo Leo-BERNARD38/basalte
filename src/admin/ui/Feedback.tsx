@@ -33,7 +33,7 @@ export function Snackbar({ message, onDone, action }: SnackbarProps) {
       <span>{message}</span>
       {action !== undefined && (
         <Button
-          variant="text"
+          variant="ghost"
           size="sm"
           onClick={() => {
             action.onClick()

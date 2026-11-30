@@ -174,8 +174,8 @@ export function Account({
         <Card>
           <Stack gap="lg">
             <Stack gap="xs">
-              <Title role="title-md">Apparence</Title>
-              <Text tone="meta" role="label-md">
+              <Title role="title">Apparence</Title>
+              <Text tone="meta" role="label">
                 Réglée pour ce navigateur seulement.
               </Text>
             </Stack>
@@ -207,7 +207,7 @@ export function Account({
             }}
           >
             <Stack gap="lg">
-              <Title role="title-md">Mot de passe</Title>
+              <Title role="title">Mot de passe</Title>
 
               <Field label="Mot de passe actuel">
                 {(bound) => (
@@ -241,7 +241,7 @@ export function Account({
               <Group gap="md">
                 <Spacer />
                 <Button
-                  variant="filled"
+                  variant="primary"
                   busy={changing}
                   disabled={!ready}
                   onClick={() => void change()}
@@ -256,8 +256,8 @@ export function Account({
         <Card>
           <Stack gap="lg">
             <Stack gap="xs">
-              <Title role="title-md">Appareils reconnus</Title>
-              <Text tone="meta" role="label-md">
+              <Title role="title">Appareils reconnus</Title>
+              <Text tone="meta" role="label">
                 Sur un appareil reconnu, le code par email n’est plus demandé
                 pendant trente jours.
               </Text>
@@ -266,7 +266,7 @@ export function Account({
             {session === undefined ? (
               <Waiting what="Lecture de la session…" />
             ) : session.devices.length === 0 ? (
-              <Text tone="meta" role="label-md">
+              <Text tone="meta" role="label">
                 Aucun appareil retenu : le code est demandé à chaque connexion.
               </Text>
             ) : (
@@ -301,7 +301,7 @@ export function Account({
             <Group gap="md">
               <Spacer />
               <Button
-                variant="text"
+                variant="ghost"
                 busy={forgetting}
                 onClick={() => setAsked(true)}
               >
@@ -314,8 +314,8 @@ export function Account({
         <Card className="basalte-account__journal">
           <Stack gap="lg">
             <Stack gap="xs">
-              <Title role="title-md">Journal de connexion</Title>
-              <Text tone="meta" role="label-md">
+              <Title role="title">Journal de connexion</Title>
+              <Text tone="meta" role="label">
                 Chaque connexion à ce panel, réussie ou non. Une entrée que vous
                 ne reconnaissez pas mérite un changement de mot de passe.
               </Text>
@@ -324,7 +324,7 @@ export function Account({
             {session === undefined ? (
               <Waiting what="Lecture du journal…" />
             ) : journal.length === 0 ? (
-              <Text tone="meta" role="label-md">
+              <Text tone="meta" role="label">
                 Rien à afficher pour l’instant.
               </Text>
             ) : (
@@ -366,7 +366,11 @@ export function Account({
 
             {hiddenCount > 0 && (
               <Group>
-                <Button variant="text" size="sm" onClick={() => setWhole(true)}>
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  onClick={() => setWhole(true)}
+                >
                   Voir les {hiddenCount} précédentes
                 </Button>
               </Group>
@@ -384,10 +388,10 @@ export function Account({
         foot={
           <>
             <Spacer />
-            <Button variant="text" onClick={() => setAsked(false)}>
+            <Button variant="ghost" onClick={() => setAsked(false)}>
               Annuler
             </Button>
-            <Button variant="text" tone="error" onClick={() => void forget()}>
+            <Button variant="ghost" tone="danger" onClick={() => void forget()}>
               Oublier
             </Button>
           </>

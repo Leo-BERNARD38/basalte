@@ -48,7 +48,7 @@ export function Section({
 
   return (
     <Stack gap="xl">
-      <Title role="title-md">{type?.label ?? section.type}</Title>
+      <Title role="title">{type?.label ?? section.type}</Title>
 
       {hideable && (
         <SwitchRow
@@ -100,7 +100,7 @@ export function Section({
 
       {onRemove !== undefined && (
         <Group>
-          <Button variant="text" tone="error" onClick={onRemove}>
+          <Button variant="ghost" tone="danger" onClick={onRemove}>
             Supprimer la section
           </Button>
         </Group>

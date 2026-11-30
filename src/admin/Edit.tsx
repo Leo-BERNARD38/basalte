@@ -265,7 +265,7 @@ export function Edit({
           <>
             {active.kind === 'block' ? (
               <Button
-                variant="text"
+                variant="ghost"
                 size="sm"
                 icon={<ArrowBack size={18} />}
                 onClick={() =>
@@ -275,7 +275,7 @@ export function Edit({
                 {fixed ? 'Emplacements' : 'Sections'}
               </Button>
             ) : fixed ? (
-              <Title role="title-md">Emplacements</Title>
+              <Title role="title">Emplacements</Title>
             ) : (
               <Segmented
                 label="Ce que vous modifiez"
@@ -361,7 +361,7 @@ export function Edit({
         opened={inserting !== undefined}
         title="Ajouter une section"
         note={
-          <Text tone="meta" role="label-md">
+          <Text tone="meta" role="label">
             {neighbour === undefined
               ? 'Elle se posera à la fin de la page.'
               : `Elle se posera avant « ${neighbour} ».`}
@@ -380,7 +380,7 @@ export function Edit({
             >
               <strong>{type.label}</strong>
               {type.help !== undefined && (
-                <Text tone="meta" role="body-sm">
+                <Text tone="meta" role="label">
                   {type.help}
                 </Text>
               )}

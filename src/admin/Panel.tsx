@@ -688,13 +688,13 @@ export default function Panel({ site }: { readonly site: string }) {
         onClose={() => setAsked(undefined)}
         foot={
           <>
-            <Button variant="text" tone="error" onClick={abandon}>
+            <Button variant="ghost" tone="danger" onClick={abandon}>
               Abandonner les modifications
             </Button>
             <Spacer />
             <Button onClick={() => setAsked(undefined)}>Rester ici</Button>
             <Button
-              variant="filled"
+              variant="primary"
               busy={busy}
               onClick={() => {
                 void keepThenGo()

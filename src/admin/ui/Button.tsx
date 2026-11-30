@@ -7,14 +7,14 @@ import type { ComponentProps, ReactNode } from 'react'
 
 import { joined } from './Layout.js'
 
-export type Variant = 'filled' | 'tonal' | 'outlined' | 'text'
+export type Variant = 'primary' | 'secondary' | 'ghost'
 
 type ButtonProps = Omit<ComponentProps<'button'>, 'type'> & {
   /** Seul un formulaire en demande un autre : il soumet, et le navigateur
       vérifie alors ce que les champs exigent. */
   readonly type?: 'button' | 'submit' | undefined
   readonly variant?: Variant | undefined
-  readonly tone?: 'error' | undefined
+  readonly tone?: 'danger' | undefined
   readonly size?: 'xs' | 'sm' | undefined
   readonly block?: boolean | undefined
   readonly busy?: boolean | undefined
@@ -25,7 +25,7 @@ type ButtonProps = Omit<ComponentProps<'button'>, 'type'> & {
 
 export function Button({
   type = 'button',
-  variant = 'outlined',
+  variant = 'secondary',
   tone,
   size,
   block,
@@ -56,7 +56,7 @@ export function Button({
 type IconButtonProps = Omit<ComponentProps<'button'>, 'type'> & {
   /** Ce qu’un lecteur d’écran annonce : une icône seule ne se lit pas. */
   readonly label: string
-  readonly variant?: 'filled' | 'tonal' | 'outlined' | undefined
+  readonly variant?: 'primary' | 'secondary' | undefined
   readonly size?: 'sm' | undefined
   /** Un bouton-icône qui tient un état : choisi, il prend le conteneur. */
   readonly toggled?: boolean | undefined

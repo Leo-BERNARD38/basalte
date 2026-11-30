@@ -75,7 +75,7 @@ export function Prose({ description, value, issues, onChange }: ControlProps) {
   const counter =
     description.max === undefined ? undefined : (
       <Text
-        role="label-md"
+        role="label"
         tone={text.length >= description.max * CLOSE ? 'strong' : 'meta'}
       >
         {text.length} / {description.max}

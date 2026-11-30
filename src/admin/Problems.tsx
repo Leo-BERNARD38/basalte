@@ -92,7 +92,7 @@ export function Problems({
                   <Text
                     key={`${rank}-${point.message}`}
                     tone="muted"
-                    role="label-md"
+                    role="label"
                   >
                     {point.place === '' ? '' : `${point.place} — `}
                     {point.message}

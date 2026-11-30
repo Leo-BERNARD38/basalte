@@ -70,7 +70,12 @@ export function Sections({
           title="Aucune section"
           note="Cette page est vide. Ajoutez-en une pour commencer."
         />
-        <Button variant="filled" icon={<Add />} onClick={() => onAdd('')} block>
+        <Button
+          variant="primary"
+          icon={<Add />}
+          onClick={() => onAdd('')}
+          block
+        >
           Ajouter une section
         </Button>
       </Stack>
@@ -124,7 +129,7 @@ export function Sections({
                     ) : (
                       <RowStack>
                         <span>{summary}</span>
-                        <Text tone="meta" role="label-md">
+                        <Text tone="meta" role="label">
                           {kind}
                         </Text>
                       </RowStack>
@@ -143,7 +148,7 @@ export function Sections({
         </SortableList>
       </Stack>
 
-      <Button variant="text" icon={<Add />} onClick={() => onAdd('')}>
+      <Button variant="ghost" icon={<Add />} onClick={() => onAdd('')}>
         Ajouter une section
       </Button>
     </Stack>

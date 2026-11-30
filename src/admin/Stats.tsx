@@ -189,10 +189,10 @@ export function Stats({
 
       <Card>
         <Stack gap="lg">
-          <Title role="title-md">Visites par jour</Title>
+          <Title role="title">Visites par jour</Title>
 
           {measured === 0 ? (
-            <Text tone="meta" role="label-md">
+            <Text tone="meta" role="label">
               Aucune visite sur la période.
             </Text>
           ) : (
@@ -278,7 +278,7 @@ function Figure({
       <Eyebrow>{name}</Eyebrow>
       <Mono className="basalte-figure">{NUMBER.format(value)}</Mono>
       {change !== undefined && <Text tone="strong">{change}</Text>}
-      <Text tone="meta" role="label-md">
+      <Text tone="meta" role="label">
         {note}
       </Text>
       {spark !== undefined && spark.length > 0 && (
@@ -313,10 +313,10 @@ function Ranking({
   return (
     <Card>
       <Stack gap="lg">
-        <Title role="title-md">{title}</Title>
+        <Title role="title">{title}</Title>
 
         {rows.length === 0 ? (
-          <Text tone="meta" role="label-md">
+          <Text tone="meta" role="label">
             {empty}
           </Text>
         ) : (
