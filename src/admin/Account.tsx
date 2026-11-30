@@ -25,7 +25,7 @@ import {
   readSession,
   type SessionInfo,
 } from './api.js'
-import { PREFERENCES, PRESETS, seedOf, type Appearance } from './appearance.js'
+import { PREFERENCES, type Appearance } from './appearance.js'
 import { Waiting } from './Waiting.js'
 import { Button, IconButton } from './ui/Button.js'
 import { Field, TextField } from './ui/Field.js'
@@ -56,13 +56,10 @@ const JOURNAL_COLUMNS = '148px minmax(0, 1fr) minmax(0, 1fr) 116px'
 
 export function Account({
   appearance,
-  siteSeed,
   onAppearance,
   onSignedOut,
 }: {
   readonly appearance: Appearance
-  /** La graine du site : ce à quoi « Couleur du site » revient. */
-  readonly siteSeed: string | undefined
   readonly onAppearance: (appearance: Appearance) => void
   readonly onSignedOut: (message: string) => void
 }) {
@@ -191,15 +188,6 @@ export function Account({
                 value={appearance.mode}
                 items={PREFERENCES}
                 onChange={(mode) => onAppearance({ ...appearance, mode })}
-              />
-            </Stack>
-
-            <Stack gap="xs">
-              <span className="basalte-label">Couleur</span>
-              <Swatches
-                appearance={appearance}
-                siteSeed={siteSeed}
-                onAppearance={onAppearance}
               />
             </Stack>
           </Stack>
@@ -411,79 +399,5 @@ export function Account({
         </Text>
       </Modal>
     </Stack>
-  )
-}
-
-/**
- * Les graines : celle du site d’abord, puis les propositions, puis une
- * couleur libre. La choisie porte un anneau, jamais une coche — une coche
- * blanche se perd sur une graine claire, un anneau se lit sur toutes.
- */
-function Swatches({
-  appearance,
-  siteSeed,
-  onAppearance,
-}: {
-  readonly appearance: Appearance
-  readonly siteSeed: string | undefined
-  readonly onAppearance: (appearance: Appearance) => void
-}) {
-  const chosen = appearance.seed
-  const site = seedOf({ mode: appearance.mode }, siteSeed)
-  const known = new Set([site, ...PRESETS.map((preset) => preset.seed)])
-  const custom = chosen !== undefined && !known.has(chosen)
-
-  const choose = (seed: string | undefined) =>
-    onAppearance(
-      seed === undefined
-        ? { mode: appearance.mode }
-        : { mode: appearance.mode, seed },
-    )
-
-  const swatch = (
-    seed: string,
-    label: string,
-    on: boolean,
-    onClick: () => void,
-  ) => (
-    <button
-      key={label}
-      type="button"
-      className="basalte-swatch"
-      style={{ '--swatch': seed } as React.CSSProperties}
-      data-on={on ? 'true' : undefined}
-      aria-pressed={on}
-      aria-label={label}
-      title={label}
-      onClick={onClick}
-    />
-  )
-
-  return (
-    <div className="basalte-swatches">
-      {swatch(
-        'var(--panel-color-primary)',
-        'Couleur du site',
-        chosen === undefined,
-        () => choose(undefined),
-      )}
-      {PRESETS.filter((preset) => preset.seed !== site).map((preset) =>
-        swatch(preset.seed, preset.label, chosen === preset.seed, () =>
-          choose(preset.seed),
-        ),
-      )}
-      <label
-        className="basalte-swatch basalte-swatch--custom"
-        data-on={custom ? 'true' : undefined}
-        title="Une autre couleur"
-      >
-        <input
-          type="color"
-          aria-label="Une autre couleur"
-          value={chosen ?? site}
-          onChange={(event) => choose(event.currentTarget.value.toLowerCase())}
-        />
-      </label>
-    </div>
   )
 }

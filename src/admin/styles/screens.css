@@ -1,0 +1,1179 @@
+/* ---- L’écran d’édition ---- */
+
+/* Deux colonnes : l’aperçu, qui est la surface de travail et prend tout ce
+   qu’on lui laisse, et le volet de ce qu’on modifie, à la largeur d’une
+   colonne de lecture. Une troisième portait la page, la langue et les
+   sections ; la sélection s’y faisait, et c’était sa raison d’être. Le volet
+   s’accroche à la grille pour venir par-dessus l’aperçu sur un écran
+   étroit. */
+.basalte-edit {
+  position: relative;
+  display: grid;
+  gap: var(--panel-space-xl);
+  align-items: stretch;
+  grid-template-columns: minmax(0, 1fr) var(--panel-width-aside);
+}
+
+.basalte-stage {
+  display: flex;
+  min-width: 0;
+  min-height: 0;
+  flex-direction: column;
+  gap: var(--panel-space-md);
+}
+
+/* ---- Les actualités ---- */
+
+/* Le premier niveau : la liste, en pleine largeur, dans une carte qui tient
+   la hauteur de la fenêtre et défile par son corps. */
+.basalte-journal {
+  position: relative;
+  display: flex;
+  min-height: 0;
+  flex: 1;
+}
+
+.basalte-posts {
+  display: grid;
+  gap: var(--panel-space-xl);
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+/* Un billet : sa couverture, son titre, sa date, et ce qu’il en est de sa
+   parution. Ce qu’on reconnaît d’un coup d’œil, et les deux gestes qu’on
+   fait dessus. */
+.basalte-post {
+  display: flex;
+  overflow: hidden;
+  flex-direction: column;
+  border: 1px solid var(--panel-color-outline-variant);
+  border-radius: var(--panel-radius-md);
+  background: var(--panel-color-surface-container-lowest);
+}
+
+.basalte-post:hover {
+  border-color: var(--panel-color-primary);
+}
+
+/* Un brouillon porte les hachures du reste du panel : il n’est pas en ligne. */
+.basalte-post[data-away='true'] .basalte-post__cover {
+  background-image: var(--panel-hatch);
+}
+
+.basalte-post__open {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.basalte-post__cover {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  aspect-ratio: 16 / 9;
+  background: var(--panel-color-surface-container);
+  color: var(--panel-color-on-surface-variant);
+}
+
+.basalte-post__cover > img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.basalte-post__text {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: var(--panel-space-xxs);
+  padding: var(--panel-space-lg) var(--panel-space-lg) var(--panel-space-sm);
+}
+
+.basalte-post__marks {
+  display: flex;
+  align-items: center;
+  gap: var(--panel-space-sm);
+  padding: 0 var(--panel-space-sm) var(--panel-space-sm) var(--panel-space-lg);
+}
+
+/* Le second niveau : le billet ouvert. Il couvre la liste sans couvrir la
+   barre d’application, où « Enregistrer » et « Mettre en ligne » restent. */
+.basalte-writer {
+  position: absolute;
+  z-index: 30;
+  inset: 0;
+  display: flex;
+  min-height: 0;
+  flex-direction: column;
+  gap: var(--panel-space-md);
+  background: var(--panel-color-surface-container-low);
+}
+
+.basalte-writer[data-open='false'] {
+  display: none;
+}
+
+.basalte-writer__head {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  gap: var(--panel-space-md);
+}
+
+.basalte-writer__body {
+  position: relative;
+  display: grid;
+  min-height: 0;
+  flex: 1;
+  gap: var(--panel-space-xl);
+  align-items: stretch;
+  grid-template-columns: minmax(0, 1fr) var(--panel-width-aside);
+}
+
+/* Le volet, et les deux boutons qui n’ont de sens qu’en couche : le retour
+   vers l’aperçu, et l’ouverture de la liste. Ancré, le volet est simplement la
+   seconde colonne de la grille, et ni l’un ni l’autre n’a de rôle. */
+.basalte-inspector {
+  min-width: 0;
+}
+
+.basalte-inspector__close,
+.basalte-inspector__open {
+  display: none;
+}
+
+/* Le bouton qui ouvre le volet se pose sur l’aperçu, en bas à droite : c’est
+   le seul chemin vers la liste tant qu’on n’a rien désigné. C’est un bouton
+   flottant, et son ombre lui vient de là. */
+.basalte-inspector__open {
+  position: absolute;
+  z-index: 30;
+  right: var(--panel-space-xxl);
+  bottom: var(--panel-space-xxl);
+}
+
+/* L’aperçu est un seul objet : sa barre d’outils et la page qu’elle commande
+   partagent un contour et un rayon, comme la chrome d’un navigateur tient à
+   sa fenêtre. */
+/* Le cadre ne coupe pas ce qui dépasse de lui : le menu des pages s’ouvre
+   depuis sa barre, et un `overflow: hidden` posé ici le rognait à la hauteur
+   de la barre. Ce sont ses deux extrémités qui portent le rayon — la barre en
+   haut, la fenêtre en bas, qui coupe déjà pour elle-même. */
+.basalte-stage__screen {
+  display: flex;
+  min-height: 0;
+  flex: 1;
+  flex-direction: column;
+  border: 1px solid var(--panel-color-outline-variant);
+  border-radius: var(--panel-radius-md);
+  background: var(--panel-color-surface-container-lowest);
+}
+
+.basalte-stage__screen[data-viewport='mobile'] {
+  width: var(--panel-width-phone);
+  align-self: center;
+  max-width: 100%;
+}
+
+.basalte-stage__bar {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: var(--panel-space-lg);
+  flex-shrink: 0;
+  flex-wrap: nowrap;
+  justify-content: space-between;
+  padding: var(--panel-space-sm) var(--panel-space-lg);
+  border-top-left-radius: var(--panel-radius-md);
+  border-top-right-radius: var(--panel-radius-md);
+  border-bottom: 1px solid var(--panel-color-outline-variant);
+  background: var(--panel-color-surface-container-low);
+}
+
+/* La phrase qui dit que l’aperçu est en retard sur ce qu’on écrit. Elle est
+   dans le cadre, sous la barre, et sur son axe : c’est l’aperçu qu’elle
+   qualifie, pas la page. */
+.basalte-stage__note {
+  flex-shrink: 0;
+  padding: var(--panel-space-sm) var(--panel-space-lg);
+  border-bottom: 1px solid var(--panel-color-outline-variant);
+  background: var(--panel-color-surface-container-low);
+}
+
+/* Rien à montrer : le vide occupe le cadre plutôt que de se tasser en haut. */
+.basalte-stage__screen > .basalte-empty {
+  flex: 1;
+  justify-content: center;
+  border-radius: 0;
+}
+
+/* Le choix d’une section à poser : deux colonnes de cartes, chacune avec son
+   nom et ce qu’elle fait. C’est le seul endroit du panel où la phrase d’un
+   bloc paraît — au moment où le client choisit une section qu’il ne connaît
+   pas, et pas une fois de plus ensuite. */
+.basalte-catalogue {
+  display: grid;
+  gap: var(--panel-space-md);
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.basalte-choice {
+  display: flex;
+  flex-direction: column;
+  gap: var(--panel-space-xs);
+  padding: var(--panel-space-lg);
+  border: 1px solid var(--panel-color-outline-variant);
+  border-radius: var(--panel-radius-sm);
+  background: var(--panel-color-surface-container-lowest);
+  color: var(--panel-color-on-surface);
+  font-family: inherit;
+  font-size: var(--panel-text-body-md);
+  text-align: left;
+  cursor: pointer;
+}
+
+.basalte-choice:hover {
+  border-color: var(--panel-color-primary);
+  background: var(--panel-color-surface-container);
+}
+
+/* La fenêtre du cadre : elle prend la hauteur que l’écran lui laisse, et
+   c’est sur elle que la page se mesure. C’est elle qui porte le rayon du
+   bas — l’écran ne coupe plus, pour que le menu de sa barre s’ouvre. */
+.basalte-stage__viewport {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  border-bottom-left-radius: var(--panel-radius-md);
+  border-bottom-right-radius: var(--panel-radius-md);
+  overflow: hidden;
+  container-type: size;
+}
+
+/* La page elle-même : c’est l’écran qui porte le contour et le rayon, elle
+   n’a qu’à remplir ce qu’il lui laisse. Elle reste blanche dans les deux
+   modes — c’est le site du client, pas l’outil. */
+.basalte-stage__frame {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100cqw;
+  height: 100cqh;
+  border: 0;
+  background: var(--panel-color-surface-container-lowest);
+  transform-origin: top left;
+}
+
+/* Le rendu bureau est demandé à sa largeur d’écran, puis réduit à l’échelle
+   de la place qu’il a — jamais agrandi. Le rapport des deux largeurs se lit
+   en feuille, sans mesure : la tangente de l’angle qu’elles forment. Dans
+   une colonne plus large que l’écran demandé, la page prend la colonne. */
+.basalte-stage__screen[data-viewport='desktop'] .basalte-stage__frame {
+  --stage-scale: min(1, tan(atan2(100cqw, var(--panel-width-desktop))));
+
+  width: max(100cqw, var(--panel-width-desktop));
+  height: calc(100cqh / var(--stage-scale));
+  transform: scale(var(--stage-scale));
+}
+
+/* Le panneau d’une médiathèque : ce que dit l’image ou le document choisi. */
+.basalte-aside {
+  min-width: 0;
+}
+
+/* L’adresse de la page, et le lien qui l’ouvre pour de vrai. */
+.basalte-preview-link {
+  display: flex;
+  align-items: center;
+  gap: var(--panel-space-md);
+  color: var(--panel-color-on-surface-variant);
+  font-size: var(--panel-text-label-md);
+  letter-spacing: 0.03em;
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.basalte-preview-link:hover {
+  color: var(--panel-color-primary);
+}
+
+/* ---- Les objets des écrans ---- */
+
+.basalte-tile {
+  position: relative;
+  display: block;
+  width: 100%;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+  text-align: left;
+}
+
+/* Dans un champ, la vignette est un rappel de l’image choisie, pas une
+   galerie : elle tient une largeur de menu, et le formulaire garde sa
+   colonne pour le texte. */
+.basalte-tile--field {
+  max-width: var(--panel-width-menu);
+}
+
+/* La vignette d’une médiathèque sert à **reconnaître** une image, pas à
+   montrer comment elle sera cadrée : elle tient entière dans son carreau,
+   sur le conteneur. Rognée au centre, un logo large ne montrait que trois
+   lettres du nom qu’on cherchait. Le cadrage du site, lui, se règle par le
+   point focal. */
+.basalte-tile__image {
+  display: block;
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  object-fit: contain;
+  border-radius: var(--panel-radius-sm);
+  background: var(--panel-color-surface-container);
+}
+
+.basalte-tile:hover .basalte-tile__image {
+  box-shadow: var(--panel-elevation-2);
+}
+
+.basalte-tile[data-on='true'] .basalte-tile__image {
+  outline: 2px solid var(--panel-color-primary);
+  outline-offset: 2px;
+}
+
+.basalte-tile__flag {
+  position: absolute;
+  top: var(--panel-space-md);
+  left: var(--panel-space-md);
+  padding: 0 var(--panel-space-md);
+  border-radius: var(--panel-radius-sm);
+  background: var(--panel-color-secondary-container);
+  color: var(--panel-color-on-secondary-container);
+  font-size: var(--panel-text-label-sm);
+  font-weight: 500;
+  letter-spacing: 0.04em;
+  line-height: 20px;
+}
+
+/* L’emplacement vide : hachuré, comme tout ce qui n’existe pas encore. */
+.basalte-slot {
+  display: flex;
+  aspect-ratio: 4 / 3;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--panel-space-xs);
+  padding: var(--panel-space-md);
+  border: 1px dashed var(--panel-color-outline-variant);
+  border-radius: var(--panel-radius-sm);
+  background-image: var(--panel-hatch);
+  color: var(--panel-color-on-surface-variant);
+  font-size: var(--panel-text-label-md);
+  letter-spacing: 0.03em;
+  text-align: center;
+}
+
+.basalte-gauge {
+  flex: 1;
+  height: 8px;
+  overflow: hidden;
+  border-radius: var(--panel-radius-full);
+  background: var(--panel-color-secondary-container);
+}
+
+.basalte-gauge__fill {
+  height: 100%;
+  border-radius: var(--panel-radius-full);
+  background: var(--panel-color-primary);
+}
+
+/* Un chiffre sans repère est un chiffre mort : la trame et la moyenne sont
+   ce qui rend l’histogramme lisible. */
+.basalte-chart {
+  position: relative;
+  height: 150px;
+  background-image: repeating-linear-gradient(
+    180deg,
+    var(--panel-color-outline-variant) 0 1px,
+    transparent 1px 25px
+  );
+}
+
+.basalte-chart__bars {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: flex-end;
+  gap: var(--panel-space-xs);
+}
+
+.basalte-chart__bar {
+  flex: 1;
+  border-radius: var(--panel-radius-xs) var(--panel-radius-xs) 0 0;
+  background: var(--panel-color-primary);
+  opacity: 0.55;
+}
+
+.basalte-chart__bar[data-today='true'] {
+  opacity: 1;
+}
+
+.basalte-chart__mean {
+  position: absolute;
+  right: 0;
+  left: 0;
+  border-top: 1px dashed var(--panel-color-outline);
+}
+
+.basalte-spark {
+  display: flex;
+  height: var(--panel-space-xxxl);
+  align-items: flex-end;
+  gap: var(--panel-space-xxs);
+  margin-top: auto;
+}
+
+.basalte-spark__bar {
+  flex: 1;
+  border-radius: var(--panel-radius-xs) var(--panel-radius-xs) 0 0;
+  background: var(--panel-color-primary);
+  opacity: 0.55;
+}
+
+.basalte-spark__bar[data-today='true'] {
+  opacity: 1;
+}
+
+.basalte-focal {
+  position: relative;
+  display: block;
+  max-width: 100%;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  cursor: crosshair;
+}
+
+.basalte-focal img {
+  display: block;
+  max-width: 100%;
+  max-height: 18rem;
+  border-radius: var(--panel-radius-md);
+  object-fit: contain;
+}
+
+.basalte-focal__dot {
+  position: absolute;
+  width: var(--panel-space-xl);
+  height: var(--panel-space-xl);
+  border: 3px solid var(--panel-color-on-primary);
+  border-radius: var(--panel-radius-full);
+  background: var(--panel-color-primary);
+  box-shadow: var(--panel-elevation-2);
+  transform: translate(-50%, -50%);
+}
+
+/* Un tableau vit dans une carte : il en prend le rayon moyen, jamais celui
+   d’une surface posée sur le fond. */
+.basalte-table {
+  overflow: hidden;
+  border: 1px solid var(--panel-color-outline-variant);
+  border-radius: var(--panel-radius-sm);
+}
+
+.basalte-table__row {
+  display: grid;
+  align-items: center;
+  gap: var(--panel-space-lg);
+  min-height: var(--panel-control-field);
+  padding: var(--panel-space-md) var(--panel-space-lg);
+  border-top: 1px solid var(--panel-color-outline-variant);
+}
+
+/* Une cellule tient sur une ligne : un horodatage ou une adresse qui se replie
+   fait des rangées de deux hauteurs dans une colonne qui a la place. */
+.basalte-table__row > * {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.basalte-table__row[data-head='true'] {
+  min-height: var(--panel-control-sm);
+  padding-block: var(--panel-space-sm);
+  border-top: 0;
+  border-bottom: 1px solid var(--panel-color-outline-variant);
+  background: var(--panel-color-surface-container-low);
+  color: var(--panel-color-on-surface-variant);
+  font-size: var(--panel-text-label-sm);
+  font-weight: 500;
+  letter-spacing: 0.04em;
+}
+
+.basalte-table__row:first-child {
+  border-top: 0;
+}
+
+.basalte-markdown {
+  font-size: var(--panel-text-body-lg);
+  line-height: 1.6;
+}
+
+.basalte-markdown :where(h1, h2, h3) {
+  margin: 0 0 var(--panel-space-md);
+  font-size: var(--panel-text-title-lg);
+  font-weight: 500;
+}
+
+.basalte-markdown :where(p, ul, ol) {
+  margin: 0 0 var(--panel-space-md);
+}
+
+.basalte-markdown :where(a) {
+  color: var(--panel-color-primary);
+}
+
+.basalte-markdown :where(:last-child) {
+  margin-bottom: 0;
+}
+
+/* ---- Les mises en page des écrans ---- */
+
+/* La grille de vignettes : six colonnes sur l’écran, quatre dans la fenêtre,
+   qui est plus étroite. */
+.basalte-tiles {
+  display: grid;
+  gap: var(--panel-space-md);
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+
+.basalte-tiles[data-cols='6'] {
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+}
+
+/* La fenêtre de la bibliothèque : la grille, et ce que dit l’image choisie. */
+.basalte-picker-body {
+  display: grid;
+  gap: var(--panel-space-xl);
+  align-items: start;
+  grid-template-columns: minmax(0, 1fr) 256px;
+}
+
+.basalte-picker-aside {
+  min-height: 100%;
+  padding: var(--panel-space-lg);
+  border-radius: var(--panel-radius-sm);
+  background: var(--panel-color-surface-container-low);
+}
+
+/* La médiathèque : la grille, et le panneau de ce qui est choisi. */
+.basalte-library {
+  display: grid;
+  min-height: 0;
+  gap: var(--panel-space-xxxl);
+  align-items: stretch;
+  grid-template-columns: minmax(0, 1fr) var(--panel-width-aside);
+}
+
+/* La barre d’une médiathèque : les onglets, la recherche, et l’ajout. La
+   recherche tient une largeur de colonne, pas la fenêtre : un champ qui
+   court d’un bord à l’autre demande plus qu’un mot. */
+.basalte-search {
+  position: relative;
+  display: flex;
+  align-items: center;
+  width: 100%;
+  min-width: 160px;
+  max-width: var(--panel-width-menu);
+}
+
+.basalte-search > svg {
+  position: absolute;
+  left: var(--panel-space-md);
+  color: var(--panel-color-on-surface-variant);
+  pointer-events: none;
+}
+
+.basalte-search > .basalte-input {
+  padding-left: var(--panel-space-region);
+  background: var(--panel-color-surface-container-low);
+  border-color: transparent;
+}
+
+.basalte-search > .basalte-input:hover:not(:disabled) {
+  border-color: var(--panel-color-outline-variant);
+}
+
+/* Les messages : la liste, et celui qu’on lit. Les deux colonnes tiennent
+   une hauteur de lecture, pour que le vide d’une boîte sans message ouvert
+   ait la taille de ce qui l’occupera. */
+.basalte-messages {
+  display: grid;
+  min-height: 0;
+  gap: var(--panel-space-xxxl);
+  align-items: stretch;
+  grid-template-columns: 320px minmax(0, 1fr);
+}
+
+.basalte-messages > .basalte-empty {
+  justify-content: center;
+}
+
+.basalte-messages__body {
+  white-space: pre-wrap;
+  line-height: 1.7;
+  font-size: var(--panel-text-body-lg);
+}
+
+/* Les indicateurs, dans leur bandeau. */
+.basalte-figures {
+  display: grid;
+  gap: var(--panel-space-xl);
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+
+/* Le chiffre d’un indicateur : c’est la seule taille de cette échelle qui
+   serve, et elle ne sert qu’ici. */
+.basalte-figure {
+  font-size: var(--panel-text-display-sm);
+  font-weight: 500;
+  letter-spacing: -0.02em;
+  line-height: 1;
+}
+
+/* Deux tableaux côte à côte, séparés par le filet et non par un écart. */
+.basalte-split {
+  display: grid;
+  gap: var(--panel-space-hair);
+  overflow: hidden;
+  border: 1px solid var(--panel-color-outline-variant);
+  border-radius: var(--panel-radius-md);
+  background: var(--panel-color-outline-variant);
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+/* Le compte : l’apparence, le mot de passe et les appareils sur une rangée,
+   le journal en dessous sur toute la largeur. */
+/* Les trois cartes du compte s’alignent sur la plus haute : trois hauteurs
+   différentes sur une même rangée se lisaient comme trois écrans. */
+.basalte-account {
+  display: grid;
+  gap: var(--panel-space-xxxl);
+  align-items: stretch;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.basalte-account__journal {
+  grid-column: 1 / -1;
+}
+
+/* Les graines proposées : un rond par couleur, la choisie porte une coche.
+   La couleur du rond est celle de la graine elle-même, posée en variable par
+   le composant — c’est une donnée, pas un style. */
+.basalte-swatches {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--panel-space-md);
+}
+
+.basalte-swatch {
+  display: block;
+  width: var(--panel-control-xs);
+  height: var(--panel-control-xs);
+  padding: 0;
+  border: 0;
+  border-radius: var(--panel-radius-full);
+  background: var(--swatch);
+  cursor: pointer;
+  transition:
+    transform var(--panel-motion-short) var(--panel-motion-standard),
+    box-shadow var(--panel-motion-short) var(--panel-motion-standard);
+}
+
+.basalte-swatch:hover {
+  transform: scale(1.1);
+}
+
+.basalte-swatch[data-on='true'] {
+  box-shadow:
+    0 0 0 2px var(--panel-color-surface-container-lowest),
+    0 0 0 4px var(--panel-color-on-surface);
+}
+
+/* La graine libre : un champ de couleur du navigateur, habillé en rond. */
+.basalte-swatch--custom {
+  position: relative;
+  overflow: hidden;
+  background: conic-gradient(
+    from 90deg,
+    var(--panel-color-error),
+    var(--panel-color-warning),
+    var(--panel-color-success),
+    var(--panel-color-primary),
+    var(--panel-color-tertiary),
+    var(--panel-color-error)
+  );
+}
+
+.basalte-swatch--custom > input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  cursor: pointer;
+}
+
+/* L’aide se déplie sous son « ? ». C’est le seul menu qui porte de la prose
+   et non des lignes de liste — il a donc la mesure et l’air d’une page qu’on
+   lit. Une adresse de courriel y coupe plutôt que d’en sortir. */
+.basalte-help .basalte-menu {
+  width: 360px;
+  max-width: calc(100vw - 2 * var(--panel-space-xl));
+  padding: var(--panel-space-xl) var(--panel-space-xxl);
+  overflow-wrap: anywhere;
+}
+
+/* La connexion : le seul écran sans rail. Deux volets sur un écran large —
+   à gauche le site, sur la couleur de sa graine ; à droite le formulaire, sur
+   la surface. Sur un écran étroit, le volet de couleur devient un bandeau et
+   le formulaire prend la page (D210). */
+.basalte-signin {
+  display: grid;
+  min-height: 100dvh;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  background: var(--panel-color-surface);
+}
+
+.basalte-signin__side {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: var(--panel-space-gutter);
+  overflow: hidden;
+  padding: var(--panel-space-gutter);
+  background:
+    radial-gradient(
+      circle at 20% 15%,
+      color-mix(in srgb, var(--panel-color-primary) 55%, transparent),
+      transparent 55%
+    ),
+    radial-gradient(
+      circle at 85% 90%,
+      color-mix(in srgb, var(--panel-color-tertiary) 40%, transparent),
+      transparent 60%
+    ),
+    linear-gradient(
+      160deg,
+      var(--panel-color-primary-container),
+      var(--panel-color-surface-container-high)
+    );
+  color: var(--panel-color-on-primary-container);
+}
+
+/* Le grain : une trame fine de la couleur du contenu, qui donne au volet
+   la matière d’un papier plutôt que l’aplat d’un écran. */
+.basalte-signin__side::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background-image: var(--panel-hatch);
+  opacity: 0.35;
+  pointer-events: none;
+}
+
+.basalte-signin__side > * {
+  position: relative;
+  z-index: 1;
+}
+
+.basalte-signin__side .basalte-eyebrow {
+  color: inherit;
+  opacity: 0.75;
+}
+
+.basalte-signin__name {
+  margin: 0;
+  font-size: clamp(
+    var(--panel-text-display-sm),
+    4.5vw,
+    var(--panel-text-display-lg)
+  );
+  font-weight: 600;
+  line-height: 1.05;
+  letter-spacing: -0.025em;
+}
+
+.basalte-signin__claim {
+  max-width: var(--panel-width-form);
+  font-size: var(--panel-text-body-lg);
+  line-height: 1.5;
+  opacity: 0.85;
+}
+
+.basalte-signin__form {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: var(--panel-space-gutter) var(--panel-space-region);
+}
+
+/* Le formulaire tient la largeur d’une colonne : sans elle, il se réduit à
+   son contenu et les deux champs se resserrent au milieu du vide. */
+.basalte-signin__form > form {
+  width: 100%;
+  max-width: var(--panel-width-form);
+}
+
+.basalte-signin__mark {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--panel-control-fab);
+  height: var(--panel-control-fab);
+  border-radius: var(--panel-radius-md);
+  background: var(--panel-color-primary);
+  color: var(--panel-color-on-primary);
+  font-size: var(--panel-text-headline-sm);
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  box-shadow: var(--panel-elevation-2);
+}
+
+/* ---- Le mouvement ---- */
+
+/* Une seule courbe, et elle ne s’applique qu’aux propriétés qui changent
+   vraiment sous le curseur : la couleur, le contour, l’ombre. Jamais la
+   géométrie d’une ligne de liste — dnd-kit y pose sa propre transformation
+   pendant un déplacement, et deux transitions sur la même propriété se
+   battraient à chaque pixel. */
+:where(
+  .basalte-button,
+  .basalte-icon-button,
+  .basalte-fab,
+  .basalte-tab,
+  .basalte-row,
+  .basalte-segmented__item,
+  .basalte-handle,
+  .basalte-tile__flag,
+  .basalte-tile__image,
+  .basalte-mark,
+  .basalte-badge,
+  .basalte-nav__item
+) {
+  transition:
+    background-color var(--panel-motion-short) var(--panel-motion-standard),
+    border-color var(--panel-motion-short) var(--panel-motion-standard),
+    color var(--panel-motion-short) var(--panel-motion-standard),
+    box-shadow var(--panel-motion-short) var(--panel-motion-standard);
+}
+
+:where(.basalte-link, .basalte-preview-link) {
+  transition:
+    color var(--panel-motion-short) var(--panel-motion-standard),
+    text-decoration-color var(--panel-motion-short) var(--panel-motion-standard);
+}
+
+:where(.basalte-input) {
+  transition:
+    border-color var(--panel-motion-short) var(--panel-motion-standard),
+    outline-color var(--panel-motion-short) var(--panel-motion-standard);
+}
+
+/* La jauge et la barre du jour se remplissent : c’est une mesure qui bouge,
+   pas un survol. */
+:where(.basalte-gauge__fill, .basalte-chart__bar, .basalte-spark__bar) {
+  transition:
+    width var(--panel-motion-long) var(--panel-motion-standard),
+    height var(--panel-motion-long) var(--panel-motion-standard);
+}
+
+/* Ce qui paraît par-dessus la page monte de quelques pixels en se posant, sur
+   la courbe qui décélère. Le voile, lui, ne fait que s’allumer : il n’a pas
+   de place d’où venir. */
+@keyframes basalte-rise {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+}
+
+@keyframes basalte-rise-centered {
+  from {
+    opacity: 0;
+    transform: translate(-50%, 8px);
+  }
+}
+
+@keyframes basalte-appear {
+  from {
+    opacity: 0;
+  }
+}
+
+.basalte-menu {
+  animation: basalte-rise var(--panel-motion-medium)
+    var(--panel-motion-decelerate);
+}
+
+.basalte-scrim {
+  animation: basalte-appear var(--panel-motion-medium)
+    var(--panel-motion-standard);
+}
+
+.basalte-modal {
+  animation: basalte-rise var(--panel-motion-long)
+    var(--panel-motion-decelerate);
+}
+
+.basalte-snackbar {
+  animation: basalte-rise-centered var(--panel-motion-medium)
+    var(--panel-motion-decelerate);
+}
+
+/* Ce qui vient d’arriver dans le flux de la page : un bandeau d’état ne doit
+   pas apparaître d’un coup au milieu de ce qu’on lisait. */
+.basalte-banner {
+  animation: basalte-appear var(--panel-motion-medium)
+    var(--panel-motion-standard);
+}
+
+/* Un système réglé sur « moins de mouvement » n’en garde que deux : les
+   attentes, qui ne sont pas une décoration mais la preuve que quelque chose
+   se passe. */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 1ms !important;
+    animation-delay: 0ms !important;
+    transition-duration: 1ms !important;
+  }
+
+  .basalte-spinner,
+  .basalte-progress::before {
+    animation-duration: 1.4s !important;
+    animation-iteration-count: infinite !important;
+  }
+}
+
+/* ---- Ce qui tient sur l’écran qu’on a ---- */
+
+/* Les classes de fenêtre de Material, en pixels écrits : une media query ne
+   lit pas un token. Sous 1200, un écran à colonnes n’en garde qu’une ; sous
+   840, le rail devient une barre ; sous 600, tout ce qui se presse atteint
+   la cible tactile. */
+@media (max-width: 1199px) {
+  .basalte-edit,
+  .basalte-writer__body,
+  .basalte-library,
+  .basalte-messages,
+  .basalte-picker-body,
+  .basalte-split {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .basalte-account {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .basalte-figures {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .basalte-tiles[data-cols='6'] {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+
+  /* L’aperçu prend l’écran, et le volet vient par-dessus lui — jamais
+     par-dessus la barre d’application, où « Enregistrer » et « Mettre en
+     ligne » vivent à la même place partout. Le volet ne se démonte pas pour
+     autant : c’est la seule règle qui change de forme, pas l’arbre. */
+  .basalte-inspector {
+    position: absolute;
+    z-index: 40;
+    inset: 0;
+    background: var(--panel-color-surface);
+  }
+
+  .basalte-inspector[data-open='false'] {
+    display: none;
+  }
+
+  /* Ancré, le volet n’a nulle part où se fermer ; en couche, il découvre
+     l’aperçu. Le bouton qui le rouvre suit la même règle. Refermé, il n’y a
+     plus rien à cacher : le bouton ne paraît qu’alors. */
+  .basalte-inspector__close {
+    display: inline-flex;
+  }
+
+  .basalte-inspector__open:has(~ .basalte-inspector[data-open='false']) {
+    display: inline-flex;
+  }
+
+  /* Une colonne ne peut pas porter deux cartes à pleine hauteur l’une sous
+     l’autre : la médiathèque et la boîte rendent le défilement à la page, et
+     leurs cartes reprennent la hauteur de ce qu’elles contiennent. L’édition
+     et le journal gardent le leur — leur volet est une couche, et l’aperçu a
+     besoin de la hauteur qu’on lui laisse. */
+  .basalte-main[data-fill='true']:has(
+      :where(.basalte-library, .basalte-inbox)
+    ) {
+    display: block;
+    overflow-y: auto;
+    padding-bottom: var(--panel-space-gutter);
+  }
+
+  :where(.basalte-library, .basalte-messages) .basalte-card[data-fill='true'] {
+    flex: none;
+  }
+
+  :where(.basalte-library, .basalte-messages) .basalte-card__body {
+    overflow: visible;
+  }
+}
+
+@media (max-width: 839px) {
+  .basalte-shell {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: minmax(0, 1fr) auto;
+  }
+
+  .basalte-nav[data-form='rail'] {
+    display: none;
+  }
+
+  .basalte-nav[data-form='bar'] {
+    display: flex;
+  }
+
+  .basalte-appbar__account {
+    display: flex;
+  }
+
+  .basalte-appbar,
+  .basalte-alert,
+  .basalte-main {
+    --panel-inset: var(--panel-space-xxxl);
+  }
+
+  .basalte-snackbar {
+    bottom: calc(var(--panel-control-bar) + var(--panel-space-xl));
+  }
+
+  /* Sur un écran étroit, le volet de couleur devient un bandeau au-dessus
+     du formulaire. */
+  .basalte-signin {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto minmax(0, 1fr);
+  }
+
+  .basalte-signin__side {
+    gap: var(--panel-space-xxxl);
+    padding: var(--panel-space-region) var(--panel-space-xxxl);
+  }
+
+  .basalte-signin__side > .basalte-eyebrow {
+    display: none;
+  }
+
+  .basalte-signin__form {
+    align-items: flex-start;
+    padding: var(--panel-space-region) var(--panel-space-xxxl);
+  }
+}
+
+@media (max-width: 599px) {
+  .basalte-appbar,
+  .basalte-alert,
+  .basalte-main {
+    --panel-inset: var(--panel-space-xl);
+  }
+
+  .basalte-appbar {
+    flex-wrap: wrap;
+    gap: var(--panel-space-md);
+    padding-top: var(--panel-space-md);
+    padding-bottom: var(--panel-space-md);
+  }
+
+  .basalte-appbar .basalte-title {
+    white-space: normal;
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    line-clamp: 2;
+  }
+
+  .basalte-signin__side {
+    padding: var(--panel-space-xxxl) var(--panel-space-xl);
+  }
+
+  .basalte-signin__form {
+    padding: var(--panel-space-xxxl) var(--panel-space-xl);
+  }
+
+  /* Le titre et les outils tiennent la première ligne, les actions la
+     seconde, d’un bord à l’autre : la barre fait deux lignes, jamais trois. */
+  .basalte-appbar > .basalte-stack {
+    flex: 1;
+    order: 1;
+  }
+
+  .basalte-appbar__tools {
+    order: 2;
+    margin-left: auto;
+  }
+
+  .basalte-appbar__actions {
+    width: 100%;
+    order: 3;
+    margin-left: 0;
+  }
+
+  .basalte-appbar__actions > .basalte-button {
+    flex: 1;
+  }
+
+  .basalte-account {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .basalte-search {
+    max-width: none;
+  }
+
+  .basalte-tiles,
+  .basalte-tiles[data-cols='6'] {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .basalte-scrim {
+    padding: var(--panel-space-xl);
+  }
+
+  .basalte-snackbar {
+    right: var(--panel-space-xl);
+    left: var(--panel-space-xl);
+    min-width: 0;
+    max-width: none;
+    transform: none;
+  }
+
+  .basalte-button,
+  .basalte-icon-button,
+  .basalte-tab,
+  .basalte-segmented,
+  .basalte-selector,
+  .basalte-input {
+    min-height: var(--panel-control-touch);
+  }
+}

@@ -1,0 +1,239 @@
+/* ---- La ligne de liste ---- */
+
+/* L’objet le plus vu du panel. Une ligne est pleine, comme tout ce qui se
+   presse, et ce qu’on est en train de modifier porte le conteneur secondaire
+   — la même marque que la destination ouverte du rail : un aplat, un cran de
+   graisse, et rien d’autre. */
+/* `min-width: 0` : une ligne posée à côté d’un bouton — l’élément d’une liste
+   répétable et son « Retirer » — refusait sinon de descendre sous la largeur
+   de son texte, et poussait le bouton hors de la colonne. */
+.basalte-row {
+  display: flex;
+  align-items: center;
+  gap: var(--panel-space-md);
+  width: 100%;
+  min-width: 0;
+  min-height: var(--panel-control-row);
+  padding: var(--panel-space-xs) var(--panel-space-lg);
+  border-radius: var(--panel-radius-sm);
+  background: transparent;
+  color: var(--panel-color-on-surface-variant);
+  font-size: var(--panel-text-body-md);
+  font-weight: 400;
+  letter-spacing: 0.01em;
+}
+
+/* Dans un menu, la ligne prend la forme pleine du tiroir de Material : elle
+   ne porte qu’un libellé, et le plein ne déborde pas. Dans une colonne, une
+   ligne de deux hauteurs — un titre et une date — garde le rayon moyen : le
+   plein arrondissait un bloc de texte en galet. */
+.basalte-row[data-pill='true'] {
+  padding-inline: var(--panel-space-xl);
+  border-radius: var(--panel-radius-full);
+}
+
+/* Ce qui se presse dans une ligne. La poignée est sa sœur, pas sa fille : on
+   ne met pas un élément qu’on atteint au clavier dans un autre. */
+.basalte-row__label {
+  display: flex;
+  flex: 1;
+  min-width: 0;
+  align-items: center;
+  gap: var(--panel-space-md);
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  letter-spacing: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.basalte-row:hover {
+  color: var(--panel-color-on-surface);
+}
+
+.basalte-row[data-current='true'],
+.basalte-row[data-current='true']:hover {
+  background: var(--panel-color-secondary-container);
+  color: var(--panel-color-on-secondary-container);
+  font-weight: 500;
+}
+
+.basalte-row[data-hidden='true'] {
+  color: var(--panel-color-on-surface-variant);
+}
+
+.basalte-row[data-wrong='true'] {
+  background: var(--panel-color-error-container);
+  color: var(--panel-color-on-error-container);
+}
+
+.basalte-row__text {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.basalte-row__stack {
+  display: flex;
+  flex: 1;
+  min-width: 0;
+  flex-direction: column;
+  gap: var(--panel-space-xxs);
+  padding-block: var(--panel-space-xs);
+}
+
+/* Le titre d’une ligne à deux hauteurs tient sur deux lignes au plus, puis
+   se coupe : une colonne de billets n’est pas l’endroit où lire un titre. */
+.basalte-row__stack > span:first-child {
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+  line-height: 1.35;
+}
+
+/* La colonne d’une ligne : une icône, une pastille, ou rien. Elle garde sa
+   largeur même vide — sans cela, une ligne lue et une ligne non lue
+   n’alignaient pas leur texte, et la liste ondulait. */
+.basalte-row__glyph {
+  display: flex;
+  min-width: var(--panel-control-mark);
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  color: var(--panel-color-outline);
+}
+
+.basalte-row:hover .basalte-row__glyph,
+.basalte-row[data-current='true'] .basalte-row__glyph {
+  color: currentColor;
+}
+
+/* La méta d’une ligne : une adresse, un compte, une date. */
+.basalte-row__note {
+  flex-shrink: 0;
+  color: var(--panel-color-on-surface-variant);
+  font-size: var(--panel-text-label-sm);
+  letter-spacing: 0.02em;
+  white-space: nowrap;
+}
+
+.basalte-row[data-current='true'] .basalte-row__note {
+  color: var(--panel-color-on-secondary-container);
+}
+
+.basalte-handle {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--panel-color-outline-variant);
+  cursor: grab;
+}
+
+.basalte-handle:active {
+  cursor: grabbing;
+}
+
+/* Au repos, la poignée est un dessin inerte, et c’est à ce titre qu’elle est
+   tenue hors du plancher du graphique (D177). Dès qu’on la vise, elle porte
+   l’encre secondaire et se lit — c’est ce qui rend l’exclusion tenable. */
+.basalte-row:hover .basalte-handle,
+.basalte-handle:hover,
+.basalte-handle:focus-visible {
+  color: var(--panel-color-on-surface-variant);
+}
+
+/* ---- Les marques ---- */
+
+/* Une marque est une puce d’assistance : un contour, une étiquette, et le
+   point qui dit l’état. Trois puces pleines côte à côte se disputeraient
+   l’attention. */
+.basalte-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--panel-space-sm);
+  height: var(--panel-control-xs);
+  padding: 0 var(--panel-space-md);
+  border-radius: var(--panel-radius-full);
+  background: transparent;
+  color: var(--panel-color-on-surface);
+  font-size: var(--panel-text-label-md);
+  font-weight: 500;
+  letter-spacing: 0.02em;
+  white-space: nowrap;
+}
+
+.basalte-badge[data-tone='muted'] {
+  color: var(--panel-color-on-surface-variant);
+}
+
+.basalte-badge[data-tone='refused'] {
+  padding: 0 var(--panel-space-lg);
+  background: var(--panel-color-error-container);
+  color: var(--panel-color-on-error-container);
+}
+
+.basalte-badge__dot {
+  width: 7px;
+  height: 7px;
+  flex-shrink: 0;
+  border-radius: var(--panel-radius-full);
+  background: var(--panel-color-primary);
+}
+
+.basalte-badge__dot[data-tone='online'] {
+  background: var(--panel-color-success);
+}
+
+/* La micro-marque tient dans la hauteur d’une ligne de liste : elle qualifie
+   une ligne sans qu’on la quitte du regard. */
+.basalte-mark {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--panel-space-xs);
+  height: var(--panel-control-mark);
+  padding: 0 var(--panel-space-sm);
+  border: 1px solid var(--panel-color-outline-variant);
+  border-radius: var(--panel-radius-xs);
+  background: transparent;
+  color: var(--panel-color-on-surface-variant);
+  font-size: var(--panel-text-label-sm);
+  font-weight: 500;
+  letter-spacing: 0.04em;
+  white-space: nowrap;
+}
+
+.basalte-row[data-current='true'] .basalte-mark {
+  border-color: color-mix(in srgb, currentColor 30%, transparent);
+  color: inherit;
+}
+
+.basalte-mark[data-hatched='true'] {
+  background-image: var(--panel-hatch);
+}
+
+/* Le compteur : la pastille de Material, et le seul rouge qui ne dit pas
+   « refusé ». */
+.basalte-count {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 16px;
+  height: 16px;
+  padding: 0 var(--panel-space-xs);
+  border-radius: var(--panel-radius-full);
+  background: var(--panel-color-error);
+  color: var(--panel-color-on-error);
+  font-size: var(--panel-text-label-sm);
+  font-weight: 500;
+  line-height: 1;
+}

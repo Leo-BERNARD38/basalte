@@ -2,10 +2,9 @@
 // Écrites deux fois, elles divergeraient : ce test les compare, si bien que la
 // feuille n’a pas à être générée pour rester juste.
 //
-// La feuille pose deux blocs : `:root`, qui porte tout et les couleurs du
-// clair, et le `:root` sous `prefers-color-scheme: dark`, qui ne porte que
-// les couleurs du sombre. Le test lit les deux, et chacun doit dire
-// exactement ce que le module dit.
+// La feuille pose un seul bloc `:root`, où chaque couleur dit ses deux modes
+// en `light-dark()`. Le test le lit, et il doit dire exactement ce que le
+// module dit.
 
 import { readFileSync } from 'node:fs'
 
@@ -17,19 +16,10 @@ const PREFIX = '--panel-'
 
 const sheet = readFileSync(new URL('./panel.css', import.meta.url), 'utf8')
 
-/** Le premier `:root`, fermé par une accolade en début de ligne. */
-function lightBlock(): string {
+/** Le `:root` de la feuille, fermé par une accolade en début de ligne. */
+function rootBlock(): string {
   const opened = sheet.indexOf(':root {')
   const closed = sheet.indexOf('\n}', opened)
-
-  return sheet.slice(opened, closed)
-}
-
-/** Le `:root` du mode sombre, fermé par une accolade indentée d’un cran. */
-function darkBlock(): string {
-  const media = sheet.indexOf('@media (prefers-color-scheme: dark)')
-  const opened = sheet.indexOf(':root {', media)
-  const closed = sheet.indexOf('\n  }', opened)
 
   return sheet.slice(opened, closed)
 }
@@ -64,20 +54,15 @@ function kebab(name: string): string {
   return name.replace(/[A-Z]/g, (letter) => `-${letter.toLowerCase()}`)
 }
 
-/** Les rôles de couleur d’un mode, sous le nom que la feuille leur donne. */
-function colours(mode: 'light' | 'dark'): Map<string, string> {
+/** Tout ce que le bloc doit poser : les couleurs dans leurs deux modes, et le reste. */
+function expected(): Map<string, string> {
   const flat = new Map<string, string>()
 
-  for (const [role, value] of Object.entries(tokens.color[mode])) {
-    flat.set(`${PREFIX}color-${kebab(role)}`, value)
+  for (const [role, light] of Object.entries(tokens.color.light)) {
+    const dark = tokens.color.dark[role as keyof typeof tokens.color.dark]
+
+    flat.set(`${PREFIX}color-${kebab(role)}`, `light-dark(${light},${dark})`)
   }
-
-  return flat
-}
-
-/** Tout ce que le premier bloc doit poser : les tokens, et le clair. */
-function expected(): Map<string, string> {
-  const flat = colours('light')
 
   for (const [family, value] of Object.entries(tokens)) {
     if (family === 'color') continue
@@ -97,7 +82,7 @@ function expected(): Map<string, string> {
 
 describe('les tokens du panel', () => {
   it('sont tous posés par la feuille, à la même valeur', () => {
-    const posed = declared(lightBlock())
+    const posed = declared(rootBlock())
 
     for (const [name, value] of expected()) {
       expect(posed.get(name), `« ${name} » manque à panel.css`).toBe(value)
@@ -106,24 +91,23 @@ describe('les tokens du panel', () => {
 
   it('n’en laissent aucun orphelin dans la feuille', () => {
     const known = expected()
-    const orphans = [...declared(lightBlock()).keys()].filter(
+    const orphans = [...declared(rootBlock()).keys()].filter(
       (name) => !known.has(name),
     )
 
     expect(orphans).toEqual([])
   })
 
-  it('posent le sombre sous la media query, et rien que ses couleurs', () => {
-    const posed = declared(darkBlock())
-    const dark = colours('dark')
-
-    expect(new Map([...posed].sort())).toEqual(new Map([...dark].sort()))
+  it('donnent aux deux modes les mêmes rôles', () => {
+    expect(Object.keys(tokens.color.dark)).toEqual(
+      Object.keys(tokens.color.light),
+    )
   })
 
   it('portent une police, une largeur et les hachures', () => {
-    const posed = declared(lightBlock())
+    const posed = declared(rootBlock())
 
-    expect(posed.get('--panel-font-sans')).toContain('Roboto Flex')
+    expect(posed.get('--panel-font-sans')).toContain('Inter')
     expect(posed.get('--panel-width-phone')).toBe('414px')
     expect(posed.get('--panel-hatch')).toContain('repeating-linear-gradient')
   })

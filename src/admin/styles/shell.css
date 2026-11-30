@@ -1,0 +1,344 @@
+/* ---- Le cadre ---- */
+
+/* L’attente d’avant le panel : la seule fois où l’écran ne porte rien. */
+.basalte-boot {
+  display: flex;
+  height: 100dvh;
+  align-items: center;
+  justify-content: center;
+}
+
+/* La page ne défile jamais. Le rail tient la colonne de gauche, la colonne de
+   droite tient la barre d’application et l’écran, et le défilement descend
+   dans la région qui le demande — le contenu d’un écran, ou chacune des
+   colonnes d’un écran qui tient à l’écran. */
+.basalte-shell {
+  display: grid;
+  height: 100dvh;
+  overflow: hidden;
+  grid-template-columns: var(--panel-control-rail) minmax(0, 1fr);
+  grid-template-rows: minmax(0, 1fr);
+  background: var(--panel-color-surface);
+}
+
+.basalte-shell__column {
+  display: flex;
+  min-width: 0;
+  min-height: 0;
+  flex-direction: column;
+}
+
+/* Le rail de navigation, et la barre qui le remplace sur un écran étroit.
+   Tous deux portent les mêmes destinations : une icône dans une pastille,
+   une étiquette dessous, et le conteneur secondaire sous celle qui est
+   ouverte. Le rail se tient sur la surface, comme la page ; la barre sur un
+   conteneur, parce qu’elle chevauche ce qui défile. */
+.basalte-nav {
+  display: flex;
+  flex-shrink: 0;
+}
+
+.basalte-nav[data-form='rail'] {
+  flex-direction: column;
+  align-items: center;
+  gap: var(--panel-space-md);
+  width: var(--panel-control-rail);
+  padding: var(--panel-space-lg) 0 var(--panel-space-xxl);
+  background: var(--panel-color-surface);
+}
+
+.basalte-nav[data-form='bar'] {
+  display: none;
+  height: var(--panel-control-bar);
+  justify-content: space-around;
+  padding: var(--panel-space-md) var(--panel-space-sm) var(--panel-space-md);
+  background: var(--panel-color-surface-container);
+}
+
+.basalte-nav__list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--panel-space-md);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.basalte-nav[data-form='bar'] .basalte-nav__list {
+  width: 100%;
+  flex-direction: row;
+  justify-content: space-around;
+  gap: 0;
+}
+
+.basalte-nav[data-form='bar'] .basalte-nav__list > li {
+  flex: 1;
+  min-width: 0;
+}
+
+.basalte-nav__item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--panel-space-xs);
+  width: 100%;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--panel-color-on-surface-variant);
+  font-family: inherit;
+  font-size: var(--panel-text-label-sm);
+  font-weight: 500;
+  letter-spacing: 0.03em;
+  line-height: 1.35;
+  cursor: pointer;
+}
+
+.basalte-nav__indicator {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 48px;
+  height: 28px;
+  border-radius: var(--panel-radius-full);
+  color: var(--panel-color-on-surface-variant);
+  transition: background-color var(--panel-motion-short)
+    var(--panel-motion-standard);
+}
+
+.basalte-nav[data-form='bar'] .basalte-nav__indicator {
+  width: 56px;
+}
+
+.basalte-nav__item[data-on='true'] {
+  color: var(--panel-color-on-surface);
+  font-weight: 600;
+}
+
+.basalte-nav__item[data-on='true'] .basalte-nav__indicator {
+  background: var(--panel-color-secondary-container);
+  color: var(--panel-color-on-secondary-container);
+}
+
+/* La pastille de ce qui attend, posée sur le coin de l’indicateur. */
+.basalte-nav__indicator > .basalte-count {
+  position: absolute;
+  top: -3px;
+  left: 50%;
+  margin-left: var(--panel-space-sm);
+}
+
+.basalte-nav__label {
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* La marque du site, en tête du rail : une lettre sur le conteneur
+   principal. */
+.basalte-brand {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--panel-control-md);
+  height: var(--panel-control-md);
+  margin-bottom: var(--panel-space-lg);
+  border-radius: var(--panel-radius-md);
+  background: var(--panel-color-primary);
+  color: var(--panel-color-on-primary);
+  font-size: var(--panel-text-title-md);
+  font-weight: 600;
+  letter-spacing: -0.02em;
+}
+
+.basalte-nav__foot {
+  margin-top: auto;
+}
+
+/* Au pied du rail, le menu du compte n’a pas de place en dessous : il s’ouvre
+   à droite de l’avatar, calé sur son bas. */
+.basalte-nav__foot .basalte-menu {
+  top: auto;
+  right: auto;
+  bottom: 0;
+  left: 100%;
+  width: auto;
+  min-width: 232px;
+  margin: 0 0 0 var(--panel-space-lg);
+}
+
+/* L’avatar de la barre d’application ne sert que sans rail : avec lui, le
+   compte est au pied du rail. */
+.basalte-appbar__account {
+  display: none;
+}
+
+/* L’encart de l’application. Le contenu tient dans une colonne centrée : au
+   delà de sa largeur, c’est la gouttière qui grandit, pas la ligne de texte.
+   La barre d’application, le bandeau et le contenu le partagent, et c’est ce
+   qui pose le titre et la première carte sur un seul axe. */
+.basalte-appbar,
+.basalte-alert,
+.basalte-main {
+  --panel-inset: max(
+    var(--panel-space-xxxl),
+    (100% - var(--panel-width-shell)) / 2
+  );
+
+  padding-right: var(--panel-inset);
+  padding-left: var(--panel-inset);
+}
+
+/* Ce qui a échoué au niveau du site : un bandeau d’un bord à l’autre, sous
+   la barre d’application, sur le conteneur du refus. Il n’est posé dans
+   aucun écran, il en sépare deux, et il ne défile pas : la cause est
+   ailleurs que dans ce qu’on est en train de lire. */
+.basalte-alert {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--panel-space-lg);
+  flex-shrink: 0;
+  padding-top: var(--panel-space-lg);
+  padding-bottom: var(--panel-space-lg);
+  background: var(--panel-color-error-container);
+  color: var(--panel-color-on-error-container);
+  font-size: var(--panel-text-body-md);
+  line-height: 1.45;
+}
+
+.basalte-alert > svg {
+  flex-shrink: 0;
+  margin-top: var(--panel-space-hair);
+}
+
+.basalte-alert__text {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  gap: var(--panel-space-xxs);
+}
+
+.basalte-alert__note {
+  min-width: 0;
+  opacity: 0.85;
+  overflow-wrap: anywhere;
+}
+
+/* La barre d’application : le contexte, le titre, l’état, et le seul endroit
+   où l’on agit sur l’état du site. Sa place ne change pas d’un écran à
+   l’autre. Elle se tient sur la surface, sans filet : sous elle, l’écran est
+   d’un seul tenant. */
+.basalte-appbar {
+  position: relative;
+  z-index: 30;
+  display: flex;
+  align-items: center;
+  gap: var(--panel-space-xxl);
+  flex-shrink: 0;
+  min-height: var(--panel-control-bar);
+  padding-top: var(--panel-space-lg);
+  padding-bottom: var(--panel-space-lg);
+}
+
+/* Le titre tient sur une ligne et se coupe : c’est un billet ou une page
+   qu’il nomme, et la barre n’est pas l’endroit où le lire en entier. */
+.basalte-appbar > .basalte-stack {
+  min-width: 0;
+}
+
+.basalte-appbar .basalte-title {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.basalte-appbar__actions,
+.basalte-appbar__tools {
+  display: flex;
+  align-items: center;
+  gap: var(--panel-space-sm);
+  flex-shrink: 0;
+}
+
+/* Ce qui suit le titre se pousse au bord : les actions quand l’écran en a,
+   les outils sinon. Une poussée sur chacun les aurait espacés au milieu. */
+.basalte-appbar > :nth-child(2) {
+  margin-left: auto;
+}
+
+/* L’attente linéaire, sous la barre : une mise en ligne qui tourne. */
+.basalte-progress {
+  position: relative;
+  height: 3px;
+  flex-shrink: 0;
+  overflow: hidden;
+  border-radius: var(--panel-radius-full);
+  background: var(--panel-color-secondary-container);
+}
+
+.basalte-progress::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  width: 40%;
+  border-radius: inherit;
+  background: var(--panel-color-primary);
+  animation: basalte-slide 1.4s var(--panel-motion-standard) infinite;
+}
+
+@keyframes basalte-slide {
+  from {
+    transform: translateX(-100%);
+  }
+
+  to {
+    transform: translateX(250%);
+  }
+}
+
+/* L’écran se tient sur le conteneur bas, un ton sous la barre et le rail :
+   c’est ce qui détache les cartes blanches du fond, que la surface nue
+   laissait se confondre avec elles. */
+.basalte-main {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding-top: var(--panel-space-xl);
+  padding-bottom: var(--panel-space-region);
+  background: var(--panel-color-surface-container-low);
+}
+
+/* Un écran qui tient dans la fenêtre : rien n’y défile en bloc, et l’aperçu
+   prend toute la hauteur que la fenêtre lui laisse au lieu d’une hauteur
+   écrite. Ce sont ses cartes qui portent le défilement, chacune dans son
+   corps — la liste reste sous les yeux pendant qu’on lit ce qu’elle a
+   ouvert. */
+.basalte-main[data-fill='true'] {
+  display: flex;
+  overflow: hidden;
+  padding-bottom: var(--panel-space-xl);
+}
+
+.basalte-main[data-fill='true'] > .basalte-stack {
+  flex: 1;
+  min-height: 0;
+}
+
+/* Ce qui, dans un écran qui tient à la fenêtre, prend la hauteur restante :
+   la boîte des messages passe par un empilement, l’édition et le journal
+   sont posés directement. */
+.basalte-main[data-fill='true']
+  :where(
+    .basalte-edit,
+    .basalte-journal,
+    .basalte-inbox,
+    .basalte-messages,
+    .basalte-medias,
+    .basalte-library
+  ) {
+  flex: 1;
+  min-height: 0;
+}

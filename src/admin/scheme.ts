@@ -1,209 +1,96 @@
-// Le schéma de couleurs du panel, tiré d’une seule graine (D195).
+// L’accent du panel, tiré d’une seule graine (D195, D226).
 //
-// Material Design 3 dérive toutes ses couleurs d’une couleur de départ : six
-// palettes tonales en sortent — la principale, la secondaire, la tertiaire,
-// deux neutres et l’erreur —, et chaque rôle de l’interface est un ton fixe
-// de l’une d’elles. Le panel y ajoute deux palettes que Material n’a pas et
-// dont il a besoin : le vert qui dit « en ligne » et l’ambre qui demande un
-// regard.
+// Le panel est gris : ses neutres et ses trois tons d’état sont fixes, écrits
+// dans `tokens.ts`. Un seul rôle change d’un site à l’autre — l’accent, qui
+// dit ce qui se clique et ce qui a le focus —, et il se tire de la graine que
+// le site déclare par `panel: { seed }`. Sans graine, c’est le bleu du panel.
 //
 // La teinte et le chroma se lisent en OKLCH ; le ton, lui, est la clarté L*
-// de CIELAB (D196). C’est elle qui porte la garantie de Material : deux tons
-// séparés de quarante se lisent à 3:1, de cinquante à 4,5:1, quelle que soit
-// la graine — et c’est ce que `basalte lint` mesure ensuite. Porter HCT en
-// entier aurait coûté six cents lignes pour une propriété qui ne tient qu’à
-// L*.
+// de CIELAB (D196). C’est elle qui porte la garantie : à 47, un blanc posé
+// dessus se lit à 4,5:1 ; à 45, l’accent se lit sur le fond ; à 72, sur le
+// fond sombre — quelle que soit la teinte. `basalte lint` le mesure ensuite.
 //
-// Le module n’importe rien : `admin.astro` le lit côté serveur, les tests et
-// le lint depuis Node, et rien du panel ne le charge — la feuille pose les
-// valeurs neutres, la graine d’un site arrive en `<style>` inline.
+// Le module n’importe que `tokens.ts`, qui n’importe rien : `admin.astro` le
+// lit côté serveur, les tests et le lint depuis Node, et rien du panel ne le
+// charge — la feuille pose l’accent par défaut, celui d’un site arrive en
+// `<style>` inline.
+
+import { tokens } from './tokens.js'
 
 export type Mode = 'light' | 'dark'
 
-/** La graine du schéma neutre : l’encre grise du panel, presque sans chroma. */
-export const NEUTRAL_SEED = '#5c5c60'
+/** La graine du panel quand le site n’en déclare pas : un bleu franc. */
+export const DEFAULT_SEED = '#0070f3'
 
-export const ROLES = [
-  'primary',
-  'onPrimary',
-  'primaryContainer',
-  'onPrimaryContainer',
-  'secondary',
-  'onSecondary',
-  'secondaryContainer',
-  'onSecondaryContainer',
-  'tertiary',
-  'onTertiary',
-  'tertiaryContainer',
-  'onTertiaryContainer',
-  'error',
-  'onError',
-  'errorContainer',
-  'onErrorContainer',
-  'success',
-  'onSuccess',
-  'successContainer',
-  'onSuccessContainer',
-  'warning',
-  'onWarning',
-  'warningContainer',
-  'onWarningContainer',
-  'surface',
-  'surfaceDim',
-  'surfaceBright',
-  'surfaceContainerLowest',
-  'surfaceContainerLow',
-  'surfaceContainer',
-  'surfaceContainerHigh',
-  'surfaceContainerHighest',
-  'onSurface',
-  'onSurfaceVariant',
-  'outline',
-  'outlineVariant',
-  'inverseSurface',
-  'inverseOnSurface',
-  'inversePrimary',
-  'scrim',
-  'shadow',
+export const ACCENT_ROLES = [
+  'accent',
+  'accentHover',
+  'onAccent',
+  'accentText',
+  'accentSubtle',
 ] as const
 
-export type Role = (typeof ROLES)[number]
+export type AccentRole = (typeof ACCENT_ROLES)[number]
 
+export type Accent = Readonly<Record<AccentRole, string>>
+
+export type Role = keyof typeof tokens.color.light
+
+/** Tous les rôles d’un mode : les neutres fixes, et l’accent d’une graine. */
 export type Scheme = Readonly<Record<Role, string>>
 
-type Palette = { readonly hue: number; readonly chroma: number }
-
-type Palettes = {
-  readonly primary: Palette
-  readonly secondary: Palette
-  readonly tertiary: Palette
-  readonly neutral: Palette
-  readonly neutralVariant: Palette
-  readonly error: Palette
-  readonly success: Palette
-  readonly warning: Palette
-}
-
-/** Sous ce chroma, une graine est grise, et tout le schéma le reste. */
+/** Sous ce chroma, une graine est grise, et son accent le reste. */
 const NEUTRAL_CHROMA = 0.02
 
 /**
- * Les palettes que la graine engendre. Le chroma de la principale est borné
- * pour qu’un bleu délavé donne quand même un bouton qui se voit et qu’un rouge
- * pur ne brûle pas ; les autres en sont des fractions fixes, comme chez
- * Material. Une graine grise garde tout gris : les bornes ne s’appliquent
- * qu’à une couleur qui en est une.
+ * Le ton de chaque rôle de l’accent, en clair puis en sombre, et la part du
+ * chroma de la graine qu’il garde. Le survol fonce dans les deux modes : un
+ * survol plus clair, en sombre, ne porterait plus le blanc à 4,5:1.
  */
-function palettes(seed: string): Palettes {
-  const [, chroma, hue] = toLch(seed)
-  const grey = chroma < NEUTRAL_CHROMA
-
-  return {
-    primary: {
-      hue,
-      chroma: grey ? Math.min(chroma, 0.012) : clamp(chroma, 0.09, 0.15),
-    },
-    secondary: { hue, chroma: grey ? chroma / 2 : 0.045 },
-    tertiary: { hue: grey ? hue : hue + 60, chroma: grey ? chroma / 2 : 0.075 },
-    neutral: { hue, chroma: grey ? chroma / 2 : 0.01 },
-    neutralVariant: { hue, chroma: grey ? chroma : 0.02 },
-    error: { hue: harmonize(25, hue, grey), chroma: 0.16 },
-    success: { hue: harmonize(150, hue, grey), chroma: 0.12 },
-    warning: { hue: harmonize(75, hue, grey), chroma: 0.12 },
-  }
+const TONES: Readonly<Record<AccentRole, readonly [number, number, number]>> = {
+  accent: [47, 47, 1],
+  accentHover: [41, 42, 1],
+  onAccent: [100, 100, 0],
+  accentText: [45, 72, 1],
+  accentSubtle: [95, 14, 0.25],
 }
 
-/** Rapproche une teinte fixe de celle de la graine, de quinze degrés au plus. */
-function harmonize(fixed: number, toward: number, grey: boolean): number {
-  if (grey) return fixed
+/** L’accent d’une graine, dans un mode. */
+export function accent(seed: string, mode: Mode): Accent {
+  const [, seedChroma, hue] = toLch(seed)
+  const chroma =
+    seedChroma < NEUTRAL_CHROMA ? seedChroma : clamp(seedChroma, 0.1, 0.2)
+  const result: Partial<Record<AccentRole, string>> = {}
 
-  const delta = ((toward - fixed + 540) % 360) - 180
+  for (const role of ACCENT_ROLES) {
+    const [light, dark, share] = TONES[role]
 
-  return fixed + Math.sign(delta) * Math.min(Math.abs(delta), 15)
-}
-
-/**
- * Le ton de chaque rôle, en clair puis en sombre — la table de Material, à
- * laquelle s’ajoutent les deux palettes du panel sur le même patron que
- * l’erreur.
- */
-const TONES: Readonly<Record<Role, readonly [keyof Palettes, number, number]>> =
-  {
-    primary: ['primary', 40, 80],
-    onPrimary: ['primary', 100, 20],
-    primaryContainer: ['primary', 90, 30],
-    onPrimaryContainer: ['primary', 10, 90],
-    secondary: ['secondary', 40, 80],
-    onSecondary: ['secondary', 100, 20],
-    secondaryContainer: ['secondary', 90, 30],
-    onSecondaryContainer: ['secondary', 10, 90],
-    tertiary: ['tertiary', 40, 80],
-    onTertiary: ['tertiary', 100, 20],
-    tertiaryContainer: ['tertiary', 90, 30],
-    onTertiaryContainer: ['tertiary', 10, 90],
-    error: ['error', 40, 80],
-    onError: ['error', 100, 20],
-    errorContainer: ['error', 90, 30],
-    onErrorContainer: ['error', 10, 90],
-    success: ['success', 40, 80],
-    onSuccess: ['success', 100, 20],
-    successContainer: ['success', 90, 30],
-    onSuccessContainer: ['success', 10, 90],
-    warning: ['warning', 40, 80],
-    onWarning: ['warning', 100, 20],
-    warningContainer: ['warning', 90, 30],
-    onWarningContainer: ['warning', 10, 90],
-    surface: ['neutral', 98, 6],
-    surfaceDim: ['neutral', 87, 6],
-    surfaceBright: ['neutral', 98, 24],
-    surfaceContainerLowest: ['neutral', 100, 4],
-    surfaceContainerLow: ['neutral', 96, 10],
-    surfaceContainer: ['neutral', 94, 12],
-    surfaceContainerHigh: ['neutral', 92, 17],
-    surfaceContainerHighest: ['neutral', 90, 22],
-    onSurface: ['neutral', 10, 90],
-    onSurfaceVariant: ['neutralVariant', 30, 80],
-    outline: ['neutralVariant', 50, 60],
-    outlineVariant: ['neutralVariant', 80, 30],
-    inverseSurface: ['neutral', 20, 90],
-    inverseOnSurface: ['neutral', 95, 20],
-    inversePrimary: ['primary', 80, 40],
-    scrim: ['neutral', 0, 0],
-    shadow: ['neutral', 0, 0],
+    result[role] = tone(hue, chroma * share, mode === 'light' ? light : dark)
   }
 
-/** Tous les rôles du schéma, pour une graine et un mode. */
+  return result as Accent
+}
+
+/** Le schéma complet d’une graine : les neutres du panel, et son accent. */
 export function scheme(seed: string, mode: Mode): Scheme {
-  const source = palettes(seed)
-  const result: Partial<Record<Role, string>> = {}
-
-  for (const role of ROLES) {
-    const [name, light, dark] = TONES[role]
-    const palette = source[name]
-
-    result[role] = tone(
-      palette.hue,
-      palette.chroma,
-      mode === 'light' ? light : dark,
-    )
-  }
-
-  return result as Scheme
+  return { ...tokens.color[mode], ...accent(seed, mode) }
 }
 
 /**
- * La feuille qui pose le schéma d’une graine par-dessus le neutre de
- * `panel.css`. Le sélecteur porte l’attribut exprès : l’ordre des feuilles
- * dans `<head>` diffère entre le développement et le build, et une
- * spécificité plus haute gagne dans les deux (D199).
+ * La feuille qui pose l’accent d’une graine par-dessus celui de
+ * `panel.css`, dans les deux modes à la fois. Le sélecteur porte l’attribut
+ * exprès : l’ordre des feuilles dans `<head>` diffère entre le développement
+ * et le build, et une spécificité plus haute gagne dans les deux (D199).
  */
 export function schemeCss(seed: string): string {
-  const declare = (mode: Mode): string =>
-    Object.entries(scheme(seed, mode))
-      .map(([role, value]) => `--panel-color-${kebab(role)}:${value}`)
-      .join(';')
+  const light = accent(seed, 'light')
+  const dark = accent(seed, 'dark')
+  const declarations = ACCENT_ROLES.map(
+    (role) =>
+      `--panel-color-${kebab(role)}:light-dark(${light[role]},${dark[role]})`,
+  )
 
-  return `:root[data-seed]{${declare('light')}}@media (prefers-color-scheme: dark){:root[data-seed]{${declare('dark')}}}`
+  return `:root[data-seed]{${declarations.join(';')}}`
 }
 
 function kebab(name: string): string {

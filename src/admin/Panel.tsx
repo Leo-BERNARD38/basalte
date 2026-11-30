@@ -77,20 +77,11 @@ type Picker = {
   readonly resolve: (key: string | undefined) => void
 }
 
-const DARK = '(prefers-color-scheme: dark)'
-
-export default function Panel({
-  site,
-  seed,
-}: {
-  readonly site: string
-  /** La graine du site, pour que « Compte » sache à quoi il revient. */
-  readonly seed?: string | undefined
-}) {
+export default function Panel({ site }: { readonly site: string }) {
   const [payload, setPayload] = useState<PanelPayload | undefined>(undefined)
-  // L’apparence de cet appareil : le mode et la graine choisis dans
-  // « Compte », posés sur la racine dès le montage — le script d’amorçage
-  // les a déjà posés avant, et c’est ce qui évite le clignotement (D208).
+  // L’apparence de cet appareil : le mode choisi dans « Compte », posé sur
+  // la racine dès le montage — le script d’amorçage l’a déjà posé avant, et
+  // c’est ce qui évite le clignotement (D208).
   const [appearance, setAppearance] = useState<Appearance>(() =>
     readAppearance(window.localStorage),
   )
@@ -248,19 +239,12 @@ export default function Panel({
   }
 
   useEffect(() => {
-    const media = window.matchMedia(DARK)
-    const apply = () =>
-      applyAppearance(appearance, seed, document.documentElement, media.matches)
-
-    apply()
-    media.addEventListener('change', apply)
-
-    return () => media.removeEventListener('change', apply)
-  }, [appearance, seed])
+    applyAppearance(appearance, document.documentElement)
+  }, [appearance])
 
   const chooseAppearance = (next: Appearance) => {
     setAppearance(next)
-    writeAppearance(window.localStorage, next, seed)
+    writeAppearance(window.localStorage, next)
   }
 
   useEffect(() => {
@@ -670,7 +654,6 @@ export default function Panel({
         {shown === 'account' && (
           <Account
             appearance={appearance}
-            siteSeed={seed}
             onAppearance={chooseAppearance}
             onSignedOut={dropSession}
           />
