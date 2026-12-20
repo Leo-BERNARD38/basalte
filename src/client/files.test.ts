@@ -406,6 +406,15 @@ describe('le dépôt généré', () => {
     expect(media).toContain('immutable')
   })
 
+  it('garde une semaine les polices, dont le nom ne change pas avec le contenu', () => {
+    const caddy = read('Caddyfile')
+
+    expect(caddy).toContain('@fonts path /fonts/*')
+    expect(caddy).toContain(
+      'header @fonts Cache-Control "public, max-age=604800"',
+    )
+  })
+
   it('construit sur une base glibc, et jamais avec npm install', () => {
     expect(read('Dockerfile')).toContain('node:24-bookworm-slim')
     expect(read('docker-entrypoint.sh')).toContain('npm ci')

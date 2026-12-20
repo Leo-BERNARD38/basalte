@@ -223,9 +223,8 @@ du socle, emplacement par emplacement.
 ```
 
 **Cherche avant d'écrire** : `npx basalte inventory` liste les blocs du socle
-et leurs champs. Le socle en fournit sept — `hero`, `features`, `gallery`,
-`faq`, `richtext`, `download`, `contact`. Une variante locale d'un bloc
-existant est un défaut, même quand elle marche.
+et leurs champs, depuis le code. Une variante locale d'un bloc existant est
+un défaut, même quand elle marche.
 
 Un bloc sur mesure vit dans `src/blocks/<nom>/`, en deux fichiers, et rien
 d'autre n'est à déclarer nulle part :

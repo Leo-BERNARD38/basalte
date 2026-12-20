@@ -73,6 +73,8 @@ exemple.com {
         root * /srv/site/current
         @immutable path /_astro/*
         header @immutable Cache-Control "public, max-age=31536000, immutable"
+        @fonts path /fonts/*
+        header @fonts Cache-Control "public, max-age=604800"
         @page not path /_astro/*
         header @page Vary "User-Agent, Sec-CH-UA-Mobile"
 

@@ -206,35 +206,44 @@ export function projectScope(project: Project): UsageScope {
 
 // Une image ou un document que plus aucune section ne cite reste dans le
 // dépôt. Le signaler suffit — c’est le panel qui sait supprimer proprement.
+// Chaque famille tient en une ligne : un site neuf porte une douzaine d’images
+// de départ, et une ligne par image noierait le seul avertissement qui compte.
 function orphans(project: Project): readonly ContentIssue[] {
   const scope = projectScope(project)
 
   const unused = (
     keys: readonly string[],
     kind: 'image' | 'document',
-    say: (key: string) => string,
-  ): readonly ContentIssue[] =>
-    unusedMedia({
+    say: (unused: readonly string[]) => string,
+  ): readonly ContentIssue[] => {
+    const found = unusedMedia({
       keys,
       ...scope,
       manifest: project.media,
       kind,
-    }).map((key) => ({
-      severity: 'warning' as const,
-      page: 'médiathèque',
-      message: say(key),
-    }))
+    })
+
+    return found.length === 0
+      ? []
+      : [
+          {
+            severity: 'warning' as const,
+            page: 'médiathèque',
+            message: say(found),
+          },
+        ]
+  }
 
   return [
-    ...unused(
-      Object.keys(project.media),
-      'image',
-      (key) => `l’image « ${key} » n’est employée par aucune section`,
+    ...unused(Object.keys(project.media), 'image', (keys) =>
+      keys.length === 1
+        ? `l’image « ${keys[0]} » n’est employée par aucune section`
+        : `${keys.length} images ne sont employées par aucune section — « basalte content --json » les nomme`,
     ),
-    ...unused(
-      Object.keys(project.documents),
-      'document',
-      (key) => `le document « ${key} » n’est employé par aucune section`,
+    ...unused(Object.keys(project.documents), 'document', (keys) =>
+      keys.length === 1
+        ? `le document « ${keys[0]} » n’est employé par aucune section`
+        : `${keys.length} documents ne sont employés par aucune section — « basalte content --json » les nomme`,
     ),
   ]
 }

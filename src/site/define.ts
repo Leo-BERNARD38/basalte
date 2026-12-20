@@ -18,6 +18,7 @@ import {
   type LanguageDeclaration,
   type Languages,
 } from './languages.js'
+import { resolveFonts, type Font, type FontDeclaration } from './fonts.js'
 import { resolveTokens, type TokenOverrides, type Tokens } from './tokens.js'
 
 export type SiteDeclaration = {
@@ -25,6 +26,8 @@ export type SiteDeclaration = {
   readonly domain: string
   readonly languages: Readonly<Record<string, LanguageDeclaration>>
   readonly tokens?: TokenOverrides
+  /** Les polices que le site sert lui-même, depuis `public/fonts/` (D230). */
+  readonly fonts?: readonly FontDeclaration[]
   readonly capabilities?: CapabilityOverrides
   /** Les anciennes adresses du site, et où elles mènent désormais. */
   readonly redirects?: Redirects
@@ -67,6 +70,7 @@ export type Site = {
   readonly domain: string
   readonly languages: Languages
   readonly tokens: Tokens
+  readonly fonts: readonly Font[]
   readonly capabilities: Capabilities
   readonly redirects: Redirects
   readonly journal?: Journal
@@ -103,6 +107,7 @@ export function defineSite(declaration: SiteDeclaration): Site {
     domain: declaration.domain,
     languages: resolveLanguages(declaration.languages),
     tokens: resolveTokens(declaration.tokens),
+    fonts: resolveFonts(declaration.fonts),
     capabilities: resolveCapabilities(declaration.capabilities),
     redirects,
     ...(journal === undefined ? {} : { journal }),

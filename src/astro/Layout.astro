@@ -34,6 +34,7 @@ import type { BusinessFacts } from '../seo/business.js'
 import { shareImageKey, shareTags, type ShareImage } from '../seo/meta.js'
 import { pageNodes, renderStructured } from '../seo/structured.js'
 import type { Site } from '../site/define.js'
+import { fontsToCss, preloadedFonts } from '../site/fonts.js'
 import { tokensToCss } from '../site/tokens.js'
 import { urlFor } from './routes.js'
 import './base.css'
@@ -213,7 +214,21 @@ const feed =
         />
       ))
     }
-    <style is:global set:html={tokensToCss(site.tokens)}></style>
+    {
+      preloadedFonts(site.fonts).map((href) => (
+        <link
+          rel="preload"
+          as="font"
+          type="font/woff2"
+          href={href}
+          crossorigin
+        />
+      ))
+    }
+    <style
+      is:global
+      set:html={fontsToCss(site.fonts) + tokensToCss(site.tokens)}
+    ></style>
   </head>
   <body>
     <Header props={content.header} {...around} />

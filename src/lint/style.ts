@@ -157,7 +157,7 @@ export function hardcodedStyle(
  * ouvre, pas celle d’un extrait. Une feuille entière n’a rien à retrancher —
  * tout y est du style.
  */
-function styleLines(source: string, whole: boolean): readonly string[] {
+export function styleLines(source: string, whole: boolean): readonly string[] {
   const lines = withoutComments(source).split(/\r?\n/)
 
   if (whole) return lines

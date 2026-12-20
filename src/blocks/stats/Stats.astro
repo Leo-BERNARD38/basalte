@@ -48,14 +48,14 @@ const title = pick(props.title, language)
 
   .stats__title {
     max-width: var(--width-content);
-    margin-inline: auto;
+    align-self: var(--align-heading);
     margin-block: 0;
-    text-align: center;
+    text-align: var(--align-heading);
     font-family: var(--font-title);
     font-size: clamp(var(--text-2xl), 5vw, var(--text-3xl));
-    font-weight: 600;
-    line-height: 1.15;
-    letter-spacing: -0.02em;
+    font-weight: var(--weight-title);
+    line-height: var(--leading-title);
+    letter-spacing: var(--tracking-title);
   }
 
   .stats__list {
@@ -69,9 +69,9 @@ const title = pick(props.title, language)
   .stats__value {
     font-family: var(--font-title);
     font-size: clamp(var(--text-3xl), 8vw, var(--text-4xl));
-    font-weight: 600;
+    font-weight: var(--weight-title);
     line-height: 1;
-    letter-spacing: -0.03em;
+    letter-spacing: var(--tracking-display);
   }
 
   .stats__label {

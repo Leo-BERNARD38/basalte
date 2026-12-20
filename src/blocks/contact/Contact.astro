@@ -139,7 +139,12 @@ const consentHtml = renderRichtext(consent, schema.fields.consent)
 </section>
 
 <style>
+  /* La section est une grille d’une colonne, large et centrée : la colonne
+     étroite s’y place selon l’axe des en-têtes, et tout le bloc le suit. */
   .contact {
+    display: grid;
+    grid-template-columns: minmax(0, var(--width-wide));
+    justify-content: center;
     padding-block: clamp(var(--space-7), 6vw, var(--space-9));
     padding-inline: var(--space-5);
     background: var(--color-bg);
@@ -150,30 +155,31 @@ const consentHtml = renderRichtext(consent, schema.fields.consent)
     flex-direction: column;
     gap: clamp(var(--space-6), 5vw, var(--space-7));
     max-width: var(--width-content);
-    margin-inline: auto;
+    justify-self: var(--align-heading);
+    width: 100%;
   }
 
   .contact__head {
     display: flex;
     flex-direction: column;
     gap: var(--space-4);
-    text-align: center;
+    text-align: var(--align-heading);
   }
 
   .contact__title {
     margin: 0;
     font-family: var(--font-title);
     font-size: clamp(var(--text-2xl), 5vw, var(--text-3xl));
-    font-weight: 600;
-    line-height: 1.15;
-    letter-spacing: -0.02em;
+    font-weight: var(--weight-title);
+    line-height: var(--leading-title);
+    letter-spacing: var(--tracking-title);
   }
 
   .contact__intro {
     margin: 0;
     color: var(--color-muted);
     font-size: clamp(var(--text-base), 2.5vw, var(--text-lg));
-    line-height: 1.55;
+    line-height: var(--leading-body);
   }
 
   /* La réponse du serveur arrive en fragment d’URL : seule celle qu’il désigne

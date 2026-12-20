@@ -61,21 +61,26 @@ const illustration = image(props.image, '(min-width: 72rem) 72rem, 100vw')
   .hero__inner {
     display: flex;
     flex-direction: column;
-    align-items: center;
+    align-items: var(--align-heading);
     gap: var(--space-4);
-    max-width: var(--width-content);
+    max-width: var(--width-wide);
     margin-inline: auto;
     width: 100%;
-    text-align: center;
+    text-align: var(--align-heading);
+  }
+
+  .hero__title,
+  .hero__subtitle {
+    max-width: var(--width-content);
   }
 
   .hero__title {
     margin: 0;
     font-family: var(--font-title);
     font-size: clamp(var(--text-3xl), 10vw, var(--text-4xl));
-    font-weight: 600;
+    font-weight: var(--weight-title);
     line-height: 1.05;
-    letter-spacing: -0.03em;
+    letter-spacing: var(--tracking-display);
   }
 
   .hero__subtitle {

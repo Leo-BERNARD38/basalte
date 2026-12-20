@@ -18,6 +18,7 @@ quelqu'un de corriger un texte.
 | Règle | Ce qui est refusé |
 |---|---|
 | aucune valeur de style en dur | une couleur, un espacement, une taille, une police ou un rayon écrits en clair dans le `<style>` d'un bloc — ou dans une feuille du panel (`src/admin/panel.css` et `src/admin/styles/`), sur sa couche de tokens (D164) |
+| un token cité existe | un `var(--…)` que ni le socle ni `site.config.ts` ne déclare, et que le fichier ne pose pas lui-même (D229) ; une police déclarée dont le fichier manque (D230) |
 | un bloc ne valide rien à la main | un `.refine()`, un `throw`, un import de Zod dans un `schema.ts` de bloc |
 | pas de fourre-tout | un fichier ou un dossier nommé `utils`, `helpers`, `common`, `misc`, `shared`, `divers` |
 | le plancher du design | une paire de tokens dont le contraste tombe sous 4,5:1 — côté site, et côté panel sur les paires qu'il superpose vraiment |

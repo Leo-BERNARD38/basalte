@@ -22,7 +22,18 @@ export default defineSite({
   panel: {
     seed: '#2f5bea',
   },
+  fonts: [
+    {
+      family: 'Bricolage Grotesque',
+      src: '/fonts/bricolage-grotesque.woff2',
+      weight: '200 800',
+      preload: true,
+    },
+  ],
   tokens: {
+    font: {
+      title: '"Bricolage Grotesque", system-ui, sans-serif',
+    },
     color: {
       bg: '#ffffff',
       fg: '#0d0d10',
