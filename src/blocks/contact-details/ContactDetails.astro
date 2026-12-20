@@ -118,24 +118,24 @@ const hours = business.hours.filter(
     flex-direction: column;
     gap: var(--space-4);
     max-width: var(--width-content);
-    margin-inline: auto;
-    text-align: center;
+    align-self: var(--align-heading);
+    text-align: var(--align-heading);
   }
 
   .details__title {
     margin: 0;
     font-family: var(--font-title);
     font-size: clamp(var(--text-2xl), 5vw, var(--text-3xl));
-    font-weight: 600;
-    line-height: 1.15;
-    letter-spacing: -0.02em;
+    font-weight: var(--weight-title);
+    line-height: var(--leading-title);
+    letter-spacing: var(--tracking-title);
   }
 
   .details__intro {
     margin: 0;
     color: var(--color-muted);
     font-size: clamp(var(--text-base), 2.5vw, var(--text-lg));
-    line-height: 1.55;
+    line-height: var(--leading-body);
   }
 
   .details__columns {
@@ -147,8 +147,8 @@ const hours = business.hours.filter(
     margin: 0 0 var(--space-3);
     font-family: var(--font-title);
     font-size: var(--text-lg);
-    font-weight: 600;
-    letter-spacing: -0.01em;
+    font-weight: var(--weight-title);
+    letter-spacing: var(--tracking-tight);
   }
 
   .details__address {

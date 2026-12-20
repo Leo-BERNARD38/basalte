@@ -16,14 +16,17 @@ import path from 'node:path'
 import { findBlocks, type BlockSource } from '../blocks/scan.js'
 import { CHROME_DIR } from '../chrome/define.js'
 import { JOURNAL_DIR } from '../journal/scan.js'
+import { FONTS_DIR, type Font } from '../site/fonts.js'
 import { loadSite } from '../site/load.js'
+import { resolveTokens, tokenNames } from '../site/tokens.js'
 import { listBounds } from './bounds.js'
 import { contrastFindings } from './contrast.js'
-import { ordered, relative, type Finding } from './finding.js'
+import { finding, ordered, relative, type Finding } from './finding.js'
 import { deadReferences } from './references.js'
 import { panelContrast, seedContrast } from './panel.js'
 import { hardcodedStyle, PANEL, SITE } from './style.js'
 import { manualValidation } from './validation.js'
+import { unknownTokens } from './vocabulary.js'
 import { catchAll, inlineScripts } from './structure.js'
 
 export async function lintProject(root: string): Promise<readonly Finding[]> {
@@ -33,11 +36,13 @@ export async function lintProject(root: string): Promise<readonly Finding[]> {
     ...(await own(root, JOURNAL_DIR)),
   ]
 
+  const site = await declared(root)
+  const known = tokenNames(site?.tokens ?? resolveTokens())
   const findings: Finding[] = [
     ...(await catchAll(root)),
     ...(await deadReferences(root)),
-    ...(await tokens(root)),
-    ...(await base(root)),
+    ...(site === undefined ? [] : await tokens(root, site)),
+    ...(await base(root, known)),
     ...(await panel(root)),
   ]
 
@@ -48,6 +53,7 @@ export async function lintProject(root: string): Promise<readonly Finding[]> {
 
       findings.push(
         ...hardcodedStyle(named, contents),
+        ...unknownTokens(named, contents, known),
         ...inlineScripts(named, contents),
       )
     }
@@ -91,15 +97,21 @@ function components(source: BlockSource): readonly string[] {
  * donc les mêmes valeurs qu’eux : la tenir hors du contrôle ouvrirait la seule
  * porte par laquelle une couleur en dur peut entrer dans une page.
  */
-async function base(root: string): Promise<readonly Finding[]> {
+async function base(
+  root: string,
+  known: ReadonlySet<string>,
+): Promise<readonly Finding[]> {
   const sheet = path.join(root, 'src', 'astro', 'base.css')
 
   if (!(await exists(sheet))) return []
 
-  return hardcodedStyle(relative(root, sheet), await readFile(sheet, 'utf8'), {
-    ...SITE,
-    whole: true,
-  })
+  const named = relative(root, sheet)
+  const contents = await readFile(sheet, 'utf8')
+
+  return [
+    ...hardcodedStyle(named, contents, { ...SITE, whole: true }),
+    ...unknownTokens(named, contents, known, true),
+  ]
 }
 
 /**
@@ -155,22 +167,58 @@ async function exists(file: string): Promise<boolean> {
   }
 }
 
-/**
- * Le contraste, quand ce dépôt est un site. Le socle n’en est pas un : ses
- * tokens par défaut se contrôlent dans leurs propres tests, et ce chemin y
- * rendrait une erreur de configuration absente.
- */
-async function tokens(root: string): Promise<readonly Finding[]> {
-  try {
-    const site = await loadSite(root)
+type Declared = Awaited<ReturnType<typeof loadSite>>
 
-    return [
-      ...contrastFindings('site.config.ts', site.tokens),
-      ...(site.panel === undefined
-        ? []
-        : seedContrast('site.config.ts', site.panel.seed)),
-    ]
+/**
+ * Le site que ce dépôt déclare, s’il en est un. Le socle n’en est pas un : ses
+ * tokens par défaut se contrôlent dans leurs propres tests, et ses blocs se
+ * lisent contre eux.
+ */
+async function declared(root: string): Promise<Declared | undefined> {
+  try {
+    return await loadSite(root)
   } catch {
-    return []
+    return undefined
   }
+}
+
+/** Ce que `site.config.ts` déclare et qu’une machine sait juger seule. */
+async function tokens(
+  root: string,
+  site: Declared,
+): Promise<readonly Finding[]> {
+  return [
+    ...contrastFindings('site.config.ts', site.tokens),
+    ...(site.panel === undefined
+      ? []
+      : seedContrast('site.config.ts', site.panel.seed)),
+    ...(await missingFonts(root, site.fonts)),
+  ]
+}
+
+/**
+ * Une police déclarée dont le fichier manque : le build passerait, et la page
+ * s’afficherait dans la police de repli sans qu’aucune erreur ne le dise.
+ */
+async function missingFonts(
+  root: string,
+  fonts: readonly Font[],
+): Promise<readonly Finding[]> {
+  const findings: Finding[] = []
+
+  for (const font of fonts) {
+    if (await exists(path.join(root, 'public', font.src))) continue
+
+    findings.push(
+      finding({
+        file: 'site.config.ts',
+        line: 1,
+        rule: 'design/font',
+        message: `la police « ${font.family} » désigne « ${font.src} », qui n’existe pas — dépose le fichier dans « public/${FONTS_DIR}/ ».`,
+        severity: 'error',
+      }),
+    )
+  }
+
+  return findings
 }

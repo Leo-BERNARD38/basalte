@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 
-import { resolveTokens, tokensToCss } from './tokens.js'
+import { resolveTokens, tokenNames, tokensToCss } from './tokens.js'
 
 describe('resolveTokens', () => {
   it('sans réglage, rend le jeu complet du socle', () => {
@@ -30,15 +30,45 @@ describe('resolveTokens', () => {
   })
 
   it('refuse une famille que le socle ne porte pas', () => {
-    expect(() => resolveTokens({ shadow: { md: '0 0 1px' } } as never)).toThrow(
-      /« shadow »/,
+    expect(() => resolveTokens({ glow: { md: '0 0 1px' } } as never)).toThrow(
+      /« glow »/,
     )
   })
 
-  it('refuse un token que le socle ne porte pas', () => {
+  it('accepte un nom que le site ajoute dans une famille du socle', () => {
+    const tokens = resolveTokens({
+      color: { accentSoft: '#dfe7ff' },
+      shadow: { card: '0 1px 2px rgb(0 0 0 / 0.08)' },
+    })
+
+    expect(tokens.color['accentSoft']).toBe('#dfe7ff')
+    expect(tokenNames(tokens)).toContain('--color-accent-soft')
+    expect(tokenNames(tokens)).toContain('--shadow-card')
+    expect(tokensToCss(tokens)).toContain('--color-accent-soft:#dfe7ff')
+  })
+
+  it('refuse un nom qui ne donnerait pas une variable CSS', () => {
+    expect(() => resolveTokens({ color: { 'accent-soft': '#000' } })).toThrow(
+      /« color.accent-soft »/,
+    )
+  })
+
+  it('refuse une valeur qui sortirait de sa feuille', () => {
     expect(() =>
-      resolveTokens({ color: { brand: '#000000' } } as never),
-    ).toThrow(/« color.brand »/)
+      resolveTokens({ color: { accent: 'red}</style><script>' } }),
+    ).toThrow(/« color.accent »/)
+    expect(() => resolveTokens({ color: { accent: ' ' } })).toThrow(
+      /« color.accent »/,
+    )
+  })
+
+  it('porte le caractère des titres', () => {
+    const tokens = resolveTokens({ align: { heading: 'start' } })
+
+    expect(tokens.align.heading).toBe('start')
+    expect(tokens.weight.title).toBe('600')
+    expect(tokens.tracking.title).toBe('-0.02em')
+    expect(tokens.leading.title).toBe('1.15')
   })
 })
 

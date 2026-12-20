@@ -72,7 +72,7 @@ a {
   color: var(--color-accent-fg);
   font-family: inherit;
   font-size: var(--text-base);
-  font-weight: 500;
+  font-weight: var(--weight-medium);
   line-height: 1.2;
   text-align: center;
   text-decoration: none;

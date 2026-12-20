@@ -9,6 +9,7 @@ export type {
   Languages,
 } from './site/languages.js'
 export type { Tokens, TokenOverrides } from './site/tokens.js'
+export type { Font, FontDeclaration } from './site/fonts.js'
 export type { Capabilities, CapabilityOverrides } from './site/capabilities.js'
 
 export { f } from './fields/define.js'

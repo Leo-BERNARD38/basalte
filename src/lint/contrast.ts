@@ -48,6 +48,9 @@ export function contrastFindings(
   for (const pair of PAIRS) {
     const front = tokens.color[pair.front]
     const back = tokens.color[pair.back]
+
+    if (front === undefined || back === undefined) continue
+
     const ratio = contrast(front, back)
 
     if (ratio === undefined || ratio >= MINIMUM_RATIO) continue

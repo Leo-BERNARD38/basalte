@@ -78,14 +78,14 @@ const items = props.items.map((item) => ({
 
   .testimonials__title {
     max-width: var(--width-content);
-    margin-inline: auto;
+    align-self: var(--align-heading);
     margin-block: 0;
-    text-align: center;
+    text-align: var(--align-heading);
     font-family: var(--font-title);
     font-size: clamp(var(--text-2xl), 5vw, var(--text-3xl));
-    font-weight: 600;
-    line-height: 1.15;
-    letter-spacing: -0.02em;
+    font-weight: var(--weight-title);
+    line-height: var(--leading-title);
+    letter-spacing: var(--tracking-title);
   }
 
   .testimonials__list {
@@ -140,7 +140,7 @@ const items = props.items.map((item) => ({
 
   .testimonials__name {
     display: block;
-    font-weight: 600;
+    font-weight: var(--weight-strong);
   }
 
   .testimonials__role {

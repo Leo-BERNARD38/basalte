@@ -1,7 +1,13 @@
-// Les tokens de direction artistique, et leur passage en variables CSS. La
-// liste est fermée : une famille ou un nom absents d’ici sont refusés, ce qui
-// est ce qui rend tenable l’interdiction des valeurs de style en dur dans un
-// bloc (docs/design.md).
+// Les tokens de direction artistique, et leur passage en variables CSS. Les
+// familles sont fermées, les noms ne le sont pas : un site ajoute les siens
+// dans une famille du socle, et un bloc sur mesure les cite comme il cite ceux
+// du socle (D229). C’est ce qui rend tenable l’interdiction des valeurs de
+// style en dur dans un bloc (docs/design.md) sans borner une direction
+// artistique à ce que le socle a prévu.
+//
+// Le caractère d’un titre — sa graisse, son approche, son interlignage, son
+// alignement — est un token au même titre que sa police (D228) : écrit dans
+// les blocs, il donnait la même voix à tous les sites.
 //
 // Les couleurs portent trois plans, et c’est ce qui donne son rythme à une page
 // : « bg » le fond, « surface » le retrait qui sépare deux sections sans un
@@ -59,17 +65,50 @@ const DEFAULTS = {
     content: '42rem',
     wide: '72rem',
   },
+  weight: {
+    body: '400',
+    medium: '500',
+    strong: '600',
+    title: '600',
+  },
+  tracking: {
+    title: '-0.02em',
+    display: '-0.03em',
+    tight: '-0.01em',
+    caps: '0.06em',
+  },
+  leading: {
+    title: '1.15',
+    body: '1.55',
+  },
+  // « center » ou « start » : la valeur sert à la fois à `text-align` et à
+  // `align-self`, qui acceptent les deux mots.
+  align: {
+    heading: 'center',
+  },
+  // Aucune ombre n’est fournie : les blocs du socle séparent deux plans par
+  // un filet (D183). La famille existe pour qu’un site déclare les siennes.
+  shadow: {},
 } satisfies Record<string, Record<string, string>>
 
 export type Tokens = {
   readonly [Family in keyof typeof DEFAULTS]: {
     readonly [Name in keyof (typeof DEFAULTS)[Family]]: string
-  }
+  } & Readonly<Record<string, string>>
 }
 
 export type TokenOverrides = {
-  readonly [Family in keyof Tokens]?: Partial<Tokens[Family]>
+  readonly [Family in keyof Tokens]?: Readonly<Record<string, string>>
 }
+
+/** Un nom de token : il devient une variable CSS, en kebab-case. */
+const NAME = /^[a-z0-9][a-zA-Z0-9]*$/
+
+/**
+ * Ce qu’une valeur ne peut pas porter : elle est écrite telle quelle dans une
+ * feuille, et l’un de ces caractères en sortirait.
+ */
+const UNSAFE = /[<>{};]/
 
 export function resolveTokens(overrides: TokenOverrides = {}): Tokens {
   const resolved = structuredClone(DEFAULTS) as Record<
@@ -87,9 +126,15 @@ export function resolveTokens(overrides: TokenOverrides = {}): Tokens {
     }
 
     for (const [name, value] of Object.entries(values ?? {})) {
-      if (!Object.hasOwn(target, name)) {
+      if (!NAME.test(name)) {
         throw new Error(
-          `« ${family}.${name} » n’est pas un token du socle. Un besoin non couvert s’ajoute au socle, jamais en valeur de style dans un bloc.`,
+          `« ${family}.${name} » n’est pas un nom de token : des lettres et des chiffres, sans tiret ni espace — « accentSoft » devient « --${family}-accent-soft ».`,
+        )
+      }
+
+      if (value.trim() === '' || UNSAFE.test(value)) {
+        throw new Error(
+          `« ${family}.${name} » ne peut pas valoir « ${value} » : une valeur de token est une valeur CSS, sans accolade, chevron ni point-virgule.`,
         )
       }
 
@@ -110,6 +155,19 @@ export function tokensToCss(tokens: Tokens): string {
   }
 
   return `:root{${declarations.join(';')}}`
+}
+
+/** Les variables CSS que ces tokens posent, telles qu’un bloc les cite. */
+export function tokenNames(tokens: Tokens): ReadonlySet<string> {
+  const names = new Set<string>()
+
+  for (const [family, values] of Object.entries(tokens)) {
+    for (const name of Object.keys(values)) {
+      names.add(`--${family}-${kebab(name)}`)
+    }
+  }
+
+  return names
 }
 
 function kebab(name: string): string {

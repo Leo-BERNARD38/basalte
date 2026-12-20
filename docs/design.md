@@ -19,22 +19,46 @@ feuille du panel sur sa propre couche de tokens (D164).
 
 ## Les tokens
 
-Déclarés dans `site.config.ts`, injectés en variables CSS sur `:root`. La liste
-est courte exprès — elle doit tenir dans la tête.
+Déclarés dans `site.config.ts`, injectés en variables CSS sur `:root`. Les
+**familles sont fermées** — `resolveTokens` refuse celle que le socle ne porte
+pas —, et un site ne déclare que ce que sa DA change ; le reste vient du socle.
 
-Établie en phase 1 et vérifiable : `resolveTokens` refuse une famille ou un nom
-que le socle ne porte pas, ce qui rend l'arbitrage impossible à contourner par
-distraction. Un site ne déclare que ce que sa DA change ; le reste vient du
-socle.
-
-| Famille | Tokens |
+| Famille | Tokens du socle |
 |---|---|
 | Couleurs | `--color-bg` `--color-fg` `--color-muted` `--color-accent` `--color-accent-fg` `--color-border` `--color-danger` `--color-surface` `--color-contrast` `--color-contrast-fg` |
 | Typographies | `--font-title` `--font-body` |
 | Échelle de texte | `--text-xs` → `--text-5xl`, de 0,8125 à 4 rem |
+| Graisses | `--weight-body` `--weight-medium` `--weight-strong` `--weight-title` |
+| Approche | `--tracking-title` `--tracking-display` `--tracking-tight` `--tracking-caps` |
+| Interlignage | `--leading-title` `--leading-body` |
+| Alignement | `--align-heading` : `center` ou `start` |
 | Espacement | `--space-1` → `--space-10`, de 0,25 à 8 rem |
 | Rayons | `--radius-sm` `--radius-md` `--radius-lg` `--radius-xl` |
 | Largeurs | `--width-content` `--width-wide` |
+| Ombres | aucune dans le socle |
+
+**Le caractère des titres est un token** (D228). La graisse, l'approche,
+l'interlignage et l'alignement de l'en-tête d'une section se règlent dans
+`site.config.ts` : c'est ce qui fait que deux sites n'ont pas la même voix une
+fois la police changée. `--align-heading` sert à la fois à `text-align` et au
+placement de la boîte — `align-self` ou `justify-self` —, qui acceptent les
+deux mêmes mots.
+
+**Un site ajoute ses propres noms** (D229). Ce qu'une maquette porte et que le
+socle ne dit pas — une seconde couleur, une ombre, un rayon — se déclare dans
+la famille qui lui correspond :
+
+```ts
+tokens: {
+  color: { accentSoft: '#dfe7ff' },
+  shadow: { card: '0 1px 2px rgb(0 0 0 / 0.08)' },
+}
+```
+
+`accentSoft` devient `--color-accent-soft`, que les blocs du dépôt citent comme
+un token du socle. `basalte lint` refuse un token cité que ni le socle ni le
+site ne déclare (`style/token`) : une variable CSS inconnue ne produit aucune
+erreur, et une faute de frappe donnerait un bloc sans couleur.
 
 **Les couleurs portent trois plans** (D182), et c'est d'eux que vient le rythme
 d'une page :
@@ -48,13 +72,46 @@ d'une page :
 Le troisième existe pour lui-même : sans lui, un bandeau inversé détourne
 l'accent, et un site qui veut ce bandeau noir n'a plus d'accent nulle part.
 
-**Il n'y a pas de famille `shadow`** (D183) : sur le site, un filet d'un pixel
-sépare deux plans, et le seul élément qui flotte est l'en-tête collant. Le
-panel tient la même règle, et la sienne s'y ajoute : trois ombres, pour ce qui
-flotte vraiment — un menu, une fenêtre, une snackbar (D226).
+**Les blocs du socle ne portent aucune ombre** (D183) : un filet d'un pixel y
+sépare deux plans, et le seul élément qui flotte est l'en-tête collant. La
+famille `shadow` existe pour qu'un site déclare les siennes (D229). Le panel
+tient la même règle, et la sienne s'y ajoute : trois ombres, pour ce qui flotte
+vraiment — un menu, une fenêtre, une snackbar (D226).
 
-Un besoin qui ne rentre pas dans cette liste est un token à ajouter au socle,
-jamais une valeur en dur dans un bloc.
+Un besoin qui ne rentre dans aucun token est un token à déclarer — dans le
+site s'il lui est propre, dans le socle s'il sert à plusieurs —, jamais une
+valeur en dur dans un bloc.
+
+## Les polices
+
+Un site sert ses polices lui-même (D230). Chaque fichier `.woff2` vit dans
+`public/fonts/` et se déclare sous `fonts` ; c'est le token `font` qui dit où
+la famille sert.
+
+```ts
+fonts: [
+  { family: 'Fraunces', src: '/fonts/fraunces.woff2', weight: '100 900', preload: true },
+],
+tokens: { font: { title: '"Fraunces", Georgia, serif' } },
+```
+
+Le socle écrit le `@font-face` et, pour un fichier marqué `preload`, la balise
+qui le demande avant la feuille. Aucune adresse hors de `/fonts/` n'est
+acceptée : aucun tiers n'apprend qu'une page a été ouverte. `basalte lint`
+refuse une police dont le fichier manque.
+
+`preload` va à la police du haut de la page, et à elle seule. Une police
+arrive après le premier affichage : sous `display: 'swap'`, la valeur par
+défaut, le texte change de dessin à son arrivée, et un repli de proportions
+voisines borne le décalage ; `display: 'optional'` ne change jamais une page
+déjà affichée, au prix d'une première visite parfois rendue dans le repli.
+
+## Ce que le socle fournit, et ce qu'un site écrit
+
+Les blocs du socle portent ce que tout site demande. La section qui fait
+reconnaître un site — son bandeau, sa mise en avant — s'écrit dans son dépôt,
+depuis sa maquette, avec ses tokens : un bloc sur mesure est libre de sa
+structure, et tenu sur ses seules valeurs.
 
 C'est ce qui fait que le même bloc `hero` a une allure radicalement différente
 d'un client à l'autre sans qu'une ligne de son code change.
@@ -225,10 +282,12 @@ Courtes, et elles ne remplacent pas ta DA. Ce sont des repères, pas des règles
 La skill `design` du dépôt client fait, dans cet ordre :
 
 1. relève dans la maquette ce qui est **token** et ce qui est **structure**
-2. ajuste les tokens de `site.config.ts` — jamais le CSS d'un bloc
-3. si la structure est nouvelle, crée un bloc (`nouveau-bloc`)
-4. vérifie le plancher ci-dessus, puis `basalte check`
+2. ajuste les tokens de `site.config.ts` — jamais le CSS d'un bloc —, polices
+   et caractère des titres compris
+3. déclare sous un nom du site ce qu'aucun token du socle ne porte
+4. si la structure est nouvelle, crée un bloc (`nouveau-bloc`)
+5. vérifie le plancher ci-dessus, puis `basalte check`
 
 Si une maquette impose une valeur qu'aucun token ne porte, l'arbitrage se fait
-là et pas ailleurs : soit la maquette s'aligne sur l'échelle, soit l'échelle
-gagne une valeur. Jamais un `padding: 27px` isolé dans un bloc.
+là et pas ailleurs : soit la maquette s'aligne sur l'échelle, soit le site
+déclare la valeur sous un nom. Jamais un `padding: 27px` isolé dans un bloc.

@@ -83,24 +83,24 @@ const items = props.items.map((item) => ({
     flex-direction: column;
     gap: var(--space-4);
     max-width: var(--width-content);
-    margin-inline: auto;
-    text-align: center;
+    align-self: var(--align-heading);
+    text-align: var(--align-heading);
   }
 
   .pricing__title {
     margin: 0;
     font-family: var(--font-title);
     font-size: clamp(var(--text-2xl), 5vw, var(--text-3xl));
-    font-weight: 600;
-    line-height: 1.15;
-    letter-spacing: -0.02em;
+    font-weight: var(--weight-title);
+    line-height: var(--leading-title);
+    letter-spacing: var(--tracking-title);
   }
 
   .pricing__intro {
     margin: 0;
     color: var(--color-muted);
     font-size: clamp(var(--text-base), 2.5vw, var(--text-lg));
-    line-height: 1.55;
+    line-height: var(--leading-body);
   }
 
   .pricing__list {
@@ -126,8 +126,8 @@ const items = props.items.map((item) => ({
     margin: 0;
     font-family: var(--font-title);
     font-size: var(--text-lg);
-    font-weight: 600;
-    letter-spacing: -0.01em;
+    font-weight: var(--weight-title);
+    letter-spacing: var(--tracking-tight);
   }
 
   .pricing__price {
@@ -137,9 +137,9 @@ const items = props.items.map((item) => ({
     margin: 0;
     font-family: var(--font-title);
     font-size: var(--text-2xl);
-    font-weight: 600;
+    font-weight: var(--weight-title);
     line-height: 1.1;
-    letter-spacing: -0.02em;
+    letter-spacing: var(--tracking-title);
     text-wrap: balance;
   }
 
@@ -147,13 +147,13 @@ const items = props.items.map((item) => ({
     color: var(--color-muted);
     font-family: var(--font-body);
     font-size: var(--text-sm);
-    font-weight: 400;
+    font-weight: var(--weight-body);
     letter-spacing: normal;
   }
 
   .pricing__body {
     color: var(--color-muted);
-    line-height: 1.55;
+    line-height: var(--leading-body);
   }
 
   .pricing__body :global(p) {

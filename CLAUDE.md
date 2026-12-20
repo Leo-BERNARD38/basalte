@@ -110,7 +110,7 @@ départ — pas de mémoïsation écrite à la main.
 ```
 src/
 ├── site/           site.config.ts : chargement, langues, tokens → CSS,
-│                   capacités déclarées
+│                   polices, capacités déclarées
 ├── fields/         DSL f.* → schéma Zod + description d'interface
 ├── content/        format de page, lecture, validation, messages français
 ├── media/          ingestion sharp, manifeste, résolution, emplois ;
@@ -197,7 +197,11 @@ Détail dans `docs/conventions.md`. L'essentiel :
   jamais d'une media query par bloc (D184) ; le plan d'une section — fond,
   retrait, ou inversé — vient de son **type**, jamais d'un champ (D185) ; et le
   bouton vit une seule fois, dans `src/astro/base.css`, que `lint` contrôle
-  comme un bloc (D186). Le panel a sa propre couche de tokens,
+  comme un bloc (D186) ; le caractère d'un titre — graisse, approche,
+  interlignage, alignement — est un token lui aussi (D228), un site ajoute
+  ses propres noms dans les familles du socle et `lint` refuse un token cité
+  que personne ne déclare (D229), et il sert ses polices lui-même depuis
+  `public/fonts/` (D230). Le panel a sa propre couche de tokens,
   `src/admin/tokens.ts` (D95), contrôlée par le même `lint` (D164), et elle
   a la sobriété d'un outil de développeur (D226) : des gris neutres, un filet
   d'un pixel sur chaque plan et l'ombre pour ce qui flotte, l'encre pleine

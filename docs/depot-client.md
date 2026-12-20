@@ -28,6 +28,7 @@ mon-client/
 ├── content/media.json · documents.json · chrome.json · business.json
 │                          les manifestes, pas des pages
 ├── public/media/ · public/documents/
+├── public/fonts/           les polices du site, déclarées sous `fonts`
 ├── public/favicon.svg     à remplacer par le logo du client
 ├── src/blocks/            les blocs sur mesure de ce site
 ├── src/chrome/            l'en-tête et le pied de page, s'ils sont redessinés
@@ -98,13 +99,14 @@ export default defineSite({
   leads: { purgeAfterMonths: 12 },
   capabilities: { documents: true },// ce que ce site fait
   tokens: { /* la DA — voir design.md */ },
+  fonts: [ /* les polices servies par le site — voir design.md */ ],
 })
 ```
 
 **`capabilities` dit ce que le site fait**, et se lit à l'exécution : rien de
 ce qu'`init` a choisi n'est irréversible, une capacité se change en modifiant
-une ligne (D98). La liste est fermée comme celle des tokens — un nom inconnu
-est refusé au chargement.
+une ligne (D98). La liste est fermée — un nom inconnu est refusé au
+chargement.
 
 | Capacité | Défaut | Effet |
 |---|---|---|

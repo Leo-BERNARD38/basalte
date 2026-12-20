@@ -64,17 +64,17 @@ const intro = pick(props.intro, language)
     flex-direction: column;
     gap: var(--space-4);
     max-width: var(--width-content);
-    margin-inline: auto;
-    text-align: center;
+    align-self: var(--align-heading);
+    text-align: var(--align-heading);
   }
 
   .steps__title {
     margin: 0;
     font-family: var(--font-title);
     font-size: clamp(var(--text-2xl), 5vw, var(--text-3xl));
-    font-weight: 600;
-    line-height: 1.15;
-    letter-spacing: -0.02em;
+    font-weight: var(--weight-title);
+    line-height: var(--leading-title);
+    letter-spacing: var(--tracking-title);
   }
 
   .steps__intro {
@@ -82,7 +82,7 @@ const intro = pick(props.intro, language)
     margin: 0;
     color: var(--color-muted);
     font-size: clamp(var(--text-base), 2.5vw, var(--text-lg));
-    line-height: 1.55;
+    line-height: var(--leading-body);
   }
 
   .steps__list {
@@ -115,7 +115,7 @@ const intro = pick(props.intro, language)
     color: var(--color-accent-fg);
     font-family: var(--font-title);
     font-size: var(--text-sm);
-    font-weight: 600;
+    font-weight: var(--weight-strong);
     content: counter(step);
   }
 
@@ -123,15 +123,15 @@ const intro = pick(props.intro, language)
     margin: 0;
     font-family: var(--font-title);
     font-size: var(--text-lg);
-    font-weight: 600;
+    font-weight: var(--weight-title);
     line-height: 1.25;
-    letter-spacing: -0.01em;
+    letter-spacing: var(--tracking-tight);
   }
 
   .steps__item-body {
     margin: 0;
     color: var(--color-muted);
-    line-height: 1.55;
+    line-height: var(--leading-body);
   }
 
   @media (min-width: 48rem) {

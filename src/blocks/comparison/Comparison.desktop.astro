@@ -110,24 +110,24 @@ const rows = props.rows.map((row) => ({
     flex-direction: column;
     gap: var(--space-4);
     max-width: var(--width-content);
-    margin-inline: auto;
-    text-align: center;
+    align-self: var(--align-heading);
+    text-align: var(--align-heading);
   }
 
   .comparison__title {
     margin: 0;
     font-family: var(--font-title);
     font-size: clamp(var(--text-2xl), 3.5vw, var(--text-3xl));
-    font-weight: 600;
-    line-height: 1.15;
-    letter-spacing: -0.02em;
+    font-weight: var(--weight-title);
+    line-height: var(--leading-title);
+    letter-spacing: var(--tracking-title);
   }
 
   .comparison__intro {
     margin: 0;
     color: var(--color-muted);
     font-size: var(--text-lg);
-    line-height: 1.55;
+    line-height: var(--leading-body);
   }
 
   /* Un tableau ne se replie pas : passé une certaine largeur de texte il
@@ -146,7 +146,7 @@ const rows = props.rows.map((row) => ({
   .comparison__table td {
     padding: var(--space-4) var(--space-5);
     border-bottom: 1px solid var(--color-border);
-    font-weight: 400;
+    font-weight: var(--weight-body);
     vertical-align: baseline;
   }
 
@@ -162,8 +162,8 @@ const rows = props.rows.map((row) => ({
     display: block;
     font-family: var(--font-title);
     font-size: var(--text-lg);
-    font-weight: 600;
-    letter-spacing: -0.01em;
+    font-weight: var(--weight-strong);
+    letter-spacing: var(--tracking-tight);
   }
 
   .comparison__column-note {
@@ -175,7 +175,7 @@ const rows = props.rows.map((row) => ({
 
   .comparison__label {
     width: 34%;
-    font-weight: 600;
+    font-weight: var(--weight-strong);
   }
 
   .comparison__table td {
@@ -184,6 +184,6 @@ const rows = props.rows.map((row) => ({
 
   .comparison__table td.comparison__value--mine {
     color: var(--color-fg);
-    font-weight: 500;
+    font-weight: var(--weight-medium);
   }
 </style>
