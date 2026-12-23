@@ -102,6 +102,9 @@ soit.
 basalte release minor
 ```
 
+Le plus souvent, tu n'as pas à la lancer : une pull request qui porte sa note
+dans `notes/vX.Y.Z.md` publie sa version **à la fusion dans `main`** (D240).
+
 Une commande, et pas une suite de gestes à retenir : elle enchaîne `verify`, le
 numéro, le commit, le tag et le push, refuse tout ce qui peut l'être avant
 d'écrire quoi que ce soit, et défait tout si une étape lâche avant le push.
@@ -460,8 +463,8 @@ git checkout -b une-branche
 # … le code, avec Claude
 npm run verify
 
-# 2. publier — une première fois pour ébaucher la note, une seconde pour publier
-basalte release minor
+# 2. écrire notes/vX.Y.Z.md dans la même branche, puis fusionner :
+#    l'arrivée dans main publie la version
 
 # 3. dans chaque dépôt client
 npm run update

@@ -24,7 +24,7 @@ arrive dans le panel sur « Votre site », qui dit où en est le site et le gest
 qui va avec, quatre destinations en tout. Un site
 se crée, se met en
 production et se monte de version en une commande chacune ; une version du
-socle se publie en une commande aussi. **Pourquoi** chaque choix a été fait est
+socle se publie à la fusion dans `main`, sur la note que la pull request porte. **Pourquoi** chaque choix a été fait est
 dans `docs/decisions.md`, qui est la mémoire du projet ; ce que le socle garantit
 et comment on le prouve est dans `docs/implementation.md`.
 
@@ -267,6 +267,7 @@ dangereuses. Raisons détaillées dans `docs/securite.md`.
 | `basalte admin:login --user <email> [--create] [--origin <url>]` | lien de connexion de secours (SSH), et création du compte |
 | `basalte update-all <liste>` | monte de version une liste de sites |
 | `basalte release <rang\|X.Y.Z>` | publie une version du socle, ou n'a rien publié |
+| `basalte release --pending` | publie la version que la note en attente annonce : la CI la joue à chaque arrivée dans `main` (D240) ; `--check` le dit sans publier |
 
 `basalte check` s'exécute à l'enregistrement dans le panel, avant chaque build
 et en pré-commit d'un dépôt client ; les hooks de ce dépôt-ci sont ceux de

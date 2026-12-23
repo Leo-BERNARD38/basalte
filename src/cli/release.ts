@@ -4,8 +4,13 @@
 // s’arrête, la seconde publie. Le rang et l’effet sur un site existant sont un
 // jugement qu’aucune commande ne rend à la place de celui qui publie — mais
 // tout ce qui l’entoure, lui, se refuse.
+//
+// `--pending` lit la version dans la note qui attend : c’est ce que la CI joue
+// à chaque arrivée dans `main`. `--check` dit la même chose sans publier, sur
+// une pull request (D240).
 
 import { readSocle } from '../client/socle.js'
+import { findPending } from '../release/pending.js'
 import {
   applyRelease,
   planRelease,
@@ -13,7 +18,15 @@ import {
   RANKS,
   type Plan,
 } from '../release/release.js'
-import { fails, fix, heading, line, positionals, succeeds } from './args.js'
+import {
+  fails,
+  fix,
+  hasFlag,
+  heading,
+  line,
+  positionals,
+  succeeds,
+} from './args.js'
 import type { Result } from './run.js'
 
 /** La table de `docs/mise-a-jour.md`, là où le rang se choisit. */
@@ -33,8 +46,38 @@ export async function release(
   argv: readonly string[],
   cwd: string,
 ): Promise<Result> {
-  const target = positionals(argv)[0]
+  const pending = hasFlag(argv, '--pending')
+  const check = hasFlag(argv, '--check')
 
+  if (!pending && !check) return await publish(positionals(argv)[0], cwd)
+
+  const found = await findPending(cwd, readSocle())
+
+  if (found.kind === 'blocked') {
+    return fails([...heading('release'), line('error', found.reason)])
+  }
+
+  if (found.kind === 'nothing') {
+    return succeeds([
+      ...heading('release'),
+      line('ok', `rien de livré n’a changé depuis v${found.last}`),
+    ])
+  }
+
+  if (check) {
+    return succeeds([
+      ...heading('release'),
+      line('ok', `la fusion publiera v${found.version}`),
+    ])
+  }
+
+  return await publish(found.version, cwd)
+}
+
+async function publish(
+  target: string | undefined,
+  cwd: string,
+): Promise<Result> {
   if (target === undefined) {
     return fails([
       `« basalte release » attend un rang (${RANKS.join(', ')}) ou un numéro « X.Y.Z ».`,

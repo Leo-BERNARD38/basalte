@@ -1,0 +1,40 @@
+name: Publication
+
+# Une arrivée dans main publie la version que sa note annonce (D240). Toute la
+# logique est dans `basalte release` : ce job ne fait que la jouer.
+#
+# Le commit et le tag sont poussés avec le jeton du job, et GitHub ne relance
+# aucun workflow sur un push de ce jeton : la publication ne se rappelle pas
+# elle-même.
+
+on:
+  push:
+    branches: [main]
+
+permissions:
+  contents: write
+
+# Deux fusions rapprochées se suivent, jamais ne se croisent.
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      # La branche telle qu'elle est maintenant, et non le commit qui a
+      # déclenché le job : la commande refuse un clone en retard.
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+      - run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+      - run: npm run release:pending
