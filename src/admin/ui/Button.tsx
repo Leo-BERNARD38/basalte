@@ -16,7 +16,7 @@ type ButtonProps = Omit<ComponentProps<'button'>, 'type'> & {
   readonly type?: 'button' | 'submit' | undefined
   readonly variant?: Variant | undefined
   readonly tone?: 'danger' | undefined
-  readonly size?: 'xs' | 'sm' | undefined
+  readonly size?: 'xs' | 'sm' | 'lg' | undefined
   readonly block?: boolean | undefined
   readonly busy?: boolean | undefined
   /** L’icône qui précède le libellé. */

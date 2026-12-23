@@ -153,6 +153,20 @@
   color: var(--panel-color-text-muted);
 }
 
+/* Sous le doigt, la poignée et une ligne de menu prennent la cible tactile ; le
+   dessin de la poignée garde sa taille. */
+@media (pointer: coarse) {
+  .basalte-handle {
+    min-width: var(--panel-control-sm);
+    min-height: var(--panel-control-touch);
+    justify-content: center;
+  }
+
+  .basalte-menu > .basalte-row {
+    min-height: var(--panel-control-touch);
+  }
+}
+
 /* ---- Les marques ---- */
 
 /* Une marque est une pilule basse : l’aplat gris et l’encre secondaire, et
@@ -193,6 +207,11 @@
 
 .basalte-badge__dot[data-tone='online'] {
   background: var(--panel-color-success);
+}
+
+/* Ce qui vient d’arriver, et qu’on n’a pas ouvert : l’accent. */
+.basalte-badge__dot[data-tone='new'] {
+  background: var(--panel-color-accent);
 }
 
 /* La micro-marque tient dans la hauteur d’une ligne de liste : elle qualifie

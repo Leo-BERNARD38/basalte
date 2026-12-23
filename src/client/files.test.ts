@@ -319,6 +319,13 @@ describe('le dépôt généré', () => {
     expect(caddy).toContain('Content-Security-Policy')
   })
 
+  it('laisse le panel annoncer sa propre politique', () => {
+    const caddy = read('Caddyfile')
+
+    expect(caddy).toMatch(/^\s+\?Content-Security-Policy /m)
+    expect(caddy).toMatch(/^\s+\?X-Frame-Options /m)
+  })
+
   it('achemine « /admin » lui-même, pas seulement ce qui le suit', () => {
     expect(read('Caddyfile')).toContain('@panel path /admin /admin/*')
   })

@@ -1,21 +1,14 @@
 // L’écran « Compte » : le mot de passe, les appareils reconnus, l’apparence du
-// panel et le journal des connexions.
+// panel, le journal des connexions — et la porte de sortie.
 //
 // Ce qu’on vient y faire — changer un mot de passe, oublier un appareil —
-// tient en deux cartes, côte à côte, en tête de l’écran. L’apparence tient en
-// une ligne, sous elles. Le journal vient en dernier, sur toute la largeur, et
-// ne montre que ses dernières lignes : il vaut plus qu’un verrouillage, parce
-// qu’il montre au client ce qui se passe sur son site, mais deux cents lignes
-// de « connexion » posées à côté du mot de passe prenaient l’écran sans rien
-// lui apprendre de plus que les dix premières.
+// tient en deux cartes, côte à côte. L’apparence tient en une ligne, sous
+// elles. Le journal est replié au pied : il montre au client ce qui se passe sur
+// son site, et vaut en cela plus qu’un verrouillage, mais personne ne vient ici
+// pour le lire.
 //
 // L’apparence est le seul réglage qui ne parte pas au serveur : le mode est
 // celui de cet appareil, comme la taille d’une police (D208, D226).
-//
-// C’est aussi là qu’il apprend à qui écrire. Un client qui ne sait pas qui
-// appeler appelle quand même, et il appelle plus tard qu’il n’aurait dû : la
-// phrase est ici parce que c’est l’écran où l’on vient quand quelque chose ne
-// va pas.
 
 import { useEffect, useState } from 'react'
 
@@ -30,7 +23,7 @@ import { PREFERENCES, type Appearance } from './appearance.js'
 import { Waiting } from './Waiting.js'
 import { Button, IconButton } from './ui/Button.js'
 import { Field, TextField } from './ui/Field.js'
-import { Close } from './ui/icons.js'
+import { Close, Logout } from './ui/icons.js'
 import { Group, Spacer, Stack } from './ui/Layout.js'
 import { Modal } from './ui/Overlay.js'
 import { Banner, Card } from './ui/Surface.js'
@@ -56,12 +49,18 @@ const DEVICE_COLUMNS = 'minmax(0, 1fr) 148px'
 const JOURNAL_COLUMNS = '148px minmax(0, 1fr) minmax(0, 1fr) 116px'
 
 export function Account({
+  account,
   appearance,
   onAppearance,
+  onLeave,
   onSignedOut,
 }: {
+  /** L’adresse sous laquelle on est connecté. */
+  readonly account: string
   readonly appearance: Appearance
   readonly onAppearance: (appearance: Appearance) => void
+  /** Se déconnecter. */
+  readonly onLeave: () => void
   readonly onSignedOut: (message: string) => void
 }) {
   const [session, setSession] = useState<SessionInfo | undefined>(undefined)
@@ -72,6 +71,7 @@ export function Account({
   const [changing, setChanging] = useState(false)
   const [forgetting, setForgetting] = useState(false)
   const [asked, setAsked] = useState(false)
+  const [unfolded, setUnfolded] = useState(false)
   const [whole, setWhole] = useState(false)
 
   const refresh = async () => {
@@ -170,6 +170,16 @@ export function Account({
           </Group>
         </Banner>
       )}
+
+      <Group gap="md" wrap>
+        <Text tone="muted">
+          Vous êtes connecté avec <strong>{account}</strong>
+        </Text>
+        <Spacer />
+        <Button icon={<Logout />} onClick={onLeave}>
+          Se déconnecter
+        </Button>
+      </Group>
 
       <div className="basalte-account">
         <Card>
@@ -317,7 +327,17 @@ export function Account({
               </Text>
             </Stack>
 
-            {session === undefined ? (
+            {!unfolded ? (
+              <Group>
+                <button
+                  type="button"
+                  className="basalte-link"
+                  onClick={() => setUnfolded(true)}
+                >
+                  Voir les dernières connexions
+                </button>
+              </Group>
+            ) : session === undefined ? (
               <Waiting what="Lecture du journal…" />
             ) : journal.length === 0 ? (
               <Text tone="meta" role="label">
@@ -360,7 +380,7 @@ export function Account({
               </div>
             )}
 
-            {hiddenCount > 0 && (
+            {unfolded && hiddenCount > 0 && (
               <Group>
                 <Button size="sm" onClick={() => setWhole(true)}>
                   Voir les {hiddenCount} précédentes

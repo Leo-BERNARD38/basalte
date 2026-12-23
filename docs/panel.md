@@ -50,39 +50,43 @@ reparcourus à chaque requête (D56) — une fois le serveur groupé,
 Le panel aura beaucoup de fonctions. Elles ne doivent jamais être visibles en
 même temps.
 
-**Six pages au plus, et deux d'entre elles n'existent que si le site les
-déclare.** L'hypothèse de départ en comptait six ; « Réglages » a été supprimée
-(D63) : langues et informations du site vivent dans `site.config.ts`, versionné,
-que le client n'édite pas. « Actualités » a pris sa place, et pour la raison
-inverse (D154) : ce n'était pas un écran vide.
+**Quatre destinations au plus, et « Compte » à part** (D231). C'est la carte du
+panel : une page nouvelle y trouve d'abord sa place, ou ne se fait pas.
 
-| Page | Contenu |
-|---|---|
-| Édition | l'aperçu de la page, ses sections, et le panneau de la section choisie — l'écran par défaut |
-| Actualités | les billets du journal, leur formulaire et leur aperçu — seulement si le site déclare un `journal` |
-| Médias | la médiathèque |
-| Messages | les leads du formulaire de contact |
-| Statistiques | le rapport d'audience — seulement si le site déclare `analytics` |
-| Compte | apparence, mot de passe, appareils, journal de connexion — derrière la roue crantée du rail, pas dans ses destinations (D204, D222) |
+| Écran | La question à laquelle il répond | Son action |
+|---|---|---|
+| Votre site | où en est mon site, qui m'a écrit, qui est venu — l'écran d'arrivée | celle que l'état demande : mettre en ligne, reprendre, corriger, ou voir le site |
+| Pages | changer un texte, une photo, l'ordre des sections ; l'en-tête, le pied et la fiche de l'entreprise | Enregistrer, puis Mettre en ligne |
+| Actualités | écrire, reprendre ou retirer une actualité — seulement si le site déclare un `journal` | Écrire ; dans une actualité, la même que « Pages » |
+| Messages | lire ce qu'on a reçu du formulaire, et y répondre | Répondre par email |
+| Compte | mot de passe, appareils, apparence, connexions, se déconnecter — au pied de la navigation, en haut à droite sur un téléphone | — |
 
-Ce que le socle a gagné depuis n'en a ajouté aucune : l'en-tête, le pied de page
-et la fiche d'entreprise s'éditent depuis « Édition », comme des entrées de plus
-dans la liste des pages. C'est là que les deux premiers se règlent bien,
-puisque c'est là qu'on les voit ; et la troisième n'a pas de quoi remplir un
-écran à elle seule.
+Ce qui n'a pas d'écran a sa place ailleurs, et une seule :
 
-**« Actualités » ne ressemble pas à « Édition », et c'est le fond de la
-chose.** Un billet n'a ni sections à choisir, ni ordre à régler : on ouvre, on
-écrit, on enregistre. L'écran est donc **la liste de ses billets en pleine
-largeur** (D220) — une carte par billet, sa couverture, sa date, sa parution et
-ce qu'il lui reste à traduire —, par date décroissante : le client vient y
-chercher ce qu'il a écrit hier, pas ce qu'il a écrit il y a deux ans. Les trois
-gestes qu'il fait s'y voient d'un coup d'œil : créer, reprendre, supprimer.
-« Nouveau billet » ne demande qu'un titre, et écrire ouvre un **second niveau**
-qui remplace le contenu de l'écran — l'aperçu et le volet du billet, la forme de
-« Édition ». C'est le seul écran d'où le client **crée** et **détruit** du
-contenu ; le sélecteur de « Édition » ne pouvait pas l'accueillir, étant un menu
-déroulant qu'une trentaine d'entrées rend inutilisable.
+- **les images et les documents**, dans la fenêtre qu'ouvre leur champ (D233) ;
+- **les visites**, sur « Votre site » : trente jours, la comparaison avec les
+  trente précédents quand le journal du serveur les couvre, et les trois pages
+  les plus vues ;
+- **les langues et les informations du site**, dans `site.config.ts`, versionné,
+  que le client n'édite pas (D63) ;
+- **l'en-tête, le pied de page et la fiche d'entreprise**, dans le menu des
+  pages : les deux premiers se règlent bien là où on les voit, et la troisième
+  n'a pas de quoi remplir un écran.
+
+**« Votre site » dit une chose à la fois.** `src/admin/standing.ts` range les
+états par ce qui presse : une mise en ligne qui tourne, un travail non
+enregistré, un point qui bloque, un échec, une première mise en ligne, des
+modifications en attente — et, quand rien de tout cela n'est vrai, « Votre site
+est à jour ». Ce qui attend se lit dans git (D236), et porte le nom des pages
+concernées.
+
+**« Actualités » ne ressemble pas à « Pages », et c'est le fond de la chose.**
+Une actualité n'a ni sections à choisir, ni ordre à régler : on ouvre, on écrit,
+on enregistre. L'écran est donc une liste, par date décroissante, une ligne par
+actualité : sa couverture, son titre, sa date, ce qu'il reste à traduire, et son
+état — brouillon, à mettre en ligne, en ligne. « Écrire » ne demande qu'un titre,
+et ouvre un **second niveau** qui remplace la liste : l'aperçu et le volet, la
+forme de « Pages ».
 
 La destination « Messages » porte une pastille tant qu'un message n'est pas lu ;
 ouvrir un message le marque lu, sans que le client coche quoi que ce soit. Le
@@ -90,28 +94,23 @@ badge orange « non transmis » ne paraît que sur une notification **réellemen
 manquée** (D128) : sur un site qui ne prévient personne, l'afficher partout
 serait une alarme qui ne veut rien dire.
 
-Arriver à dix pages signifie que deux d'entre elles auraient dû fusionner. La
-hiérarchie suit la fréquence d'usage : le client édite chaque semaine, il
-consulte ses statistiques une fois par mois.
-
 ### Le « ? » de l'en-tête
 
-Le panel ne s'explique pas dans un écran d'aide — ce serait la septième page que
-D63 refuse, et il faudrait l'ouvrir en sachant qu'elle existe. Ce qui n'est pas
+Le panel ne s'explique pas dans un écran d'aide — ce serait une page de plus, et il faudrait l'ouvrir en sachant qu'elle existe. Ce qui n'est pas
 clair se dit **là où la question se pose** (D134), mais **quand on le demande**
 (D169) : un « ? » dans l'en-tête déplie ce que cet écran-là explique, et rien
 d'autre.
 
 Les phrases étaient posées en permanence. Elles occupaient huit paragraphes gris
-sur les six écrans, tous les jours, pour expliquer des boutons à quelqu'un qui
+sur tous les écrans, tous les jours, pour expliquer des boutons à quelqu'un qui
 les connaît depuis sa deuxième visite — et le premier reproche fait au panel a
 été celui-là. Une réponse qu'on n'a pas demandée est du bruit ; la même, à un
 clic, ne coûte rien.
 
 Elles vivent toutes dans `src/admin/Help.tsx`, et nulle part ailleurs : deux
 endroits auraient divergé à la première correction. La première note est sur
-tous les écrans — les deux boutons y sont aussi, et c'est la question que le
-client pose le plus souvent.
+tous les écrans : enregistrer n'est pas mettre en ligne, et c'est la question
+que le client pose le plus souvent.
 
 L'adresse vient d'`EMAIL_ADMIN`, déjà dans le `.env` : aucune variable nouvelle,
 et pas de seconde source à faire diverger. Vide, les phrases s'arrêtent avant
@@ -137,17 +136,15 @@ section ». Il est aussi la seule prose de `basalte inventory`.
 **Deux niveaux de navigation au maximum.** Menu, puis page. Jamais un troisième
 étage d'onglets : une page qui réclame des onglets est deux pages.
 
-**Trois informations lisibles en permanence**, sans cliquer :
+**Une seule action par barre** (D232). « Enregistrer » et « Mettre en ligne »
+sont un même bouton, `src/admin/Commit.tsx` : il dit « Enregistrer » tant qu'il y
+a de quoi, « Enregistré » le temps d'une seconde et demie, puis « Mettre en
+ligne » s'il reste quelque chose à y mettre, et « À jour » sinon. Sa largeur ne
+bouge pas, et le temps d'arrêt empêche un double clic de publier.
 
-- ai-je des modifications non publiées ?
-- quand ai-je publié pour la dernière fois ?
-- est-ce que quelque chose est cassé ?
-
-Elles suppriment l'essentiel des questions que le client poserait autrement.
-
-**Un seul endroit pour agir sur l'état du site** : la barre d'enregistrement et
-de publication, toujours à la même place à l'écran. Jamais deux boutons
-« Publier » à deux endroits.
+**Un problème ne se montre que s'il bloque** (D235). Les avertissements de
+`basalte check` demandent de regarder le site comme un tout : ils restent à la
+commande.
 
 **Rien ne fait perdre un brouillon sans le dire.** Ouvrir une autre page — ou un
 autre billet — sur des modifications non enregistrées demande confirmation, fermer l'onglet passe par
@@ -248,7 +245,7 @@ jamais la couleur seule pour porter un état — demande encore de regarder un
 Le panel n'emploie aucune bibliothèque d'interface (D175). Ses composants vivent
 dans `src/admin/ui/`, un fichier par famille : la mise en place, la
 typographie, les boutons, le champ et ce qui l'entoure, la ligne de liste, les
-marques, les interrupteurs, les onglets, les surfaces, ce qui flotte, la
+marques, les interrupteurs, les surfaces, ce qui flotte, la
 navigation, ce qui dit qu'une chose se passe, et le jeu d'icônes. Chaque glyphe
 y porte le nom du geste qu'il dit, et le tracé de Lucide qu'il recopie est noté
 à côté : c'est ce qui permet de retrouver un tracé dans le catalogue, et d'en
@@ -257,7 +254,7 @@ ajouter un sans se demander comment le nommer.
 Une **carte peut tenir la hauteur qu'on lui laisse** (D221) : en `fill`, elle
 devient une colonne dont `CardHead` reste en place et dont `CardBody` porte
 seul le défilement. C'est la forme du volet d'édition, de la liste des billets,
-des deux cartes de la boîte des messages et des deux de la médiathèque — la
+et des deux cartes de la boîte des messages — la
 carte tient, son contenu passe dessous. Une colonne qui défilait emmenait la
 carte entière, et le titre de ce qu'on lisait sortait par le haut. Sous
 1 200 px, ces écrans rendent le défilement à la page : une colonne ne peut pas
@@ -311,16 +308,17 @@ inline, sous licence ISC.
 ### Ce qui tient sur l'écran qu'on a
 
 La navigation est une **barre latérale** à partir de **1 200 px** (D227) : la
-marque du site en tête, une ligne par destination, « Réglages » au pied. En
+marque du site en tête, une ligne par destination, « Compte » au pied. En
 dessous, c'est un **rail compact** d'icônes, dont le libellé paraît en bulle au
-survol et au focus ; sous **600 px**, une barre en bas de l'écran, et la roue
+survol et au focus ; sous **600 px**, une barre en bas de l'écran, et le compte
 rejoint la barre d'application, qui s'empile.
 
-L'écran d'édition tient l'aperçu et le volet côte à côte à partir de
+« Pages » tient l'aperçu et le volet côte à côte à partir de
 **1 320 px** (D212, D227) : l'aperçu prend ce qui reste, réduit à l'échelle de
 sa colonne (D213), et le volet garde sa largeur. En dessous, le volet devient
 un **tiroir** posé au bord de fin de l'aperçu, qu'un bouton sur l'aperçu
-rouvre.
+rouvre. Sous 600 px, l'aperçu — au rendu mobile — et la liste des sections
+s'empilent ; dans une section, le formulaire prend tout l'écran.
 
 L'écran de connexion tient en **une colonne** sur le fond (D227) : la marque du
 site, le titre, une phrase, et le formulaire dans une carte.
@@ -490,14 +488,14 @@ ne valide toujours rien (D58) : il range un verdict qui vient du serveur.
 **Ce qui n'est pas dans le panel.** Le client n'ajoute ni page ni section
 (D3) : il modifie, réordonne, masque, et remplit ou vide une liste répétable.
 
-### L'écran d'édition
+### « Pages »
 
 Deux colonnes (D218) : l'aperçu, et le volet de ce qu'on modifie.
 
 | Colonne | Ce qu'elle porte |
 |---|---|
-| gauche | `GET /admin/preview/<slug>` dans un cadre, en bureau — rendu à 1 024 px et réduit à l'échelle (D213) — ou en mobile. Sa barre porte le **choix de la page**, la bascule de support et le lien qui ouvre la page pour de vrai |
-| droite | le **volet**, une vue à la fois : la liste des sections, le titre et la description de la page, ou le formulaire de la section choisie. La langue écrite est en tête, sur toutes les vues |
+| gauche | `GET /admin/preview/<slug>` dans un cadre, en bureau — rendu à 1 024 px et réduit à l'échelle (D213) — ou en mobile. La barre d'application porte le **choix de la page**, qui est son titre, la bascule de support et le lien qui ouvre la page pour de vrai |
+| droite | le **volet**, une vue à la fois : la liste des sections, le formulaire de la section choisie, ou « Titre et description pour Google » (D234). La langue écrite est en tête, quand le site en a plusieurs |
 
 **L'aperçu est la surface de travail** (D219). On y désigne une section en
 cliquant dessus : elle se cerne au survol et se nomme, la section choisie garde
@@ -512,8 +510,8 @@ Ce que le volet garde, et que l'aperçu ne peut pas dire : l'**ordre** des
 sections, celles qui sont **masquées** — elles n'y paraissent pas —, et celles
 qu'un contrôle a **refusées**.
 
-« Actualités » ne prend cette forme qu'à son second niveau (D220) : la liste des
-billets d'abord, puis le billet ouvert, avec l'aperçu et son volet.
+« Actualités » ne prend cette forme qu'à son second niveau (D220) : la liste
+d'abord, puis l'actualité ouverte, avec l'aperçu et son volet.
 
 **Une liste répétable se parcourt repliée** (D163). Chaque élément est une
 ligne qui porte le champ que le bloc a désigné en `itemLabel` — la question
@@ -526,6 +524,8 @@ suit son contenu quand la liste se réordonne, jamais son rang.
 L'aperçu montre **le dernier enregistrement** : c'est ce que le dépôt contient,
 donc ce qui partira en ligne. Tant que des modifications ne le sont pas,
 l'écran le dit et le cadre se recharge au premier enregistrement réussi.
+La page neuve se charge sous celle qu'on regarde et prend sa place une fois
+prête, à la même hauteur (D239).
 Modifier le texte directement dans l'aperçu demande une route de rendu qui
 accepte un contenu en transit — ce n'est pas fait.
 
@@ -557,10 +557,7 @@ refus d'un contenu invalide marchent sans une ligne de plus. Les entrées qui ne
 sont pas des pages sont nommées au même endroit, `src/admin/asides.ts` : une
 quatrième s'y ajoute sans qu'une condition se répande dans les écrans.
 
-L'enregistrement et la mise en ligne vivent dans l'en-tête, à droite du titre :
-un seul endroit pour agir sur l'état du site, à la même place sur les six
-écrans. « Enregistrer » suit le badge et rien d'autre : un avertissement à côté
-d'un bouton éteint vaut moins que pas d'avertissement.
+L'action vit dans la barre d'application, à la même place partout (D214, D232).
 
 ## Médias
 
@@ -602,8 +599,8 @@ site.
 
 ### Les documents
 
-L'écran « Médias » porte aussi les documents, quand le site déclare la capacité
-`documents` — pas un sixième écran, D63 tient. Un document n'a rien à décrire :
+Un document se gère comme une image, depuis son champ (D233), quand le site
+déclare la capacité `documents`. Un document n'a rien à décrire :
 il n'est jamais affiché, seulement téléchargé, et le nom du fichier est tout ce
 que le manifeste retient.
 

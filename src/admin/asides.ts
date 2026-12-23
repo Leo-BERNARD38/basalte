@@ -3,7 +3,7 @@
 // L’en-tête et le pied de page en sont deux depuis la phase 9 ; la fiche
 // d’entreprise en est une troisième. Toutes trois portent du contenu validé
 // contre des schémas, sans route, sans métadonnées et sans sections qu’on
-// ajoute — elles s’éditent donc dans l’écran « Édition », qui sait déjà les
+// ajoute — elles s’éditent donc dans l’écran « Pages », qui sait déjà les
 // afficher, plutôt que dans un sixième écran que D63 refuse.
 //
 // Les nommer ici plutôt qu’en les testant une par une évite ce que la phase 9

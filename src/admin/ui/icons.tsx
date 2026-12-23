@@ -151,26 +151,6 @@ export function ArrowBack({ size, label }: IconProps) {
   )
 }
 
-/** `chevrons-up-down` — la flèche d’une liste déroulante, qui s’ouvre des deux côtés. */
-export function ArrowDropDown({ size, label }: IconProps) {
-  return (
-    <Glyph size={size} label={label}>
-      <Path d="m7 15 5 5 5-5" />
-      <Path d="m7 9 5-5 5 5" />
-    </Glyph>
-  )
-}
-
-/** `arrow-right` */
-export function ArrowForward({ size, label }: IconProps) {
-  return (
-    <Glyph size={size} label={label}>
-      <Path d="M5 12h14" />
-      <Path d="m12 5 7 7-7 7" />
-    </Glyph>
-  )
-}
-
 /** `check` */
 export function Check({ size, label }: IconProps) {
   return (
@@ -199,16 +179,6 @@ export function Close({ size, label = 'Fermer' }: IconProps) {
   )
 }
 
-/** `cloud-check` */
-export function CloudDone({ size, label }: IconProps) {
-  return (
-    <Glyph size={size} label={label}>
-      <Path d="m17 15-5.5 5.5L9 18" />
-      <Path d="M5.516 16.07A7 7 0 1 1 15.71 8h1.79a4.5 4.5 0 0 1 3.501 7.327" />
-    </Glyph>
-  )
-}
-
 /** `monitor` — le support bureau, dans le sélecteur d’aperçu et les réglages. */
 export function Computer({ size, label }: IconProps) {
   return (
@@ -216,19 +186,6 @@ export function Computer({ size, label }: IconProps) {
       <Rect x={2} y={3} width={20} height={14} rx={2} />
       <Line x1={8} y1={21} x2={16} y2={21} />
       <Line x1={12} y1={17} x2={12} y2={21} />
-    </Glyph>
-  )
-}
-
-/** `trash-2` */
-export function Delete({ size, label }: IconProps) {
-  return (
-    <Glyph size={size} label={label}>
-      <Path d="M10 11v6" />
-      <Path d="M14 11v6" />
-      <Path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6" />
-      <Path d="M3 6h18" />
-      <Path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2" />
     </Glyph>
   )
 }
@@ -301,6 +258,16 @@ export function Help({ size, label }: IconProps) {
   )
 }
 
+/** `house` */
+export function Home({ size, label }: IconProps) {
+  return (
+    <Glyph size={size} label={label}>
+      <Path d="M15 21v-8a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v8" />
+      <Path d="M3 10a2 2 0 0 1 .709-1.528l7-6a2 2 0 0 1 2.582 0l7 6A2 2 0 0 1 21 10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z" />
+    </Glyph>
+  )
+}
+
 /** `image` */
 export function Image({ size, label }: IconProps) {
   return (
@@ -344,29 +311,6 @@ export function Menu({ size, label }: IconProps) {
   )
 }
 
-/** `chart-column` — les statistiques. */
-export function Monitoring({ size, label }: IconProps) {
-  return (
-    <Glyph size={size} label={label}>
-      <Path d="M3 3v16a2 2 0 0 0 2 2h16" />
-      <Path d="M18 17V9" />
-      <Path d="M13 17V5" />
-      <Path d="M8 17v-3" />
-    </Glyph>
-  )
-}
-
-/** `ellipsis-vertical` */
-export function MoreVert({ size, label }: IconProps) {
-  return (
-    <Glyph size={size} label={label}>
-      <Circle cx={12} cy={12} r={1} />
-      <Circle cx={12} cy={5} r={1} />
-      <Circle cx={12} cy={19} r={1} />
-    </Glyph>
-  )
-}
-
 /** `newspaper` — les actualités. */
 export function Newspaper({ size, label }: IconProps) {
   return (
@@ -390,91 +334,12 @@ export function OpenInNew({ size, label }: IconProps) {
   )
 }
 
-/** `images` — la médiathèque. */
-export function PhotoLibrary({ size, label }: IconProps) {
-  return (
-    <Glyph size={size} label={label}>
-      <Path d="m22 11-1.296-1.296a2.4 2.4 0 0 0-3.408 0L11 16" />
-      <Path d="M4 8a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2" />
-      <Circle cx={13} cy={7} r={1} filled />
-      <Rect x={8} y={2} width={14} height={14} rx={2} />
-    </Glyph>
-  )
-}
-
-/** `cloud-upload` */
-export function Publish({ size, label }: IconProps) {
-  return (
-    <Glyph size={size} label={label}>
-      <Path d="M12 13v8" />
-      <Path d="M5 16.75A7 7 0 1115.71 9h1.79a4.5 4.5 0 011.5 8.742" />
-      <Path d="m9 16 3-3 3 3" />
-    </Glyph>
-  )
-}
-
-/** `save` */
-export function Save({ size, label }: IconProps) {
-  return (
-    <Glyph size={size} label={label}>
-      <Path d="M15.2 3a2 2 0 0 1 1.4.6l3.8 3.8a2 2 0 0 1 .6 1.4V19a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2z" />
-      <Path d="M17 21v-7a1 1 0 0 0-1-1H8a1 1 0 0 0-1 1v7" />
-      <Path d="M7 3v4a1 1 0 0 0 1 1h7" />
-    </Glyph>
-  )
-}
-
-/** `search` */
-export function Search({ size, label }: IconProps) {
-  return (
-    <Glyph size={size} label={label}>
-      <Path d="m21 21-4.34-4.34" />
-      <Circle cx={11} cy={11} r={8} />
-    </Glyph>
-  )
-}
-
-/** `settings` — les réglages, au pied de la navigation : ce qui appartient à la personne, pas au site. */
-export function Settings({ size, label }: IconProps) {
-  return (
-    <Glyph size={size} label={label}>
-      <Path d="M9.671 4.136a2.34 2.34 0 0 1 4.659 0 2.34 2.34 0 0 0 3.319 1.915 2.34 2.34 0 0 1 2.33 4.033 2.34 2.34 0 0 0 0 3.831 2.34 2.34 0 0 1-2.33 4.033 2.34 2.34 0 0 0-3.319 1.915 2.34 2.34 0 0 1-4.659 0 2.34 2.34 0 0 0-3.32-1.915 2.34 2.34 0 0 1-2.33-4.033 2.34 2.34 0 0 0 0-3.831A2.34 2.34 0 0 1 6.35 6.051a2.34 2.34 0 0 0 3.319-1.915" />
-      <Circle cx={12} cy={12} r={3} />
-    </Glyph>
-  )
-}
-
 /** `smartphone` — le support mobile, à côté du bureau. */
 export function Smartphone({ size, label }: IconProps) {
   return (
     <Glyph size={size} label={label}>
       <Rect x={6} y={2} width={12} height={20} rx={2} />
       <Path d="M12 18h.01" />
-    </Glyph>
-  )
-}
-
-/** `languages` */
-export function Translate({ size, label }: IconProps) {
-  return (
-    <Glyph size={size} label={label}>
-      <Path d="m5 8 6 6" />
-      <Path d="m4 14 6-6 2-3" />
-      <Path d="M2 5h12" />
-      <Path d="M7 2h1" />
-      <Path d="m22 22-5-10-5 10" />
-      <Path d="M14 18h6" />
-    </Glyph>
-  )
-}
-
-/** `upload` */
-export function Upload({ size, label }: IconProps) {
-  return (
-    <Glyph size={size} label={label}>
-      <Path d="M12 3v12" />
-      <Path d="m17 8-5-5-5 5" />
-      <Path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
     </Glyph>
   )
 }
@@ -487,17 +352,6 @@ export function VisibilityOff({ size, label }: IconProps) {
       <Path d="M14.084 14.158a3 3 0 0 1-4.242-4.242" />
       <Path d="M17.479 17.499a10.75 10.75 0 0 1-15.417-5.151 1 1 0 0 1 0-.696 10.75 10.75 0 0 1 4.446-5.143" />
       <Path d="m2 2 20 20" />
-    </Glyph>
-  )
-}
-
-/** `triangle-alert` */
-export function Warning({ size, label }: IconProps) {
-  return (
-    <Glyph size={size} label={label}>
-      <Path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3" />
-      <Path d="M12 9v4" />
-      <Path d="M12 17h.01" />
     </Glyph>
   )
 }

@@ -57,7 +57,7 @@
 /* Trois formes pour les mêmes destinations. À partir de 1 200 pixels, une
    barre latérale : la marque du site en tête, sur la hauteur de la barre
    d’application et sous le même filet ; une ligne par destination, l’icône
-   et le mot ; la roue des réglages au pied. Entre 600 et 1 200, la même
+   et le mot ; le compte au pied. Entre 600 et 1 200, la même
    colonne réduite à ses icônes, le mot en bulle au survol et au focus. Sous
    600, une barre en bas, l’icône au-dessus du mot. La destination ouverte
    porte l’aplat gris et un cran de graisse, comme la ligne choisie d’une
@@ -67,8 +67,8 @@
   flex-shrink: 0;
 }
 
-/* La colonne passe au-dessus de l’écran : la bulle d’une destination et le
-   menu des réglages débordent sur lui. */
+/* La colonne passe au-dessus de l’écran : la bulle d’une destination
+   déborde sur lui. */
 .basalte-nav[data-form='side'] {
   position: relative;
   z-index: 50;
@@ -127,8 +127,7 @@
   }
 }
 
-.basalte-nav__item[data-on='true'],
-.basalte-nav__item[aria-expanded='true'] {
+.basalte-nav__item[data-on='true'] {
   background: var(--panel-color-fill);
   color: var(--panel-color-text);
 }
@@ -138,7 +137,7 @@
 }
 
 @media (hover: hover) {
-  .basalte-nav__item:is([data-on='true'], [aria-expanded='true']):hover {
+  .basalte-nav__item[data-on='true']:hover {
     background: var(--panel-color-fill-hover);
   }
 }
@@ -156,25 +155,11 @@
   white-space: nowrap;
 }
 
-/* Les réglages tiennent le pied de la colonne, sous un filet. */
+/* Le compte tient le pied de la colonne, sous un filet. */
 .basalte-nav__foot {
   margin-top: auto;
   padding: var(--panel-space-sm);
   border-top: 1px solid var(--panel-color-border);
-}
-
-.basalte-nav__foot .basalte-anchor {
-  width: 100%;
-}
-
-/* Au pied de la colonne, le menu des réglages n’a pas de place en dessous :
-   il s’ouvre au-dessus de la roue, calé sur son bord gauche. */
-.basalte-nav__foot .basalte-menu {
-  top: auto;
-  right: auto;
-  bottom: 100%;
-  left: 0;
-  margin: 0 0 var(--panel-space-xs);
 }
 
 /* La marque du site : un carré à son initiale, à l’encre pleine, et son nom. */
@@ -211,21 +196,21 @@
   white-space: nowrap;
 }
 
-/* La roue de la barre d’application ne sert que sans colonne : avec elle,
-   les réglages sont au pied de la colonne. */
-.basalte-appbar__settings {
+/* Le compte de la barre d’application ne sert que sans colonne : avec elle,
+   il est à son pied. */
+.basalte-appbar__account {
   display: none;
 }
 
 /* ---- La barre d’application ---- */
 
-/* Le contexte, le titre, l’état, et le seul endroit où l’on agit sur l’état
-   du site. Sa place ne change pas d’un écran à l’autre (D214). Elle est un
-   plan blanc sous son filet, à la hauteur de la tête de la navigation, et
-   les deux filets n’en font qu’un. */
+/* Ce qui est ouvert, et l’action de l’écran. Sa place ne change pas d’un écran
+   à l’autre (D214). Elle est un plan blanc sous son filet, à la hauteur de la
+   tête de la navigation, et les deux filets n’en font qu’un. Elle passe
+   au-dessus du volet d’édition : le menu des pages s’ouvre depuis elle. */
 .basalte-appbar {
   position: relative;
-  z-index: 30;
+  z-index: 45;
   display: flex;
   align-items: center;
   gap: var(--panel-space-lg);
@@ -237,32 +222,14 @@
   background: var(--panel-color-surface);
 }
 
-/* Le fil : l’écran, une barre oblique, puis ce qui y est ouvert et son état.
-   Le titre tient sur une ligne et se coupe : c’est un billet ou une page
+/* Le titre tient sur une ligne et se coupe : c’est un billet ou une page
    qu’il nomme, et la barre n’est pas l’endroit où le lire en entier. */
 .basalte-appbar__heading {
   display: flex;
   min-width: 0;
+  flex: 1 1 auto;
   align-items: center;
   gap: var(--panel-space-sm);
-}
-
-.basalte-appbar__context {
-  flex-shrink: 0;
-  color: var(--panel-color-text-muted);
-  font-size: var(--panel-text-body);
-  white-space: nowrap;
-}
-
-.basalte-appbar__slash {
-  flex-shrink: 0;
-  color: var(--panel-color-border-strong);
-  font-size: var(--panel-text-body);
-}
-
-.basalte-appbar__heading > .basalte-group {
-  min-width: 0;
-  gap: var(--panel-space-sm) var(--panel-space-md);
 }
 
 .basalte-appbar .basalte-title {
@@ -270,6 +237,60 @@
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
+}
+
+/* Le titre qui se déplie : la page ouverte, et le menu des autres. */
+.basalte-page-title {
+  min-width: 0;
+  margin: 0;
+  font-size: inherit;
+}
+
+.basalte-page-title > button {
+  display: flex;
+  max-width: 100%;
+  min-height: var(--panel-control-md);
+  align-items: center;
+  gap: var(--panel-space-xs);
+  padding: 0 var(--panel-space-sm);
+  border: 0;
+  border-radius: var(--panel-radius-sm);
+  background: transparent;
+  color: var(--panel-color-text);
+  font-family: inherit;
+  font-size: var(--panel-text-title);
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  text-align: start;
+  cursor: pointer;
+}
+
+.basalte-page-title > button > span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.basalte-page-title > button > svg {
+  flex-shrink: 0;
+  color: var(--panel-color-text-muted);
+}
+
+.basalte-page-title > button:is(:hover, [aria-expanded='true']) {
+  background: var(--panel-color-fill);
+}
+
+@media (pointer: coarse) {
+  .basalte-page-title > button {
+    min-height: var(--panel-control-touch);
+  }
+}
+
+/* Le texte s’aligne sur les autres titres ; c’est l’aplat du survol qui
+   dépasse. */
+.basalte-appbar__heading > .basalte-anchor {
+  min-width: 0;
+  margin-left: calc(-1 * var(--panel-space-sm));
 }
 
 .basalte-appbar__actions,
@@ -389,17 +410,10 @@
 }
 
 /* Ce qui, dans un écran qui tient à la fenêtre, prend la hauteur restante :
-   la boîte des messages passe par un empilement, l’édition et le journal
-   sont posés directement. */
+   la boîte des messages passe par un empilement, l’édition est posée
+   directement. */
 .basalte-main[data-fill='true']
-  :where(
-    .basalte-edit,
-    .basalte-journal,
-    .basalte-inbox,
-    .basalte-messages,
-    .basalte-medias,
-    .basalte-library
-  ) {
+  :where(.basalte-edit, .basalte-inbox, .basalte-messages) {
   flex: 1;
   min-height: 0;
 }
@@ -502,7 +516,7 @@
   }
 
   .basalte-nav[data-form='side']
-    .basalte-nav__item:is(:hover, :focus-visible):not([aria-expanded='true'])
+    .basalte-nav__item:is(:hover, :focus-visible)
     .basalte-nav__label {
     clip-path: none;
     opacity: 1;
@@ -519,22 +533,10 @@
     justify-content: center;
     padding: var(--panel-space-sm) 0;
   }
-
-  .basalte-nav[data-form='side'] .basalte-nav__foot .basalte-anchor {
-    width: auto;
-  }
-
-  /* Réduite, la colonne n’a pas la largeur d’un menu : il s’ouvre à droite
-     de la roue, calé sur son bas. */
-  .basalte-nav[data-form='side'] .basalte-nav__foot .basalte-menu {
-    bottom: 0;
-    left: 100%;
-    margin: 0 0 0 var(--panel-space-md);
-  }
 }
 
-/* Sous 600 pixels, la navigation passe en bas, sur toute la largeur, et la
-   roue des réglages remonte au bout de la barre d’application. La barre
+/* Sous 600 pixels, la navigation passe en bas, sur toute la largeur, et le
+   compte remonte au bout de la barre d’application. La barre
    d’application fait deux lignes, jamais trois : le titre et les outils sur
    la première, les actions sur la seconde, d’un bord à l’autre. */
 @media (max-width: 599px) {
@@ -599,18 +601,13 @@
     left: calc(50% + var(--panel-space-xs));
   }
 
-  .basalte-appbar__settings {
+  .basalte-appbar__account {
     display: flex;
   }
 
   .basalte-appbar {
     flex-wrap: wrap;
     gap: var(--panel-space-sm);
-  }
-
-  .basalte-appbar__context,
-  .basalte-appbar__slash {
-    display: none;
   }
 
   .basalte-appbar__heading {

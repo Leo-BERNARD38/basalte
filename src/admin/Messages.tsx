@@ -9,6 +9,9 @@
 // La liste et le message vivent côte à côte : une boîte se parcourt du regard,
 // et l’un après l’autre demandait de replier ce qu’on venait de lire.
 //
+// Sur un écran étroit, le message prend la place de la liste, et l’on en
+// revient : posé dessous, il s’ouvrait hors de la vue.
+//
 // Un message ouvert est marqué lu : le client ne coche rien, la pastille
 // descend d’elle-même.
 
@@ -16,69 +19,47 @@ import { useEffect, useState } from 'react'
 
 import type { LeadSummary } from '../server/panel.js'
 import { deleteLead, markLeadRead, readLeads } from './api.js'
+import { LeadRow } from './LeadRow.js'
 import { Waiting } from './Waiting.js'
 import { Badge } from './ui/Badge.js'
 import { Button } from './ui/Button.js'
+import { ArrowBack, Mail } from './ui/icons.js'
 import { Group, Spacer, Stack } from './ui/Layout.js'
 import { Modal } from './ui/Overlay.js'
-import { Row, RowGlyph, RowStack, RowText } from './ui/Row.js'
 import { Banner, Card, CardBody, Empty } from './ui/Surface.js'
-import { Eyebrow, Mono, Text, Title } from './ui/Text.js'
+import { Eyebrow, Text, Title } from './ui/Text.js'
 
 const MOMENT = new Intl.DateTimeFormat('fr-FR', {
   dateStyle: 'long',
   timeStyle: 'short',
 })
 
-const HOUR = new Intl.DateTimeFormat('fr-FR', { timeStyle: 'short' })
-
-const DAY = new Intl.DateTimeFormat('fr-FR', {
-  day: '2-digit',
-  month: '2-digit',
-})
-
-/**
- * Ce qu’on lit d’un message sans l’ouvrir. Le formulaire ne demande pas de
- * sujet : c’est le texte entier, mis sur une ligne, et la ligne se coupe où
- * la colonne s’arrête. Prendre la première ligne seule ne dirait « Bonjour, »
- * de tout message qui commence par une salutation.
- */
-function previewOf(lead: LeadSummary): string {
-  const flat = lead.message.replace(/\s+/g, ' ').trim()
-
-  return flat === '' ? 'Message sans texte' : flat
-}
-
-/** L’heure du jour, la date au-delà : une colonne de « 14:32 » ne dit rien. */
-function stampOf(at: number, now: number): string {
-  return new Date(at).toDateString() === new Date(now).toDateString()
-    ? HOUR.format(at)
-    : DAY.format(at)
-}
-
 export function Messages({
   notified,
+  known,
+  first,
   onChanged,
   onSignedOut,
 }: {
   readonly notified: boolean
-  readonly onChanged: () => void
+  /** Ce que le panel a déjà lu de la boîte : la liste paraît sans attendre. */
+  readonly known: readonly LeadSummary[] | undefined
+  /** Le message que « Votre site » a désigné. */
+  readonly first: number | undefined
+  readonly onChanged: (leads: readonly LeadSummary[]) => void
   readonly onSignedOut: (message: string) => void
 }) {
-  const [leads, setLeads] = useState<readonly LeadSummary[] | undefined>(
-    undefined,
-  )
+  const [leads, setLeads] = useState(known)
   const [problem, setProblem] = useState('')
-  const [chosen, setChosen] = useState<number | undefined>(undefined)
+  const [chosen, setChosen] = useState(first)
   const [asked, setAsked] = useState<LeadSummary | undefined>(undefined)
-  const now = Date.now()
 
   const refresh = async () => {
     const answer = await readLeads()
 
     if (answer.ok) {
       setLeads(answer.data.leads)
-      onChanged()
+      onChanged(answer.data.leads)
       return
     }
 
@@ -87,7 +68,13 @@ export function Messages({
   }
 
   useEffect(() => {
-    void refresh()
+    const start = async () => {
+      if (first !== undefined) await markLeadRead(first)
+
+      await refresh()
+    }
+
+    void start()
   }, [])
 
   const open = async (lead: LeadSummary) => {
@@ -139,33 +126,20 @@ export function Messages({
       )}
 
       {leads !== undefined && leads.length > 0 && (
-        <div className="basalte-messages">
+        <div
+          className="basalte-messages"
+          data-reading={current === undefined ? undefined : 'true'}
+        >
           <Card fill pad="sm">
             <CardBody>
               <Stack gap="hair">
                 {leads.map((lead) => (
-                  <Row
+                  <LeadRow
                     key={lead.id}
+                    lead={lead}
                     current={lead.id === chosen}
-                    onClick={() => void open(lead)}
-                  >
-                    <RowGlyph>
-                      {lead.readAt === undefined && (
-                        <span className="basalte-badge__dot" />
-                      )}
-                    </RowGlyph>
-                    <RowStack>
-                      <RowText>{lead.name}</RowText>
-                      <RowText>
-                        <Text tone="meta" role="label">
-                          {previewOf(lead)}
-                        </Text>
-                      </RowText>
-                    </RowStack>
-                    <Mono className="basalte-row__note">
-                      {stampOf(lead.at, now)}
-                    </Mono>
-                  </Row>
+                    onOpen={() => void open(lead)}
+                  />
                 ))}
               </Stack>
             </CardBody>
@@ -180,6 +154,17 @@ export function Messages({
             <Card fill>
               <CardBody>
                 <Stack gap="xl">
+                  <span className="basalte-messages__back">
+                    <Button
+                      variant="ghost"
+                      size="sm"
+                      icon={<ArrowBack />}
+                      onClick={() => setChosen(undefined)}
+                    >
+                      Tous les messages
+                    </Button>
+                  </span>
+
                   <Stack gap="xs">
                     <Title role="title">{current.name}</Title>
                     <Text tone="muted">{current.email}</Text>
@@ -200,9 +185,11 @@ export function Messages({
 
                   <Group gap="md">
                     <a
-                      className="basalte-link"
+                      className="basalte-button"
+                      data-variant="primary"
                       href={`mailto:${current.email}`}
                     >
+                      <Mail />
                       Répondre par email
                     </a>
                     <Spacer />

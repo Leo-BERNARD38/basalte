@@ -223,6 +223,7 @@
 
 .basalte-modal__foot {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   justify-content: flex-end;
   gap: var(--panel-space-sm);
@@ -263,9 +264,11 @@
   font-weight: 400;
   text-align: left;
   box-shadow: var(--panel-shadow-md);
+  transform-origin: top right;
 }
 
 .basalte-menu[data-align='left'] {
+  transform-origin: top left;
   right: auto;
   left: 0;
 }
@@ -375,6 +378,12 @@
   min-width: 0;
   min-height: var(--panel-control-md);
   padding: 0 var(--panel-space-sm) 0 var(--panel-space-md);
+}
+
+@media (pointer: coarse) {
+  .basalte-selector[data-form='bar'] {
+    min-height: var(--panel-control-touch);
+  }
 }
 
 .basalte-selector[data-form='bar']:hover,

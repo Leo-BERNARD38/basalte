@@ -70,6 +70,12 @@ const FORMATTING: Note = {
   body: 'Dans un texte long : ## pour un titre, - pour une liste, **gras**, *italique*, et [libellé](https://…) pour un lien. Le reste s’affiche tel quel, et l’aperçu sous le champ montre le résultat.',
 }
 
+/** Les images et les documents : la même note, là où un champ les ouvre. */
+const IMAGES: Note = {
+  heading: 'Vos photos et vos documents',
+  body: 'Cliquez le champ d’une photo pour ouvrir toutes vos images. Vous y écrivez la description, que lisent Google et les personnes qui ne voient pas l’image ; vous y cliquez le sujet, que le cadrage gardera visible. Une image utilisée quelque part ne se supprime pas : retirez-la d’abord de la page. Les documents se gèrent de la même façon, depuis leur champ.',
+}
+
 /**
  * Ce que cet écran-là explique. La première note est sur tous : les deux
  * boutons sont sur tous, et c’est la question que le client pose le plus
@@ -84,6 +90,16 @@ function notesFor(screen: Screen, payload: PanelPayload): readonly Note[] {
   }
 
   const own: Readonly<Record<Screen, readonly Note[]>> = {
+    home: [
+      {
+        heading: 'Les visites',
+        body: 'C’est un ordre de grandeur. La mesure ne pose aucun cookie et ne suit personne : les robots sont écartés sur leur signature, qui n’est jamais complète.',
+      },
+      {
+        heading: 'Où retrouver le reste',
+        body: 'Vos photos et vos documents se gèrent depuis le champ qui les affiche, dans une page ou une actualité. Votre mot de passe est dans « Compte ».',
+      },
+    ],
     edit: [
       {
         heading: 'Les sections d’une page',
@@ -95,8 +111,8 @@ function notesFor(screen: Screen, payload: PanelPayload): readonly Note[] {
         body: 'Cliquez une section dedans pour la modifier : ce que vous voyez est ce que vous réglez. Il montre le dernier enregistrement, c’est-à-dire ce qui partira en ligne — enregistrez pour le voir se mettre à jour.',
       },
       {
-        heading: 'L’onglet « Page »',
-        body: 'Son titre et sa description ne s’affichent pas sur la page : ce sont eux que les moteurs de recherche montrent dans leurs résultats, et que les réseaux reprennent quand le lien est partagé. L’image de partage aussi.',
+        heading: 'Titre et description pour Google',
+        body: 'Ils ne s’affichent pas sur la page : ce sont eux que les moteurs de recherche montrent dans leurs résultats, et que les réseaux reprennent quand le lien est partagé. L’image de partage aussi.',
       },
       {
         heading: 'Un champ laissé vide',
@@ -110,44 +126,24 @@ function notesFor(screen: Screen, payload: PanelPayload): readonly Note[] {
         heading: 'Ce qui ne se voit que sur ordinateur',
         body: 'Le côté d’une mise en avant et la largeur double d’une carte ne valent que là : sur téléphone, l’image suit toujours le texte, et chaque carte prend la ligne. Un prix et un chiffre clé, eux, s’affichent tels que vous les écrivez — avec leur devise, leur unité et leur signe.',
       },
+      IMAGES,
       FORMATTING,
     ],
     journal: [
       {
         heading: 'Écrire en plusieurs fois',
-        body: 'Un billet masqué reste ici et ne part pas en ligne. C’est ce qui permet de l’écrire en plusieurs fois, et de le relire dans l’aperçu avant qu’il paraisse.',
+        body: 'Un brouillon reste ici, même après une mise en ligne. C’est ce qui permet d’écrire en plusieurs fois, et de se relire dans l’aperçu avant de paraître.',
       },
       {
-        heading: 'L’adresse d’un billet',
+        heading: 'L’adresse d’une actualité',
         body: 'C’est son titre qui la fait, au moment où vous l’écrivez. Elle ne change plus ensuite, même si le titre change.',
       },
       {
         heading: 'La date',
-        body: 'C’est elle qui ordonne le journal, et non le jour où vous avez écrit. La changer déplace le billet dans la liste et sur le site.',
+        body: 'C’est elle qui ordonne le journal, et non le jour où vous avez écrit. La changer déplace l’actualité dans la liste et sur le site.',
       },
+      IMAGES,
       FORMATTING,
-    ],
-    media: [
-      {
-        heading: 'Ce que cet onglet range',
-        body: 'Vous y écrivez le texte alternatif d’une image, vous y désignez son sujet, vous voyez où elle sert, et vous la supprimez. Pour poser une image sur une page, passez par l’onglet « Édition » : la bibliothèque s’y ouvre par-dessus la page que vous remplissez.',
-      },
-      {
-        heading: 'La description d’une image',
-        body: 'C’est ce que lisent les personnes qui ne la voient pas, et ce que comprend Google. Elle est demandée dans chaque langue en ligne.',
-      },
-      {
-        heading: 'Le point de l’image',
-        body: 'Le cadrage le garde toujours visible, quelle que soit la forme que la page demande. Placez-le sur un visage, ou sur ce que la photo montre.',
-      },
-      {
-        heading: 'Un document',
-        body: 'Il se télécharge, il ne s’affiche jamais dans une page.',
-      },
-      {
-        heading: 'Supprimer',
-        body: 'Une image ou un document employé par une section ne se supprime pas : retirez-le d’abord de la section, puis revenez ici.',
-      },
     ],
     messages: [
       {
@@ -156,13 +152,7 @@ function notesFor(screen: Screen, payload: PanelPayload): readonly Note[] {
       },
       {
         heading: 'Répondre',
-        body: 'Le lien « Répondre à » ouvre votre logiciel de messagerie habituel : la réponse part de votre adresse, pas du site.',
-      },
-    ],
-    stats: [
-      {
-        heading: 'Ce que ce rapport vaut',
-        body: 'C’est un ordre de grandeur. Il ne pose aucun cookie et ne suit personne : deux personnes derrière la même connexion comptent pour une, et les robots sont écartés sur leur signature, qui n’est jamais complète.',
+        body: '« Répondre par email » ouvre votre logiciel de messagerie habituel : la réponse part de votre adresse, pas du site.',
       },
     ],
     account: [

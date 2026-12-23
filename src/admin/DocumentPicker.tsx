@@ -1,10 +1,15 @@
-// Le choix d’un document depuis un champ. La même liste que l’écran
-// « Médias », dans une fenêtre : un document se sert, il ne s’affiche jamais.
+// Le choix d’un document depuis un champ, et le seul endroit où vivent les
+// documents du site : un document se sert, il ne s’affiche jamais.
 
 import { useState } from 'react'
 
-import type { DocumentSummary } from '../server/documents.js'
-import { DocumentList, DocumentUploadButton } from './Documents.js'
+import type { PanelPayload } from '../server/panel.js'
+import {
+  DocumentDetail,
+  DocumentList,
+  DocumentUploadButton,
+} from './Documents.js'
+import { placesOf } from './places.js'
 import { Button } from './ui/Button.js'
 import { Spacer, Stack } from './ui/Layout.js'
 import { Modal } from './ui/Overlay.js'
@@ -13,14 +18,14 @@ import { Text } from './ui/Text.js'
 
 export function DocumentPicker({
   opened,
-  documents,
+  payload,
   current,
   onChanged,
   onClose,
   onChoose,
 }: {
   readonly opened: boolean
-  readonly documents: readonly DocumentSummary[]
+  readonly payload: PanelPayload
   readonly current: string
   readonly onChanged: () => void
   readonly onClose: () => void
@@ -41,6 +46,9 @@ export function DocumentPicker({
       setProblem('')
     }
   }
+
+  const { documents } = payload
+  const entry = documents.find((item) => item.key === selected)
 
   return (
     <Modal
@@ -65,7 +73,7 @@ export function DocumentPicker({
             disabled={selected === ''}
             onClick={() => onChoose(selected)}
           >
-            Employer ce document
+            Utiliser ce document
           </Button>
         </>
       }
@@ -86,11 +94,25 @@ export function DocumentPicker({
           empty={
             <Empty
               title="Aucun document"
-              note="Importez-en un depuis votre ordinateur."
+              note="Importez votre premier document."
             />
           }
           onSelect={setSelected}
         />
+
+        {entry !== undefined && (
+          <DocumentDetail
+            key={entry.key}
+            entry={entry}
+            places={placesOf(payload, entry.key, 'document')}
+            held={entry.key === current}
+            onDeleted={() => {
+              setSelected('')
+              onChanged()
+            }}
+            onError={setProblem}
+          />
+        )}
       </Stack>
     </Modal>
   )

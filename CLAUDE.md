@@ -19,7 +19,9 @@ graine, en clair et en sombre — et chacun règle, sur son appareil, le mode de
 son panel — et son
 aperçu n'est plus un témoin mais la surface de travail : on y clique la section
 qu'on veut changer, tout le reste tient dans un volet qui ne montre qu'une
-chose à la fois, et plus une phrase grise ne s'intercale sous un champ. Un site
+chose à la fois, et plus une phrase grise ne s'intercale sous un champ — et on
+arrive dans le panel sur « Votre site », qui dit où en est le site et le geste
+qui va avec, quatre destinations en tout. Un site
 se crée, se met en
 production et se monte de version en une commande chacune ; une version du
 socle se publie en une commande aussi. **Pourquoi** chaque choix a été fait est
@@ -128,6 +130,7 @@ src/
 │   ├── appearance.ts le mode choisi par appareil (D208)
 │   ├── panel.css   les mêmes en variables --panel-*, et l'ordre des feuilles
 │   ├── styles/     le dessin, une feuille par domaine (D226)
+│   ├── standing.ts où en est le site : une phrase, un geste (D231)
 │   ├── bridge.ts   ce que le panel et son aperçu se disent (D219)
 │   ├── ui/         les composants du panel, et ses icônes au trait
 │   ├── fonts/      Inter, auto-hébergée (D226)
@@ -139,7 +142,8 @@ src/
 │                   dns.ts, ce qu'il faut publier pour qu'un email arrive
 ├── render/         les deux supports : la règle d'aiguillage, le préfixe du
 │                   rendu bureau, et le contrat que les deux rendus tiennent
-├── publish/        mise en ligne d'un site : versions, bascule, build, distant, file
+├── publish/        mise en ligne d'un site : versions, bascule, build, distant, file ;
+│                   pending.ts, ce qui attend d’y partir, lu dans git (D236)
 ├── release/        publication du socle lui-même : le tag est la publication
 ├── client/         ce que contient un dépôt client : fichiers générés,
 │                   paquet Claude Code, dépôt distant, montée de version
@@ -383,6 +387,14 @@ refuse. C'est depuis `examples/demo` ou un dépôt client qu'ils tournent.
 - **Une middleware Astro ne reçoit pas les en-têtes d'une route pré-rendue.**
   Aiguiller les deux rendus sous `astro dev` par là aurait servi le bureau à
   tout le monde, en silence. En développement, `/_desktop/` s'atteint en direct.
+- **Une page du panel annonce sa propre CSP, et chaque script intégré y est
+  nommé par son empreinte** (`src/astro/policy.ts`, D237). Le `?` devant deux
+  en-têtes du `Caddyfile` est ce qui la laisse passer : sans lui, `/admin` est
+  une page blanche, et rien ne le montre en développement, où aucun proxy ne
+  pose d'en-tête.
+- **Astro ne croit un nom d'hôte que s'il est déclaré** (`allowedDomains`,
+  D238). Sans le domaine du site, `request.url` dit `localhost` derrière Caddy,
+  et `guardOrigin` refuse toute écriture — en production seulement.
 - **Le chrome se remplace, un bloc jamais.** Deux blocs de même nom sont une
   erreur ; deux chromes de même nom sont un remplacement, le site l'emportant
   sur le socle (D109). C'est le seul endroit du dépôt où `findBlocks` s'emploie
@@ -502,11 +514,13 @@ refuse. C'est depuis `examples/demo` ou un dépôt client qu'ils tournent.
   exactement sa fenêtre. Toucher la largeur sans la hauteur laisse un vide en
   bas du cadre, sans erreur ; et la fenêtre qui le porte doit garder
   `container-type: size`, faute de quoi `cqh` vaut zéro et le cadre disparaît.
-- **L'écran du cadre ne coupe pas ce qui dépasse de lui.** Le menu des pages
-  s'ouvre depuis sa barre : un `overflow: hidden` posé sur
-  `.basalte-stage__screen` le rognerait à la hauteur de la barre, sans erreur.
-  Ce sont ses deux extrémités qui portent le rayon — la barre en haut, la
-  fenêtre en bas, qui coupe déjà pour elle-même.
+- **La barre d'application passe au-dessus du volet.** Le menu des pages s'ouvre
+  depuis elle et retombe sur l'écran : sous le `z-index` du volet devenu tiroir,
+  il s'ouvrait derrière lui, sans erreur.
+- **La démonstration n'est pas la racine d'un dépôt**, donc `pending` y vaut
+  toujours `unknown` : « à jour » et « en attente » ne s'y voient jamais. Pour
+  regarder ces états, il faut une copie du site dans son propre dépôt git,
+  servie par `BASALTE_MODE=panel astro build`.
 - **Une ligne de liste posée à côté d'un bouton a besoin de `min-width: 0`.**
   `.basalte-row` porte `width: 100%` : sans cette borne, elle refuse de
   descendre sous la largeur de son texte et pousse le bouton hors de la
@@ -515,7 +529,7 @@ refuse. C'est depuis `examples/demo` ou un dépôt client qu'ils tournent.
   1 320 pixels, `.basalte-inspector` devient un tiroir au bord de fin de son
   écran — `position: absolute; inset: 0 0 0 auto; width: min(100%,
   var(--panel-width-aside))` —, jamais en `position: fixed` : une couche posée sur la fenêtre
-  couvrirait la barre d'application, où « Enregistrer » et « Mettre en ligne »
-  vivent à la même place partout (D214). C'est aussi pourquoi ce n'est pas une
+  couvrirait la barre d'application, où l'action de l'écran vit à la même place
+  partout (D214, D232). C'est aussi pourquoi ce n'est pas une
   `Modal` — elle démonte ce qu'elle contient, ce qui imposerait deux arbres
   React et une lecture de la largeur en état.

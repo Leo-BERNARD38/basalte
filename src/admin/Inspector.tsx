@@ -19,7 +19,6 @@ import { useEffect, useRef, type ReactNode } from 'react'
 
 import { IconButton } from './ui/Button.js'
 import { Close } from './ui/icons.js'
-import { Spacer } from './ui/Layout.js'
 import { overlaid } from './ui/Overlay.js'
 import { Card, CardBody, CardHead } from './ui/Surface.js'
 
@@ -82,7 +81,6 @@ export function Inspector({
     >
       <CardHead>
         {head}
-        <Spacer />
         {/* Le retour ne se voit qu’en couche : ancré, le volet n’a nulle part
             où se fermer, et il n’y a rien derrière lui à découvrir. */}
         <span className="basalte-inspector__close">

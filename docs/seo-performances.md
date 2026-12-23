@@ -99,7 +99,7 @@ Trois sources, et trois seulement (`src/seo/structured.ts`) :
   (D121), jamais par un `<script>` dans son composant : la variante bureau
   reçoit les mêmes valeurs, si bien que les deux rendus ne peuvent pas différer.
 
-La fiche d'entreprise s'édite depuis « Édition », comme le chrome. Ses champs
+La fiche d'entreprise s'édite depuis « Pages », comme le chrome. Ses champs
 vivent à côté de leur seul consommateur, dans `src/seo/business.ts`.
 
 ## Le sitemap

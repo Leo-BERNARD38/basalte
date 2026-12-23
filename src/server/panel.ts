@@ -12,6 +12,7 @@ import { audienceReport, type AudienceReport } from '../analytics/report.js'
 import type { BlockDefinition } from '../blocks/define.js'
 import { SLOTS } from '../chrome/define.js'
 import { POST_FIELDS, type Journal } from '../journal/define.js'
+import { pendingOf, type Pending } from '../publish/pending.js'
 import type { PublishState } from '../publish/publish.js'
 import { META_FIELDS } from '../content/page.js'
 import { validateFiles } from '../content/project.js'
@@ -172,6 +173,8 @@ export type PanelPayload = {
   }[]
   readonly tracked: boolean
   readonly publication: PublishState
+  /** Ce qui est enregistré et n’est pas encore en ligne. */
+  readonly pending: Pending
   /** Messages non lus, pour la pastille de l’onglet. */
   readonly unread: number
   /** Durée de conservation des messages, en mois. */
@@ -519,6 +522,7 @@ async function describePanel(panel: Panel, account: string): Promise<Response> {
         }),
     tracked: await isRepositoryRoot(panel.root),
     publication: panel.publisher.state(),
+    pending: await pendingOf(panel.root, panel.server.database),
     unread: countUnread(panel.server.database),
     retention: panel.leads.months,
     notified: notifiedSomewhere(panel),
