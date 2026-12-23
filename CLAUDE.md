@@ -387,6 +387,14 @@ refuse. C'est depuis `examples/demo` ou un dépôt client qu'ils tournent.
 - **Une middleware Astro ne reçoit pas les en-têtes d'une route pré-rendue.**
   Aiguiller les deux rendus sous `astro dev` par là aurait servi le bureau à
   tout le monde, en silence. En développement, `/_desktop/` s'atteint en direct.
+- **Une page du panel annonce sa propre CSP, et chaque script intégré y est
+  nommé par son empreinte** (`src/astro/policy.ts`, D237). Le `?` devant deux
+  en-têtes du `Caddyfile` est ce qui la laisse passer : sans lui, `/admin` est
+  une page blanche, et rien ne le montre en développement, où aucun proxy ne
+  pose d'en-tête.
+- **Astro ne croit un nom d'hôte que s'il est déclaré** (`allowedDomains`,
+  D238). Sans le domaine du site, `request.url` dit `localhost` derrière Caddy,
+  et `guardOrigin` refuse toute écriture — en production seulement.
 - **Le chrome se remplace, un bloc jamais.** Deux blocs de même nom sont une
   erreur ; deux chromes de même nom sont un remplacement, le site l'emportant
   sur le socle (D109). C'est le seul endroit du dépôt où `findBlocks` s'emploie

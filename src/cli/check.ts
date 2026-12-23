@@ -168,6 +168,13 @@ async function staleCaddyfile(
             'ce « Caddyfile » ne sert pas la page 404 du site : régénère-le depuis un « basalte init » de cette version, ou reporte son bloc « handle_errors »',
           ),
         ]),
+    ...(/^\s*Content-Security-Policy/m.test(caddyfile)
+      ? [
+          say(
+            'ce « Caddyfile » impose sa politique de sécurité au panel, qui s’affiche alors en page blanche : écris « ?Content-Security-Policy » et « ?X-Frame-Options » à la place des deux noms',
+          ),
+        ]
+      : []),
   ]
 }
 

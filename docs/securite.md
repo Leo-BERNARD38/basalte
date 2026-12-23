@@ -151,8 +151,15 @@ transporter.
 
 ## En-têtes
 
-Via Caddy : CSP stricte, HSTS, `X-Frame-Options`. HTTPS et renouvellement de
+Via Caddy : CSP stricte, HSTS, `X-Frame-Options`, sur tout le domaine. Les pages
+du panel annoncent leur propre politique (`src/astro/policy.ts`, D237) : aussi
+stricte, à ceci près que chaque script intégré y est nommé par son empreinte, et
+que l'aperçu s'encadre depuis le même domaine. HTTPS et renouvellement de
 certificats automatiques, sans certbot ni cron à surveiller.
+
+L'application ne croit derrière le proxy qu'un seul nom d'hôte, le domaine du
+site (D238) : c'est ce qui permet à la garde d'origine de reconnaître le site, et
+de refuser tout le reste.
 
 ## Données personnelles
 

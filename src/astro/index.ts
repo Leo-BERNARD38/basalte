@@ -38,6 +38,7 @@ import type { BusinessFacts } from '../seo/business.js'
 import { ROBOTS_FILE, SITEMAP_FILE } from '../seo/sitemap.js'
 import type { Site } from '../site/define.js'
 import { CONFIG_FILE } from '../site/load.js'
+import { trustedHosts } from './policy.js'
 
 /** Le dossier des fichiers du panel, distinct de celui du site public. */
 export const PANEL_ASSETS = '_panel'
@@ -241,7 +242,13 @@ export default function basalte(): AstroIntegration {
         }
 
         if (panel) {
-          await mountPanel(command, updateConfig, injectRoute, addMiddleware)
+          await mountPanel(
+            command,
+            site.domain,
+            updateConfig,
+            injectRoute,
+            addMiddleware,
+          )
         }
 
         // Le banc de blocs n’existe que pendant qu’on développe : il rend des
@@ -280,6 +287,7 @@ type Setup = Parameters<
 // site — une page vide, sans la moindre erreur côté serveur (D85).
 async function mountPanel(
   command: Setup['command'],
+  domain: string,
   updateConfig: Setup['updateConfig'],
   injectRoute: Setup['injectRoute'],
   addMiddleware: Setup['addMiddleware'],
@@ -288,6 +296,7 @@ async function mountPanel(
 
   updateConfig({
     build: { assets: PANEL_ASSETS },
+    security: { allowedDomains: [...trustedHosts(domain)] },
     vite: { optimizeDeps: { exclude: [PACKAGE] } },
     integrations: [
       react({

@@ -46,10 +46,10 @@ exemple.com {
 
     header {
         Strict-Transport-Security "max-age=31536000; includeSubDomains"
-        X-Frame-Options "DENY"
+        ?X-Frame-Options "DENY"
         X-Content-Type-Options "nosniff"
         Referrer-Policy "strict-origin-when-cross-origin"
-        Content-Security-Policy "default-src 'self'; img-src 'self' data: blob:; style-src 'self' 'unsafe-inline'; script-src 'self'; font-src 'self'; connect-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'self'; object-src 'none'"
+        ?Content-Security-Policy "default-src 'self'; img-src 'self' data: blob:; style-src 'self' 'unsafe-inline'; script-src 'self'; font-src 'self'; connect-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'self'; object-src 'none'"
         -Server
     }
 
@@ -197,6 +197,15 @@ Huit points que le panel attend de ce fichier.
 Le socle lit `/var/log/caddy/access.log` par défaut ; `BASALTE_ACCESS_LOG` le
 déplace. Le fichier doit être lisible par le conteneur de l'application — un
 volume partagé, comme `/srv/site`.
+
+**Le `?` devant deux en-têtes n'est pas une coquille.** Il ne pose la valeur que
+si l'application ne l'a pas déjà fait : le panel annonce sa propre politique, qui
+nomme ses scripts et laisse son aperçu s'encadrer (D237). Sans lui, `/admin` est
+une page blanche.
+
+**Action requise sur un site dont le `Caddyfile` n'a pas ces `?`.** Il bloque
+le panel : écrire `?X-Frame-Options` et `?Content-Security-Policy` à la
+place des deux noms, puis relancer Caddy. `basalte check` le signale.
 
 **Action requise sur un site créé avant les deux rendus.** Le `Caddyfile`
 appartient au dépôt du client et n'est jamais régénéré par une montée de
