@@ -78,20 +78,23 @@ une propriété du dépôt.
 Toutes les versions ci-dessous sont les dernières publiées au 2026-08-29, sauf
 deux exceptions, signalées et motivées.
 
+`astro`, `@astrojs/node`, `zod`, `sharp` et `vitest` sont celles du 2026-12-23 : les
+précédentes portaient des failles publiées. `npm audit` signale encore la chaîne
+`astro → svgo`, sans correctif publié ; elle ne lit que des SVG du dépôt, au build.
+
 **Ce que le client exécute** — en `dependencies`, donc présent sur chaque VPS :
 
 | Paquet | Version | |
 |---|---|---|
-| `astro` | 7.2.9 | en `peerDependencies`, exacte — voir plus bas |
-| `@astrojs/node` | 11.1.4 | l'adaptateur SSR du panel |
+| `astro` | 7.5.3 | en `peerDependencies`, exacte — voir plus bas |
+| `@astrojs/node` | 11.2.2 | l'adaptateur SSR du panel |
 | `@astrojs/react` | 6.0.4 | expose l'option `babel`, d'où le compilateur |
 | `react`, `react-dom` | 19.2.8 | |
 | `babel-plugin-react-compiler` | 1.0.0 | activé dès le départ |
-| `@mantine/core`, `@mantine/hooks` | 9.5.2 | exigent `react: ^19.2.0` |
 | `@dnd-kit/core` | 6.3.1 | |
 | `@dnd-kit/sortable` | 10.0.0 | |
-| `zod` | 4.5.2 | |
-| `sharp` | 0.35.4 | |
+| `zod` | 4.6.7 | |
+| `sharp` | 0.35.6 | |
 | `@node-rs/argon2` | 2.1.0 | hachage des mots de passe, liaison napi préconstruite (D48) |
 | `@types/react`, `@types/react-dom` | 19.2.18, 19.2.5 | en dépendances, pas en dev : les `.d.ts` livrés y renvoient |
 
@@ -105,7 +108,7 @@ faire coexister dans le lockfile.
 |---|---|---|
 | `typescript` | 6.0.3 | pas 7 — voir ci-dessous |
 | `@astrojs/check` | 0.9.10 | typecheck des `.astro` |
-| `vitest` | 4.1.11 | |
+| `vitest` | 4.1.12 | |
 | `prettier`, `prettier-plugin-astro` | 3.9.6, 0.14.1 | |
 | `@types/node` | 24.13.3 | pas 26 — voir ci-dessous |
 
