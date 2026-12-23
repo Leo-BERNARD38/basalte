@@ -1,65 +1,63 @@
-// Le choix de la page, dans la barre de l’aperçu.
+// Le choix de la page : le titre de l’écran, qui se déplie.
 //
-// C’est l’adresse d’une chrome de navigateur : ce qu’on regarde se lit au-dessus
-// de ce qu’on regarde. Ce choix vivait dans une colonne de gauche, avec la
-// langue et les sections ; les sections se désignent maintenant dans l’aperçu,
-// et la colonne n’avait plus de raison d’être. L’objection d’alors — « une puce
-// d’adresse ne se lisait pas comme le menu des pages » — visait une puce muette,
-// qui ne portait que la route ; celle-ci porte le titre de la page et le chevron
-// d’un menu.
+// Ce qu’on regarde se lit au-dessus de ce qu’on regarde, et une seule fois : le
+// titre de la barre et le choix de la page disaient le même mot à deux endroits.
 //
 // Les deux dernières entrées ne sont pas des pages : l’en-tête avec le pied, et
 // la fiche de l’entreprise. Un filet les sépare du reste.
 
+import { useState } from 'react'
+
 import type { PanelPayload } from '../server/panel.js'
 import { asidesOf } from './asides.js'
 import { orderedPages, pageTitle } from './pages.js'
-import { Anchor, Menu, Selector } from './ui/Overlay.js'
-import { Row, RowStack, RowText } from './ui/Row.js'
-import { Eyebrow, Mono, plural } from './ui/Text.js'
+import { ExpandMore } from './ui/icons.js'
+import { Anchor, Menu } from './ui/Overlay.js'
+import { Row, RowText } from './ui/Row.js'
+import { Eyebrow } from './ui/Text.js'
 
 export function PageMenu({
   payload,
   selected,
   title,
-  opened,
-  onOpened,
   onSelect,
 }: {
   readonly payload: PanelPayload
   readonly selected: string
   /** Ce qui est ouvert : le titre de la page, ou celui d’une entrée fixe. */
   readonly title: string
-  readonly opened: boolean
-  readonly onOpened: (opened: boolean) => void
   readonly onSelect: (name: string) => void
 }) {
+  const [opened, setOpened] = useState(false)
   const site = payload.site.name
 
   const choose = (name: string) => {
     onSelect(name)
-    onOpened(false)
+    setOpened(false)
   }
 
   return (
     <Anchor>
-      <Selector
-        label="Page"
-        form="bar"
-        value={title}
-        opened={opened}
-        onToggle={() => onOpened(!opened)}
-      />
+      <h1 className="basalte-page-title">
+        <button
+          type="button"
+          aria-haspopup="true"
+          aria-expanded={opened}
+          title="Choisir une autre page"
+          onClick={() => setOpened(!opened)}
+        >
+          <span>{title}</span>
+          <ExpandMore />
+        </button>
+      </h1>
 
       <Menu
         opened={opened}
         align="left"
         label="Vos pages"
-        onClose={() => onOpened(false)}
+        onClose={() => setOpened(false)}
       >
-        <Eyebrow className="basalte-menu__note">
-          vos pages · cliquez pour la modifier
-        </Eyebrow>
+        <Eyebrow className="basalte-menu__note">Vos pages</Eyebrow>
 
         {orderedPages(payload.pages).map((entry) => (
           <Row
@@ -67,13 +65,7 @@ export function PageMenu({
             current={entry.name === selected}
             onClick={() => choose(entry.name)}
           >
-            <RowStack>
-              <span>{pageTitle(entry, site)}</span>
-              <Mono className="basalte-row__note">{entry.route}</Mono>
-            </RowStack>
-            <Mono className="basalte-row__note">
-              {entry.blocks.length} {plural(entry.blocks.length, 'section')}
-            </Mono>
+            <RowText>{pageTitle(entry, site)}</RowText>
           </Row>
         ))}
 

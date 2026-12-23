@@ -79,6 +79,25 @@
   background: var(--panel-color-danger-solid-hover);
 }
 
+/* L’action d’un écran entier, à la hauteur d’une cible tactile. */
+.basalte-button[data-size='lg'] {
+  height: var(--panel-control-touch);
+  padding: 0 var(--panel-space-xl);
+  font-size: var(--panel-text-body);
+}
+
+/* Un lien qui a l’allure d’un bouton n’en garde pas le trait. */
+a.basalte-button,
+a.basalte-icon-button {
+  text-decoration: none;
+}
+
+/* « Enregistrer » puis « Mettre en ligne » tiennent la même largeur : le
+   bouton change de mot sous le doigt, jamais de place. */
+.basalte-commit {
+  min-width: calc(3.5 * var(--panel-control-touch));
+}
+
 .basalte-button[data-size='sm'] {
   height: var(--panel-control-sm);
   padding: 0 var(--panel-space-md);
@@ -106,7 +125,6 @@
   .basalte-button,
   .basalte-icon-button,
   .basalte-segmented__item,
-  .basalte-tab,
   .basalte-switch,
   .basalte-input
 ):disabled {
@@ -412,43 +430,6 @@ textarea.basalte-input {
   width: 100%;
 }
 
-/* Les onglets, quand un écran tient deux listes de même nature : l’encre
-   secondaire, et l’encre pleine soulignée de deux pixels sous celui qui est
-   ouvert. Le filet de la rangée court sous tous. */
-.basalte-tabs {
-  display: flex;
-  border-bottom: 1px solid var(--panel-color-border);
-}
-
-.basalte-tab {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: var(--panel-space-sm);
-  height: var(--panel-control-md);
-  padding: 0 var(--panel-space-md);
-  border: 0;
-  border-radius: 0;
-  background: transparent;
-  color: var(--panel-color-text-muted);
-  font-family: inherit;
-  font-size: var(--panel-text-body);
-  white-space: nowrap;
-  cursor: pointer;
-  transition:
-    color var(--panel-motion-fast) var(--panel-motion-ease),
-    box-shadow var(--panel-motion-fast) var(--panel-motion-ease);
-}
-
-.basalte-tab:hover:not(:disabled),
-.basalte-tab[data-on='true'] {
-  color: var(--panel-color-text);
-}
-
-.basalte-tab[data-on='true'] {
-  box-shadow: inset 0 -2px 0 var(--panel-color-solid);
-}
-
 /* ---- Sous le doigt ---- */
 
 /* Un pointeur grossier ne vise pas un carré de vingt-huit pixels : tout ce
@@ -456,8 +437,7 @@ textarea.basalte-input {
    la taille sous laquelle un téléphone agrandit la page à la saisie. */
 @media (pointer: coarse) {
   .basalte-button,
-  .basalte-segmented,
-  .basalte-tab {
+  .basalte-segmented {
     min-height: var(--panel-control-touch);
   }
 

@@ -9,10 +9,17 @@
 // Une section masquée se dit par les hachures, comme tout ce qui n’existe pas
 // encore sur le site : le bandeau rappelle qu’elle reste modifiable ici.
 //
+// Masquer et supprimer se tiennent au pied, repliés sous un lien : ce sont les
+// deux gestes qu’on ne vient pas faire, et ils ouvraient et fermaient chaque
+// formulaire. Ils se montrent d’eux-mêmes sur une section masquée, où rallumer
+// est justement ce qu’on cherche.
+//
 // Le titre de la section suffit à dire ce qu’on remplit. Ce qu’une section
 // *fait* se lit au moment où on la choisit, dans la fenêtre d’ajout, et pas
 // une fois de plus au-dessus de chaque formulaire : on la connaît, puisqu’on
 // vient de la poser.
+
+import { useState } from 'react'
 
 import type { PageBlock } from '../content/page.js'
 import type { PanelBlockType } from '../server/panel.js'
@@ -20,7 +27,7 @@ import type { Values } from './draft.js'
 import { languageLabel, useEditing } from './editing.js'
 import { FieldSet, type FieldIssue } from './fields/Field.js'
 import { Button } from './ui/Button.js'
-import { Group, Stack } from './ui/Layout.js'
+import { Divider, Group, Stack } from './ui/Layout.js'
 import { Banner } from './ui/Surface.js'
 import { Text, Title } from './ui/Text.js'
 import { SwitchRow } from './ui/Toggle.js'
@@ -44,28 +51,12 @@ export function Section({
 }) {
   const editing = useEditing()
   const hidden = section.hidden[editing.language] === true
+  const [more, setMore] = useState(hidden)
   const several = editing.languages.length > 1
 
   return (
     <Stack gap="xl">
       <Title role="title">{type?.label ?? section.type}</Title>
-
-      {hideable && (
-        <SwitchRow
-          on={!hidden}
-          label={
-            several
-              ? `Visible en ${languageLabel(editing.languages, editing.language)}`
-              : 'Visible sur le site'
-          }
-          onChange={() =>
-            onChange({
-              ...section,
-              hidden: { ...section.hidden, [editing.language]: !hidden },
-            })
-          }
-        />
-      )}
 
       {type === undefined && (
         <Banner tone="refused">
@@ -98,12 +89,50 @@ export function Section({
         />
       )}
 
-      {onRemove !== undefined && (
-        <Group>
-          <Button tone="danger" onClick={onRemove}>
-            Supprimer la section
-          </Button>
-        </Group>
+      {(hideable || onRemove !== undefined) && (
+        <>
+          <Divider />
+          {more ? (
+            <Stack gap="md">
+              {hideable && (
+                <SwitchRow
+                  on={!hidden}
+                  label={
+                    several
+                      ? `Visible en ${languageLabel(editing.languages, editing.language)}`
+                      : 'Visible sur le site'
+                  }
+                  onChange={() =>
+                    onChange({
+                      ...section,
+                      hidden: {
+                        ...section.hidden,
+                        [editing.language]: !hidden,
+                      },
+                    })
+                  }
+                />
+              )}
+              {onRemove !== undefined && (
+                <Group>
+                  <Button tone="danger" onClick={onRemove}>
+                    Supprimer la section
+                  </Button>
+                </Group>
+              )}
+            </Stack>
+          ) : (
+            <Group>
+              <button
+                type="button"
+                className="basalte-link"
+                onClick={() => setMore(true)}
+              >
+                Masquer ou supprimer cette section
+              </button>
+            </Group>
+          )}
+        </>
       )}
     </Stack>
   )

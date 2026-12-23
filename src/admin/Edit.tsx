@@ -1,17 +1,18 @@
-// L’écran d’édition, en deux colonnes : l’aperçu, et le volet de ce qu’on
-// modifie. C’est l’écran par défaut, celui que le client ouvre chaque semaine.
+// L’écran « Pages », en deux colonnes : l’aperçu, et le volet de ce qu’on
+// modifie.
 //
 // L’aperçu est la surface de travail : on y désigne une section en cliquant
 // dessus, et on y demande une section de plus entre deux autres. Le choix de la
-// page se fait dans sa barre, comme l’adresse dans une chrome de navigateur.
+// page est le titre de l’écran, dans la barre d’application.
 //
-// Le volet ne montre qu’une chose à la fois : la liste des sections, ce qui
-// appartient à la page, ou le formulaire de la section choisie. Empilées, les
-// trois faisaient une colonne qu’on ne lisait plus.
+// Le volet ne montre qu’une chose à la fois, et la première est la liste des
+// sections : on y entre dans l’une d’elles, et l’on en revient. Ce que Google
+// affiche de la page s’ouvre de la même façon, depuis un lien sous la liste —
+// c’est ce qu’on règle une fois, pas un onglet à côté de ce qu’on modifie
+// chaque semaine (D234).
 //
-// Ce que le site a à corriger se tient en tête du volet, dans les trois vues :
-// c’est là qu’on y remédie, et une même annonce à deux endroits se disait deux
-// fois.
+// Sur un téléphone, l’aperçu et la liste s’empilent, et le formulaire d’une
+// section prend toute la place : on n’écrit pas dans un tiers d’écran.
 //
 // Une section se masque par langue, jamais par support (D107) : la liste ne
 // porte donc qu’une marque de masquage, et le support ne s’y règle pas.
@@ -22,45 +23,34 @@ import type { ContentIssue } from '../content/report.js'
 import type { PanelBlockType, PanelPayload } from '../server/panel.js'
 import { asideOf } from './asides.js'
 import { emptyValues, type Draft, type Values } from './draft.js'
-import { previewAddress, useEditing } from './editing.js'
 import { FieldSet, issuesOf } from './fields/Field.js'
 import { Inspector } from './Inspector.js'
 import { Language } from './Language.js'
 import { pageTitle } from './pages.js'
-import { PageMenu } from './PageMenu.js'
 import { Problems } from './Problems.js'
 import { Section } from './Section.js'
 import { Sections } from './Sections.js'
-import { Stage } from './Stage.js'
+import { Stage, type Viewport } from './Stage.js'
 import { Button } from './ui/Button.js'
 import { ArrowBack, Description } from './ui/icons.js'
 import { Spacer, Stack } from './ui/Layout.js'
 import { Modal } from './ui/Overlay.js'
 import { Empty } from './ui/Surface.js'
 import { Text, Title } from './ui/Text.js'
-import { Segmented } from './ui/Toggle.js'
 
-/**
- * Ce que le volet montre : la liste des sections, ce qui appartient à la page,
- * ou le formulaire de la section choisie. Une chose à la fois — les trois
- * empilées dans une colonne étaient précisément ce qu’on ne lisait plus.
- */
+/** Ce que le volet montre, une chose à la fois. */
 type Focus =
   | {
       readonly kind: 'browse'
-      readonly tab: 'sections' | 'page'
       /** La section qu’on vient de quitter : la liste la garde en évidence. */
       readonly from?: string
     }
+  /** Le titre et la description que les moteurs de recherche affichent. */
+  | { readonly kind: 'search' }
   | { readonly kind: 'block'; readonly id: string }
 
 /** Le volet au repos : les sections, parce que c’est ce qu’on modifie. */
-const BROWSE: Focus = { kind: 'browse', tab: 'sections' }
-
-const TABS = [
-  { value: 'sections' as const, label: 'Sections' },
-  { value: 'page' as const, label: 'Page' },
-]
+const BROWSE: Focus = { kind: 'browse' }
 
 export function Edit({
   payload,
@@ -70,7 +60,8 @@ export function Edit({
   dirty,
   issues,
   wanted,
-  onSelect,
+  href,
+  viewport,
   onDraft,
 }: {
   readonly payload: PanelPayload
@@ -81,17 +72,17 @@ export function Edit({
   readonly issues: readonly ContentIssue[]
   /** L’incident qu’une ligne du résumé vient de désigner. */
   readonly wanted: ContentIssue | undefined
-  readonly onSelect: (name: string) => void
+  /** L’adresse de l’aperçu, pour la langue et le support choisis. */
+  readonly href: string
+  readonly viewport: Viewport
   readonly onDraft: (draft: Draft) => void
 }) {
-  const editing = useEditing()
   const [focus, setFocus] = useState<Focus>(BROWSE)
   /** La page à laquelle le choix courant appartient. */
   const [openedPage, setOpenedPage] = useState<string>(selected)
   /** Vrai quand le volet est déployé : sous 1 320 px, il couvre l’aperçu. */
   const [opened, setOpened] = useState(false)
   const [followed, setFollowed] = useState<ContentIssue | undefined>(undefined)
-  const [pages, setPages] = useState(false)
   /**
    * Où une section est demandée : l’identifiant de celle qui la suivra, ou la
    * chaîne vide pour la fin de la page. `undefined` : rien n’est demandé.
@@ -108,7 +99,7 @@ export function Edit({
     if (wanted !== undefined) {
       setFocus(
         wanted.section === undefined
-          ? { kind: 'browse', tab: 'page' }
+          ? { kind: 'search' }
           : { kind: 'block', id: wanted.section.id },
       )
       setOpened(true)
@@ -142,23 +133,12 @@ export function Edit({
     return <Text tone="muted">Ce site n’a aucune page.</Text>
   }
 
-  const title =
-    aside?.title ?? (page === undefined ? '' : pageTitle(page, site))
-
-  // Le chrome se règle en regardant l’accueil : c’est là qu’il se voit en
-  // entier, et le client n’a pas à savoir qu’il est sur toutes les pages.
-  const previewed = page?.route ?? '/'
-
   // La bibliothèque des sections d’une page, ou les emplacements d’une entrée
   // fixe : dans les deux cas, un descripteur par type.
   const types = aside?.types ?? payload.library
 
-  // Une entrée fixe n’a ni métadonnées ni ordre : son volet n’a que la liste
-  // de ses emplacements, jamais l’onglet « Page ».
-  const active: Focus =
-    fixed && focus.kind === 'browse'
-      ? { ...focus, tab: 'sections' as const }
-      : focus
+  // Une entrée fixe n’a pas de métadonnées : le volet y revient à la liste.
+  const active: Focus = fixed && focus.kind === 'search' ? BROWSE : focus
 
   const focused =
     active.kind === 'block'
@@ -221,24 +201,15 @@ export function Edit({
   )?.label
 
   return (
-    <div className="basalte-edit">
+    <div className="basalte-edit" data-focus={active.kind}>
       <Stage
-        address={(support) => previewAddress(previewed, editing, support)}
+        href={href}
+        viewport={viewport}
         selection={active.kind === 'block' ? active.id : ''}
         onPick={fixed ? undefined : pickInPreview}
         onInsert={fixed ? undefined : setInserting}
-        bar={
-          <PageMenu
-            payload={payload}
-            selected={selected}
-            title={title}
-            opened={pages}
-            onOpened={setPages}
-            onSelect={onSelect}
-          />
-        }
         stale={dirty}
-        frameKey={`${savedAt ?? 0}-${previewed}-${editing.language}`}
+        frameKey={`${savedAt ?? 0}-${href}`}
         title="Aperçu de la page"
       />
 
@@ -258,26 +229,25 @@ export function Edit({
         onClose={() => setOpened(false)}
         head={
           <>
-            {active.kind === 'block' ? (
+            {active.kind === 'browse' ? (
+              <Title role="title">
+                {fixed ? 'Emplacements' : 'Sections de la page'}
+              </Title>
+            ) : (
               <Button
                 variant="ghost"
                 size="sm"
                 icon={<ArrowBack />}
                 onClick={() =>
-                  setFocus({ kind: 'browse', tab: 'sections', from: active.id })
+                  setFocus(
+                    active.kind === 'block'
+                      ? { kind: 'browse', from: active.id }
+                      : BROWSE,
+                  )
                 }
               >
-                {fixed ? 'Emplacements' : 'Sections'}
+                {fixed ? 'Tous les emplacements' : 'Toutes les sections'}
               </Button>
-            ) : fixed ? (
-              <Title role="title">Emplacements</Title>
-            ) : (
-              <Segmented
-                label="Ce que vous modifiez"
-                value={active.tab}
-                items={TABS}
-                onChange={(tab) => setFocus({ kind: 'browse', tab })}
-              />
             )}
             <Spacer />
             <Language form="bar" />
@@ -287,7 +257,7 @@ export function Edit({
         <Stack gap="xl">
           <Problems points={payload.problems} nameOf={nameOf} />
 
-          {active.kind === 'browse' && active.tab === 'sections' && (
+          {active.kind === 'browse' && (
             <Sections
               draft={draft}
               types={types}
@@ -297,11 +267,20 @@ export function Edit({
               onFocus={(id) => setFocus({ kind: 'block', id })}
               onDraft={onDraft}
               onAdd={setInserting}
+              onSearch={() => setFocus({ kind: 'search' })}
             />
           )}
 
-          {active.kind === 'browse' && active.tab === 'page' && (
+          {active.kind === 'search' && (
             <Stack gap="xl">
+              <Stack gap="xs">
+                <Title role="title">Titre et description pour Google</Title>
+                <Text tone="muted" role="label">
+                  Ce que montrent les moteurs de recherche, et un lien partagé.
+                  Rien de tout cela ne s’affiche sur la page.
+                </Text>
+              </Stack>
+
               <FieldSet
                 descriptions={payload.meta}
                 values={draft.meta as Values}
@@ -319,6 +298,7 @@ export function Edit({
               />
             ) : (
               <Section
+                key={focused.id}
                 section={focused}
                 type={types.find((entry) => entry.name === focused.type)}
                 hideable={!fixed}

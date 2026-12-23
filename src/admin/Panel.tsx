@@ -16,10 +16,11 @@ import './panel.css'
 import { useEffect, useState } from 'react'
 
 import { asideOf, asidesOf, isAside } from './asides.js'
-import { Button, Spinner } from './ui/Button.js'
+import { Button, IconButton, Spinner } from './ui/Button.js'
+import { Add, ArrowBack } from './ui/icons.js'
 import { Spacer } from './ui/Layout.js'
 import { Modal } from './ui/Overlay.js'
-import { Text } from './ui/Text.js'
+import { Text, Title } from './ui/Text.js'
 import type { ContentIssue } from '../content/report.js'
 import type { PublishState } from '../publish/publish.js'
 import type { DraftPage } from '../server/pages.js'
@@ -43,18 +44,20 @@ import {
   savePost,
   signOut,
 } from './api.js'
+import { Commit } from './Commit.js'
 import { sameDraft, type Draft } from './draft.js'
 import { Edit } from './Edit.js'
-import { EditingContext, type Editing } from './editing.js'
+import { EditingContext, previewAddress, type Editing } from './editing.js'
+import { Home, type Glance } from './Home.js'
 import { Journal, type PostValues } from './Journal.js'
 import { DocumentPicker } from './DocumentPicker.js'
-import { MediaLibrary } from './MediaLibrary.js'
 import { MediaPicker } from './MediaPicker.js'
 import { Messages } from './Messages.js'
-import { pageTitle } from './pages.js'
+import { PageMenu } from './PageMenu.js'
+import { orderedPages, pageTitle } from './pages.js'
 import { screensFor, SCREENS, Shell, type Screen } from './Shell.js'
 import { SignIn } from './SignIn.js'
-import { Stats } from './Stats.js'
+import { initialViewport, StageTools, type Viewport } from './Stage.js'
 
 const EMPTY: Draft = { meta: {}, blocks: [] }
 const NO_POST: PostValues = { hidden: {}, fields: {} }
@@ -68,12 +71,12 @@ const POLL = 1500
 type Asked =
   | { readonly kind: 'page'; readonly name: string }
   | { readonly kind: 'post'; readonly slug: string }
+  /** Revenir à la liste des billets. */
+  | { readonly kind: 'posts' }
   | { readonly kind: 'sign-out' }
 
 type Picker = {
   readonly current: string
-  /** Les proportions que le champ demandeur attend, quand il en déclare. */
-  readonly ratio?: string
   readonly resolve: (key: string | undefined) => void
 }
 
@@ -104,6 +107,14 @@ export default function Panel({ site }: { readonly site: string }) {
   )
   const [openedPost, setOpenedPost] = useState('')
   const [postDraft, setPostDraft] = useState<PostValues>(NO_POST)
+  /** Un billet est ouvert, à la place de la liste. */
+  const [reading, setReading] = useState(false)
+  /** La fenêtre où un billet naît. */
+  const [writing, setWriting] = useState(false)
+  /** Le message que « Votre site » a désigné. */
+  const [lead, setLead] = useState<number | undefined>(undefined)
+  const [glance, setGlance] = useState<Glance>({})
+  const [viewport, setViewport] = useState<Viewport>(initialViewport)
   const [asked, setAsked] = useState<Asked | undefined>(undefined)
   const [publication, setPublication] = useState<PublishState>(IDLE)
   const [closed, setClosed] = useState('')
@@ -232,7 +243,8 @@ export default function Panel({ site }: { readonly site: string }) {
     }
 
     const opened =
-      data.pages.find((entry) => entry.name === wanted) ?? data.pages[0]
+      data.pages.find((entry) => entry.name === wanted) ??
+      orderedPages(data.pages)[0]
 
     if (opened !== undefined) open(opened)
     else openAside(data, wanted)
@@ -267,13 +279,14 @@ export default function Panel({ site }: { readonly site: string }) {
 
       if (!answer.ok) return
 
-      setPublication(answer.data.publication)
+      const { running, queued } = answer.data.publication
 
-      // Une mise en ligne qui s’achève a pu buter sur un contenu que le panel
-      // ne connaissait pas encore : relire dit au client ce qui cloche.
-      if (!answer.data.publication.running && !answer.data.publication.queued) {
-        await refresh()
-      }
+      // Une mise en ligne qui s’achève change ce qui attend, et a pu buter sur
+      // un contenu que le panel ne connaissait pas : la charge se relit d’abord,
+      // pour que l’écran ne dise pas « en attente » entre les deux.
+      const settled = !running && !queued ? await refresh() : undefined
+
+      if (settled === undefined) setPublication(answer.data.publication)
     }, POLL)
 
     return () => clearInterval(timer)
@@ -344,14 +357,11 @@ export default function Panel({ site }: { readonly site: string }) {
   const known = payload
 
   // Une adresse ancienne peut nommer un écran que le site ne déclare plus :
-  // elle ramène à l’édition plutôt qu’à un écran vide.
-  const available = screensFor(
-    known.site.capabilities,
-    known.journal !== undefined,
-  )
+  // elle ramène à « Votre site » plutôt qu’à un écran vide.
+  const available = screensFor(known.journal !== undefined)
   const shown = available.some((entry) => entry.value === screen)
     ? screen
-    : 'edit'
+    : 'home'
 
   const save = async (): Promise<boolean> => {
     setBusy(true)
@@ -363,9 +373,8 @@ export default function Panel({ site }: { readonly site: string }) {
         ? await savePage(selected, draft)
         : await aside.save(draft)
 
-    setBusy(false)
-
     if (!answer.ok) {
+      setBusy(false)
       setProblems(
         answer.problems.length > 0 ? answer.problems : [answer.message],
       )
@@ -376,9 +385,6 @@ export default function Panel({ site }: { readonly site: string }) {
       return false
     }
 
-    setProblems([])
-    setIssues([])
-    setSavedAt(Date.now())
     setNotice('Enregistré')
     await load(
       selected,
@@ -392,12 +398,17 @@ export default function Panel({ site }: { readonly site: string }) {
           : 'none',
     )
 
+    // Le bouton reste occupé jusqu’à ce que le brouillon soit relu : libéré plus
+    // tôt, il reproposait « Enregistrer » le temps d’un battement.
+    setSavedAt(Date.now())
+    setBusy(false)
+
     return true
   }
 
   // Écrire un billet, puis l’ouvrir : le client enchaîne sur son texte sans un
   // clic de plus, ce qui est tout ce qu’on lui demande de faire chaque jour.
-  const compose = async (title: string) => {
+  const compose = async (title: string): Promise<boolean> => {
     setBusy(true)
 
     const answer = await createPost(title, today())
@@ -412,11 +423,14 @@ export default function Panel({ site }: { readonly site: string }) {
 
       if (answer.signedOut) dropSession(answer.message)
 
-      return
+      return false
     }
 
     setSavedAt(Date.now())
-    await load(selected, answer.data.post.slug)
+    await load(selected, answer.data.post.slug, pageDirty ? 'page' : 'none')
+    setReading(true)
+
+    return true
   }
 
   const remove = async (slug: string) => {
@@ -437,15 +451,18 @@ export default function Panel({ site }: { readonly site: string }) {
     setOpenedPost('')
     setPostDraft(NO_POST)
     setSavedAt(Date.now())
-    await load(selected, '')
+    setReading(false)
+    await load(selected, '', pageDirty ? 'page' : 'none')
   }
 
-  // Ce qui part en ligne est ce qui est enregistré : un chantier laissé dans le
-  // navigateur sortirait sinon sans son dernier paragraphe.
+  // Ce qui part en ligne est ce qui est enregistré, et le geste ne se propose
+  // qu’une fois tout enregistré (D232).
   const goOnline = async () => {
-    if (dirty && !(await save())) return
+    setBusy(true)
 
     const answer = await publishSite()
+
+    setBusy(false)
 
     if (answer.ok) {
       setPublication(answer.data.publication)
@@ -464,6 +481,8 @@ export default function Panel({ site }: { readonly site: string }) {
   }
 
   const selectPost = (slug: string) => {
+    setReading(true)
+
     if (slug === openedPost) return
 
     ask({ kind: 'post', slug })
@@ -499,6 +518,15 @@ export default function Panel({ site }: { readonly site: string }) {
   function reveal(next: Asked): void {
     if (next.kind === 'sign-out') {
       void leave()
+
+      return
+    }
+
+    if (next.kind === 'posts') {
+      // Le billet quitté reprend ce que le dépôt contient : la liste ne tient
+      // jamais un brouillon qu’elle ne montre pas.
+      if (post !== undefined) openPost(post)
+      setReading(false)
 
       return
     }
@@ -543,14 +571,8 @@ export default function Panel({ site }: { readonly site: string }) {
     capabilities: known.site.capabilities,
     media: known.media,
     documents: known.documents,
-    pickImage: (current, ratio) =>
-      new Promise((resolve) =>
-        setPicker({
-          current,
-          resolve,
-          ...(ratio === undefined ? {} : { ratio }),
-        }),
-      ),
+    pickImage: (current) =>
+      new Promise((resolve) => setPicker({ current, resolve })),
     pickDocument: (current) =>
       new Promise((resolve) => setDocumentPicker({ current, resolve })),
   }
@@ -565,23 +587,93 @@ export default function Panel({ site }: { readonly site: string }) {
     setDocumentPicker(undefined)
   }
 
+  // L’aperçu suit ce qui est ouvert. L’en-tête et le pied se règlent en
+  // regardant l’accueil : c’est là qu’ils se voient en entier.
+  const route =
+    shown === 'journal' ? (post?.route ?? '/') : (page?.route ?? '/')
+  const href = previewAddress(route, editing, viewport)
+  const staged = shown === 'edit' || (shown === 'journal' && reading)
+
+  const visit = (next: Screen) => {
+    setLead(undefined)
+    goTo(next)
+  }
+
+  const write = () => {
+    // Un billet en cours d’écriture passe avant celui qu’on voudrait ouvrir.
+    if (!postDirty) {
+      setReading(false)
+      setWriting(true)
+    }
+
+    visit('journal')
+  }
+
+  const screenTitle = (text: string) => (
+    <Title level={1} role="title">
+      {text}
+    </Title>
+  )
+
+  const title =
+    shown === 'edit' && (page !== undefined || aside !== undefined) ? (
+      <PageMenu
+        payload={known}
+        selected={selected}
+        title={
+          aside?.title ??
+          (page === undefined ? '' : pageTitle(page, known.site.name))
+        }
+        onSelect={select}
+      />
+    ) : shown === 'journal' && reading ? (
+      <>
+        <IconButton
+          label="Toutes les actualités"
+          onClick={() => ask({ kind: 'posts' })}
+        >
+          <ArrowBack />
+        </IconButton>
+        {screenTitle(post?.title ?? 'Actualité')}
+      </>
+    ) : (
+      screenTitle(SCREENS.find((entry) => entry.value === shown)?.label ?? '')
+    )
+
+  const action = staged ? (
+    <Commit
+      dirty={dirty}
+      busy={busy}
+      online={online}
+      waiting={known.pending.state !== 'none'}
+      savedAt={savedAt}
+      onSave={() => void save()}
+      onPublish={() => void goOnline()}
+    />
+  ) : shown === 'journal' ? (
+    <Button variant="primary" icon={<Add />} onClick={() => setWriting(true)}>
+      Écrire
+    </Button>
+  ) : undefined
+
   return (
     <EditingContext.Provider value={editing}>
       <Shell
         payload={known}
         screen={shown}
-        heading={heading(
-          shown,
-          shown === 'journal'
-            ? post?.title
-            : (aside?.title ??
-                (page === undefined
-                  ? undefined
-                  : pageTitle(page, known.site.name))),
-        )}
-        onScreen={goTo}
-        dirty={dirty}
-        busy={busy}
+        title={title}
+        support={
+          staged ? (
+            <StageTools
+              viewport={viewport}
+              href={href}
+              onViewport={setViewport}
+            />
+          ) : undefined
+        }
+        action={action}
+        fill={staged || shown === 'messages'}
+        onScreen={visit}
         problems={problems}
         refusal={refusal}
         issues={issues}
@@ -589,10 +681,41 @@ export default function Panel({ site }: { readonly site: string }) {
         publication={publication}
         notice={notice}
         onNoticeDone={() => setNotice(undefined)}
-        onSave={() => void save()}
-        onPublish={() => void goOnline()}
-        onSignOut={() => ask({ kind: 'sign-out' })}
       >
+        {shown === 'home' && (
+          <Home
+            payload={known}
+            publication={publication}
+            glance={glance}
+            unsaved={anyDirty}
+            busy={busy}
+            preview={previewAddress('/', editing, 'desktop')}
+            onGlance={setGlance}
+            onPublish={() => void goOnline()}
+            onResume={() => {
+              if (postDirty) setReading(true)
+
+              visit(postDirty ? 'journal' : 'edit')
+            }}
+            onFix={() => {
+              const blocking = known.problems.find(
+                (problem) => problem.severity === 'error',
+              )
+
+              if (blocking !== undefined) select(blocking.page)
+
+              visit('edit')
+            }}
+            onPages={() => visit('edit')}
+            onCompose={known.journal === undefined ? undefined : write}
+            onMessages={(id) => {
+              setLead(id)
+              goTo('messages')
+            }}
+            onSignedOut={dropSession}
+          />
+        )}
+
         {shown === 'edit' && (
           <Edit
             payload={known}
@@ -602,7 +725,8 @@ export default function Panel({ site }: { readonly site: string }) {
             dirty={dirty}
             issues={issues}
             wanted={wanted}
-            onSelect={select}
+            href={href}
+            viewport={viewport}
             onDraft={setDraft}
           />
         )}
@@ -615,44 +739,36 @@ export default function Panel({ site }: { readonly site: string }) {
             savedAt={savedAt}
             dirty={dirty}
             busy={busy}
+            opened={reading}
+            writing={writing}
+            href={href}
+            viewport={viewport}
+            onWriting={setWriting}
             onSelect={selectPost}
             onDraft={setPostDraft}
             issues={issues}
-            onCreate={(title) => void compose(title)}
+            onCreate={compose}
             onDelete={(slug) => void remove(slug)}
-          />
-        )}
-
-        {shown === 'media' && (
-          <MediaLibrary
-            payload={known}
-            onChanged={() => void refresh()}
-            onOpen={(place) => {
-              if (place.kind === 'post') {
-                goTo('journal')
-                selectPost(place.entry)
-
-                return
-              }
-
-              goTo('edit')
-              select(place.entry)
-            }}
           />
         )}
 
         {shown === 'messages' && (
           <Messages
             notified={known.notified}
-            onChanged={() => void refresh()}
+            known={glance.leads}
+            first={lead}
+            onChanged={(leads) => {
+              setGlance((current) => ({ ...current, leads }))
+              void refresh()
+            }}
             onSignedOut={dropSession}
           />
         )}
 
-        {shown === 'stats' && <Stats onSignedOut={dropSession} />}
-
         {shown === 'account' && (
           <Account
+            account={known.account}
+            onLeave={() => ask({ kind: 'sign-out' })}
             appearance={appearance}
             onAppearance={chooseAppearance}
             onSignedOut={dropSession}
@@ -664,7 +780,6 @@ export default function Panel({ site }: { readonly site: string }) {
         opened={picker !== undefined}
         payload={known}
         current={picker?.current ?? ''}
-        ratio={picker?.ratio}
         onChanged={() => void refresh()}
         onClose={() => answerPicker(undefined)}
         onChoose={answerPicker}
@@ -672,16 +787,15 @@ export default function Panel({ site }: { readonly site: string }) {
 
       <DocumentPicker
         opened={documentPicker !== undefined}
-        documents={known.documents}
+        payload={known}
         current={documentPicker?.current ?? ''}
         onChanged={() => void refresh()}
         onClose={() => answerDocumentPicker(undefined)}
         onChoose={answerDocumentPicker}
       />
 
-      {/* Trois issues, et la première est celle que l’on veut presque
-            toujours : garder son travail, puis continuer. Deux boutons dont
-            aucun n’enregistrait obligeaient à fermer, enregistrer, rouvrir. */}
+      {/* L’action franche est celle que l’on veut presque toujours : garder son
+            travail, puis continuer. Fermer la fenêtre, c’est rester. */}
       <Modal
         opened={asked !== undefined}
         title="Modifications non enregistrées"
@@ -689,10 +803,9 @@ export default function Panel({ site }: { readonly site: string }) {
         foot={
           <>
             <Button variant="ghost" tone="danger" onClick={abandon}>
-              Abandonner les modifications
+              Ne pas enregistrer
             </Button>
             <Spacer />
-            <Button onClick={() => setAsked(undefined)}>Rester ici</Button>
             <Button
               variant="primary"
               busy={busy}
@@ -700,9 +813,7 @@ export default function Panel({ site }: { readonly site: string }) {
                 void keepThenGo()
               }}
             >
-              {asked?.kind === 'sign-out'
-                ? 'Enregistrer puis se déconnecter'
-                : 'Enregistrer puis ouvrir'}
+              Enregistrer
             </Button>
           </>
         }
@@ -713,27 +824,18 @@ export default function Panel({ site }: { readonly site: string }) {
   )
 }
 
-/**
- * Ce que la barre d’application nomme : la page ouverte sur « Édition », et le
- * nom de l’écran partout ailleurs. « Actualités » en fait partie : son écran
- * est la liste de ses billets, et le billet qu’on écrit porte son titre dans
- * l’en-tête de son propre niveau — le dire deux fois n’ajoutait rien.
- */
-function heading(screen: Screen, opened: string | undefined): string {
-  const label =
-    SCREENS.find((entry) => entry.value === screen)?.label ?? 'Édition'
-
-  return screen === 'edit' ? (opened ?? label) : label
-}
-
 function warning(asked: Asked | undefined): string {
   if (asked?.kind === 'sign-out') {
-    return 'Des modifications ne sont pas enregistrées. Vous déconnecter maintenant les perd.'
+    return 'Enregistrez-les avant de vous déconnecter, ou elles seront perdues.'
+  }
+
+  if (asked?.kind === 'posts') {
+    return 'Enregistrez cette actualité avant de revenir à la liste, ou ce que vous venez d’écrire sera perdu.'
   }
 
   return asked?.kind === 'post'
-    ? 'Ce billet porte des modifications qui ne sont pas enregistrées. En ouvrir un autre maintenant les perd.'
-    : 'Cette page porte des modifications qui ne sont pas enregistrées. Ouvrir une autre page maintenant les perd.'
+    ? 'Enregistrez cette actualité avant d’en ouvrir une autre, ou ce que vous venez d’écrire sera perdu.'
+    : 'Enregistrez cette page avant d’en ouvrir une autre, ou ce que vous venez de changer sera perdu.'
 }
 
 function readScreen(): Screen {
@@ -741,7 +843,7 @@ function readScreen(): Screen {
 
   return SCREENS.some((entry) => entry.value === asked)
     ? (asked as Screen)
-    : 'edit'
+    : 'home'
 }
 
 function goTo(screen: Screen): void {

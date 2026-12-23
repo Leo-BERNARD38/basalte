@@ -37,6 +37,12 @@ export type AudienceReport = {
   readonly from: number
   readonly to: number
   readonly visits: number
+  /**
+   * Les visites de la fenêtre précédente. Absent quand le log ne remonte pas
+   * assez loin pour la couvrir : une comparaison à un mois tronqué annoncerait
+   * une hausse qui n’a pas eu lieu.
+   */
+  readonly before?: number
   readonly visitors: number
   /** Formulaires envoyés, comptés sur la requête elle-même. */
   readonly forms: number
@@ -57,7 +63,9 @@ export async function audienceReport(
   options: ReportOptions,
 ): Promise<AudienceReport> {
   const window = (options.days ?? WINDOW_DAYS) * DAY
-  const entries = await readAccess(file, options.now - window)
+  // Tout ce que la lecture bornée rend : une ligne plus vieille que les deux
+  // fenêtres prouve que la première est entièrement couverte.
+  const entries = await readAccess(file, 0)
 
   return entries === undefined
     ? empty(options.now, window)
@@ -77,11 +85,20 @@ export function buildReport(
   const visitors = new Set<string>()
 
   let visits = 0
+  let before = 0
+  let oldest = options.now
   let forms = 0
 
   for (const entry of entries) {
-    if (entry.at < from) continue
+    oldest = Math.min(oldest, entry.at)
+
     if (isRobot(entry.agent)) continue
+
+    if (entry.at < from) {
+      if (entry.at >= from - window && isPage(entry)) before += 1
+
+      continue
+    }
 
     if (isSubmission(entry)) forms += 1
     if (!isPage(entry)) continue
@@ -111,6 +128,7 @@ export function buildReport(
     from,
     to: options.now,
     visits,
+    ...(oldest <= from - window ? { before } : {}),
     visitors: visitors.size,
     forms,
     days: [...perDay.entries()]

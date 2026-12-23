@@ -26,11 +26,10 @@ export function ImageControl({
   const key = typeof value === 'string' ? value : ''
   const entry = editing.media.find((item) => item.key === key)
 
-  // Le format attendu est déclaré par le champ : il n’est connu qu’ici, et
-  // c’est lui qui décide de ce que la médiathèque propose. Le cadrage, lui, se
-  // règle au point focal, dans la médiathèque.
+  // Aucun format n’est refusé : le site cadre autour du point focal, qui se
+  // règle dans la fenêtre que ce geste ouvre.
   const choose = async () => {
-    const chosen = await editing.pickImage(key, description.ratio)
+    const chosen = await editing.pickImage(key)
 
     if (chosen !== undefined) onChange(chosen)
   }

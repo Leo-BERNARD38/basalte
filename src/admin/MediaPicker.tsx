@@ -1,9 +1,6 @@
-// Le choix d’une image depuis un champ. La même grille que l’écran « Médias »,
-// dans une fenêtre : le client n’a jamais deux médiathèques à apprendre.
-//
-// La fenêtre pose l’image, l’écran la range — texte alternatif, point focal,
-// suppression. C’est la seule division à tenir, et le pied de la fenêtre la
-// rappelle.
+// Le choix d’une image depuis un champ, et le seul endroit où vivent les images
+// du site : on y en ajoute, on y décrit celle qu’on choisit, on y désigne son
+// sujet, on y supprime celles qui ne servent plus (D233).
 //
 // Aucun format n’est refusé ici. Un emplacement attend des proportions, mais
 // le site cadre autour du point focal (D178) : une image d’une autre forme s’y
@@ -13,6 +10,8 @@ import { useState } from 'react'
 
 import type { MediaSummary } from '../server/library.js'
 import type { PanelPayload } from '../server/panel.js'
+import { useEditing } from './editing.js'
+import { MediaDetail } from './MediaDetail.js'
 import { MediaGrid, UploadButton } from './Media.js'
 import { placesOf } from './places.js'
 import { Button } from './ui/Button.js'
@@ -20,7 +19,7 @@ import { TextField } from './ui/Field.js'
 import { Group, Spacer, Stack } from './ui/Layout.js'
 import { Modal } from './ui/Overlay.js'
 import { Banner, Empty } from './ui/Surface.js'
-import { Eyebrow, Mono, Text } from './ui/Text.js'
+import { Mono, Text } from './ui/Text.js'
 import { Segmented } from './ui/Toggle.js'
 
 type Filter = 'all' | 'unused'
@@ -29,7 +28,6 @@ export function MediaPicker({
   opened,
   payload,
   current,
-  ratio,
   onChanged,
   onClose,
   onChoose,
@@ -37,11 +35,11 @@ export function MediaPicker({
   readonly opened: boolean
   readonly payload: PanelPayload
   readonly current: string
-  readonly ratio: string | undefined
   readonly onChanged: () => void
   readonly onClose: () => void
   readonly onChoose: (key: string) => void
 }) {
+  const editing = useEditing()
   const [selected, setSelected] = useState(current)
   const [problem, setProblem] = useState('')
   const [search, setSearch] = useState('')
@@ -75,13 +73,8 @@ export function MediaPicker({
   return (
     <Modal
       opened={opened}
-      title="Bibliothèque d’images"
+      title="Choisir une image"
       width="var(--panel-width-modal)"
-      note={
-        <Text tone="muted" role="label">
-          Toutes vos images, quelle que soit la page.
-        </Text>
-      }
       onClose={onClose}
       foot={
         <>
@@ -111,7 +104,7 @@ export function MediaPicker({
           </Banner>
         )}
 
-        <Group gap="md">
+        <Group gap="md" wrap>
           <Segmented
             label="Ce que la grille montre"
             value={filter}
@@ -132,7 +125,7 @@ export function MediaPicker({
           />
           <Spacer />
           <UploadButton
-            label="Importer depuis mon ordinateur"
+            label="Importer une image"
             onDone={(added) => {
               setSelected(added.key)
               onChanged()
@@ -145,7 +138,6 @@ export function MediaPicker({
           <MediaGrid
             media={shownMedia}
             selected={selected}
-            columns={4}
             flag={(item) => (item.usage === 0 ? 'jamais utilisée' : undefined)}
             empty={
               <Empty
@@ -153,58 +145,35 @@ export function MediaPicker({
                 note={
                   filter === 'unused'
                     ? 'Toutes vos images servent quelque part.'
-                    : 'Importez-en une depuis votre ordinateur.'
+                    : 'Importez votre première image.'
                 }
               />
             }
             onSelect={setSelected}
           />
 
-          <Stack gap="lg" className="basalte-picker-aside">
+          <div className="basalte-picker-aside">
             {entry === undefined ? (
               <Text tone="meta" role="label">
-                Choisissez une image pour voir ce qu’elle porte.
+                Choisissez une image : sa description et son sujet se règlent
+                ici.
               </Text>
             ) : (
-              <>
-                <Eyebrow>
-                  {entry.width}×{entry.height} · {entry.format}
-                </Eyebrow>
-                <Stack gap="xs">
-                  <span className="basalte-label">Texte alternatif</span>
-                  <Text tone="muted" role="label">
-                    {alt(entry) === ''
-                      ? 'Rien n’est écrit. Il se règle dans l’onglet Médias.'
-                      : alt(entry)}
-                  </Text>
-                </Stack>
-                <Stack gap="xs">
-                  <span className="basalte-label">Utilisée dans</span>
-                  {places.length === 0 ? (
-                    <Text tone="meta" role="label">
-                      Nulle part pour l’instant.
-                    </Text>
-                  ) : (
-                    places.map((place) => (
-                      <Text
-                        key={`${place.kind}-${place.entry}`}
-                        tone="muted"
-                        role="label"
-                      >
-                        {place.label}
-                      </Text>
-                    ))
-                  )}
-                </Stack>
-              </>
+              <MediaDetail
+                key={entry.key}
+                entry={entry}
+                languages={editing.languages}
+                places={places}
+                held={entry.key === current}
+                onChanged={onChanged}
+                onDeleted={() => {
+                  setSelected('')
+                  onChanged()
+                }}
+                onError={setProblem}
+              />
             )}
-            <Spacer />
-            <Text tone="meta" role="label">
-              Le texte alternatif et le point focal se règlent dans l’onglet
-              Médias. Aucun recadrage : le site cadre autour du point focal
-              {ratio === undefined ? '' : `, y compris en ${ratio}`}.
-            </Text>
-          </Stack>
+          </div>
         </div>
       </Stack>
     </Modal>

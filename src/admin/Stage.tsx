@@ -15,60 +15,82 @@
 // JavaScript. Le rendu mobile, lui, tient à sa taille.
 //
 // La bascule ne fait pas que redimensionner le cadre : elle demande le rendu
-// du support à l’aperçu, qui les sert tous les deux (D25).
+// du support à l’aperçu, qui les sert tous les deux (D25). Elle se tient dans la
+// barre d’application, à côté de l’action : le cadre ne porte que la page.
 
-import { useEffect, useRef, useState, type ReactNode } from 'react'
+import { useEffect, useRef, type ReactNode } from 'react'
 
 import { fromPreview, toPreview } from './bridge.js'
 import { Computer, OpenInNew, Smartphone } from './ui/icons.js'
-import { Spacer } from './ui/Layout.js'
 import { Text } from './ui/Text.js'
 import { Segmented } from './ui/Toggle.js'
 
 export type Viewport = 'desktop' | 'mobile'
 
+/** Le support d’un appareil : sur un téléphone, on relit la page d’un téléphone. */
+export function initialViewport(): Viewport {
+  return window.matchMedia('(max-width: 599px)').matches ? 'mobile' : 'desktop'
+}
+
 const SUPPORTS = [
-  {
-    value: 'desktop' as const,
-    label: (
-      <>
-        <Computer />
-        Bureau
-      </>
-    ),
-  },
-  {
-    value: 'mobile' as const,
-    label: (
-      <>
-        <Smartphone />
-        Mobile
-      </>
-    ),
-  },
+  { value: 'desktop' as const, label: <Computer label="Sur ordinateur" /> },
+  { value: 'mobile' as const, label: <Smartphone label="Sur téléphone" /> },
 ]
 
+/** Le support regardé, et la page seule dans un onglet. */
+export function StageTools({
+  viewport,
+  href,
+  onViewport,
+}: {
+  readonly viewport: Viewport
+  readonly href: string
+  readonly onViewport: (viewport: Viewport) => void
+}) {
+  return (
+    <>
+      <a
+        className="basalte-icon-button"
+        href={href}
+        target="_blank"
+        rel="noopener"
+        aria-label="Voir l’aperçu dans un onglet"
+        title="Voir l’aperçu dans un onglet"
+      >
+        <OpenInNew />
+      </a>
+      <span className="basalte-support">
+        <Segmented
+          label="Le support regardé"
+          value={viewport}
+          items={SUPPORTS}
+          onChange={onViewport}
+        />
+      </span>
+    </>
+  )
+}
+
 export function Stage({
-  address,
+  href,
+  viewport,
   selection = '',
   onPick,
   onInsert,
-  bar,
   stale,
   frameKey,
   title,
   empty,
 }: {
-  /** L’adresse à montrer pour un support. Absente, il n’y a rien à montrer. */
-  readonly address: ((support: Viewport) => string) | undefined
+  /** L’adresse à montrer. Absente, il n’y a rien à montrer. */
+  readonly href: string | undefined
+  readonly viewport: Viewport
   /** La section choisie, que le cadre souligne. Vide : aucune. */
   readonly selection?: string | undefined
   /** Ce que le clic sur une section dans l’aperçu remonte. */
   readonly onPick?: ((id: string) => void) | undefined
   /** L’identifiant de la section avant laquelle une section est demandée. */
   readonly onInsert?: ((before: string) => void) | undefined
-  /** Ce que la barre porte à gauche : le choix de la page, s’il y en a un. */
-  readonly bar?: ReactNode | undefined
   /** Vrai quand ce qu’on écrit n’est pas encore ce que le cadre montre. */
   readonly stale: boolean
   /** Ce qui, en changeant, recharge le cadre : le dernier enregistrement. */
@@ -77,7 +99,6 @@ export function Stage({
   /** Ce que le cadre porte quand il n’a rien à montrer. */
   readonly empty?: ReactNode | undefined
 }) {
-  const [viewport, setViewport] = useState<Viewport>('desktop')
   const frame = useRef<HTMLIFrameElement>(null)
   /** La dernière section venue de l’aperçu : elle y est déjà sous les yeux. */
   const picked = useRef('')
@@ -145,42 +166,9 @@ export function Stage({
     )
   }, [selection, live])
 
-  const href = address?.(viewport)
-
   return (
     <div className="basalte-stage">
       <div className="basalte-stage__screen" data-viewport={viewport}>
-        <div className="basalte-stage__bar">
-          {bar}
-
-          <Spacer />
-
-          <Segmented
-            label="Le support regardé"
-            value={viewport}
-            items={SUPPORTS}
-            onChange={setViewport}
-          />
-
-          {href !== undefined && (
-            // Un lien qui a l’allure du bouton discret de la barre : il mène
-            // ailleurs, il s’écrit donc `<a>`, et le dessin du bouton le suit.
-            <a
-              className="basalte-button basalte-preview-link"
-              data-variant="ghost"
-              data-size="sm"
-              href={href}
-              target="_blank"
-              rel="noopener"
-            >
-              <OpenInNew />
-              <span className="basalte-preview-link__text">
-                Ouvrir dans un onglet
-              </span>
-            </a>
-          )}
-        </div>
-
         {href !== undefined && stale && (
           <Text className="basalte-stage__note" tone="meta" role="label">
             L’aperçu montre le dernier enregistrement. Enregistrez pour le voir

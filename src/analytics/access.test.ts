@@ -200,4 +200,16 @@ describe('le rapport', () => {
   it('ne compte pas le site comme sa propre provenance', () => {
     expect(report.referrers).toEqual([{ key: 'recherche.example', visits: 1 }])
   })
+
+  it('ne compare qu’à une fenêtre que le log couvre en entier', () => {
+    const [visit] = entries
+
+    if (visit === undefined) throw new Error('entrée attendue')
+
+    const earlier = { ...visit, at: NOW - 40 * DAY }
+    const options = { host: 'banc.test', now: NOW }
+
+    expect(buildReport([visit, earlier], options).before).toBeUndefined()
+    expect(buildReport([...entries, earlier], options).before).toBe(2)
+  })
 })

@@ -1,28 +1,21 @@
-// Le cadre du panel : la navigation, ce qui a échoué, la barre d’application
-// — seul endroit où agir sur l’état du site — et ce qui vient de se passer.
+// Le cadre du panel : la navigation, la barre d’application, ce qui a échoué,
+// et ce qui vient de se passer.
 //
 // Le cadre est celui d’un outil de développeur (D226) : un fond gris, et sur
-// lui des plans blancs bordés d’un filet — la colonne de navigation, la barre
-// d’application, les cartes de l’écran. La navigation est une colonne à gauche,
-// réduite à ses icônes sur un écran moyen, et une barre en bas sur un
-// téléphone, avec les mêmes cinq destinations dans les trois formes. Le compte
-// n’en est pas une : il se tient derrière la roue, au pied de la colonne ou au
-// bout de la barre d’application, avec la déconnexion. Cinq est le plafond
-// d’une barre, et c’est ce qui a sorti « Compte » de la liste — on y va une
-// fois par mois, pas entre deux sections.
+// lui des plans blancs bordés d’un filet. La navigation est une colonne à
+// gauche, réduite à ses icônes sur un écran moyen, et une barre en bas sur un
+// téléphone, avec les mêmes quatre destinations dans les trois formes (D231).
+// Le compte n’en est pas une : on y va une fois par mois, et il se tient au
+// pied de la colonne, ou au bout de la barre d’application.
 //
-// La barre d’application dit trois choses, et chacune une seule fois : ce qui
-// est ouvert, par son titre, précédé de l’écran quand le titre nomme une page
-// ou un billet ; l’état du site en ligne, par une marque à côté du titre — en
-// ligne depuis quand, jamais, en cours, ou échoué ; et s’il reste quelque
-// chose à enregistrer, par le bouton lui-même, qui lit « Enregistré » tant
-// qu’il n’y a rien à faire.
+// La barre d’application nomme ce qui est ouvert et porte **une** action, celle
+// de l’écran (D232). L’état du site en ligne se lit sur « Votre site » ;
+// ailleurs, il ne se dit que lorsqu’il y a quelque chose à en dire — une mise
+// en ligne qui tourne, ou qui a échoué.
 //
-// Ce qui a échoué au niveau du site se dit en bandeau plein sous la barre,
-// sur les deux écrans qui mettent en ligne — c’est là qu’on y remédie ; les
-// autres écrans n’en portent que la marque. Ce qui se corrige champ par champ
-// reste dans la page, en liste cliquable (D166). Ce qui vient de réussir se
-// dit une fois, en bas, dans une snackbar qui s’efface d’elle-même (D205).
+// Ce qui se corrige champ par champ reste dans la page, en liste cliquable
+// (D166). Ce qui vient de réussir se dit une fois, en bas, dans une snackbar
+// qui s’efface d’elle-même (D205).
 //
 // Le « ? » de la barre explique l’écran ouvert (D169). Il est à côté des
 // actions et non parmi elles : lire n’agit sur rien. Il se referme avec
@@ -33,106 +26,66 @@ import type { ReactNode } from 'react'
 import type { ContentIssue } from '../content/report.js'
 import type { PublishState } from '../publish/publish.js'
 import type { PanelPayload } from '../server/panel.js'
-import type { Capabilities } from '../site/capabilities.js'
 import { Help } from './Help.js'
-import { Badge } from './ui/Badge.js'
-import { Button } from './ui/Button.js'
+import { IconButton } from './ui/Button.js'
 import { LinearProgress, Snackbar } from './ui/Feedback.js'
 import {
   AccountCircle,
-  Check,
   Edit as EditIcon,
-  Logout,
+  Home as HomeIcon,
   Mail,
-  Monitoring,
   Newspaper,
-  PhotoLibrary,
 } from './ui/icons.js'
-import { Divider, Group, Stack } from './ui/Layout.js'
+import { Stack } from './ui/Layout.js'
 import {
-  AccountMenu,
   Brand,
   Navigation,
   TopAppBar,
   type Destination,
 } from './ui/Navigation.js'
-import { Row, RowGlyph, RowText } from './ui/Row.js'
 import { Alert, Banner } from './ui/Surface.js'
-import { Text, Title } from './ui/Text.js'
 
-export type Screen =
-  'edit' | 'journal' | 'media' | 'messages' | 'stats' | 'account'
+export type Screen = 'home' | 'edit' | 'journal' | 'messages' | 'account'
 
-// L’ordre suit la fréquence d’usage. Arriver à dix signifierait que deux
-// d’entre eux auraient dû fusionner (`panel.md`) ; « Actualités » vient en
-// second parce qu’un site qui tient un journal y revient chaque jour, quand il
-// n’édite ses pages que de loin en loin. « Compte » est le seul qui ne soit
-// pas une destination de la navigation.
+// L’ordre va de l’état du site à ce qu’on y change, puis à ce qu’on y reçoit.
+// « Votre site » ne s’appelle pas « Accueil » : le client a déjà une page de ce
+// nom. « Compte » est le seul qui ne soit pas une destination de la navigation.
 export const SCREENS: readonly {
   readonly value: Screen
   readonly label: string
 }[] = [
-  { value: 'edit', label: 'Édition' },
+  { value: 'home', label: 'Votre site' },
+  { value: 'edit', label: 'Pages' },
   { value: 'journal', label: 'Actualités' },
-  { value: 'media', label: 'Médias' },
   { value: 'messages', label: 'Messages' },
-  { value: 'stats', label: 'Statistiques' },
   { value: 'account', label: 'Compte' },
 ]
 
 const ICONS: Readonly<Record<Screen, ReactNode>> = {
+  home: <HomeIcon />,
   edit: <EditIcon />,
   journal: <Newspaper />,
-  media: <PhotoLibrary />,
   messages: <Mail />,
-  stats: <Monitoring />,
   account: <AccountCircle />,
 }
 
 /**
- * Les écrans que ce site-là déclare. Deux peuvent manquer : la mesure
- * d’audience, et le journal. Un onglet qui mène à un écran vide vaut moins que
- * pas d’onglet du tout — et un client sans journal ignore que la fonction
- * existe.
+ * Les écrans que ce site-là déclare. Le journal peut manquer : un onglet qui
+ * mène à un écran vide vaut moins que pas d’onglet du tout, et un client sans
+ * journal ignore que la fonction existe.
  */
-export function screensFor(
-  capabilities: Capabilities,
-  journal: boolean,
-): typeof SCREENS {
-  return SCREENS.filter((screen) => {
-    if (screen.value === 'stats') return capabilities.analytics
-    if (screen.value === 'journal') return journal
-
-    return true
-  })
+export function screensFor(journal: boolean): typeof SCREENS {
+  return SCREENS.filter((screen) => screen.value !== 'journal' || journal)
 }
-
-/**
- * Les deux écrans où « Enregistrer » et « Mettre en ligne » ont un sens : ceux
- * qui tiennent un brouillon. Une médiathèque enregistre à chaque geste, et des
- * messages ne se mettent pas en ligne.
- */
-const WRITES = new Set<Screen>(['edit', 'journal'])
-
-/**
- * Les écrans qui tiennent dans la fenêtre plutôt que de la faire défiler. Ce
- * sont ceux qui portent un aperçu : la page ne défile pas sous lui, et il
- * prend toute la hauteur qu’elle laisse.
- */
-const FILLS = new Set<Screen>(['edit', 'journal', 'media', 'messages'])
-
-const ONLINE = new Intl.DateTimeFormat('fr-FR', {
-  dateStyle: 'short',
-  timeStyle: 'short',
-})
 
 export function Shell({
   payload,
   screen,
-  heading,
+  title,
+  support,
+  action,
+  fill,
   onScreen,
-  dirty,
-  busy,
   problems,
   refusal,
   issues,
@@ -140,17 +93,22 @@ export function Shell({
   publication,
   notice,
   onNoticeDone,
-  onSave,
-  onPublish,
-  onSignOut,
   children,
 }: {
   readonly payload: PanelPayload
   readonly screen: Screen
-  readonly heading: string
+  /** Ce que la barre nomme : l’écran, la page qu’on y choisit, un billet. */
+  readonly title: ReactNode
+  /** Ce qui règle l’aperçu, à côté de l’action. */
+  readonly support?: ReactNode | undefined
+  /** L’action de l’écran, et une seule. */
+  readonly action?: ReactNode | undefined
+  /**
+   * L’écran tient dans la fenêtre plutôt que de la faire défiler : la page ne
+   * défile pas sous un aperçu, qui prend toute la hauteur qu’elle laisse.
+   */
+  readonly fill: boolean
   readonly onScreen: (screen: Screen) => void
-  readonly dirty: boolean
-  readonly busy: boolean
   readonly problems: readonly string[]
   /** Ce que le refus annonce. Sans lui, il s’agit d’un enregistrement. */
   readonly refusal?: string | undefined
@@ -161,66 +119,28 @@ export function Shell({
   /** Ce qui vient de réussir, dit une fois. */
   readonly notice: string | undefined
   readonly onNoticeDone: () => void
-  readonly onSave: () => void
-  readonly onPublish: () => void
-  readonly onSignOut: () => void
   readonly children: ReactNode
 }) {
   const busyOnline = publication.running || publication.queued
-  const last = publication.last
-  const writes = WRITES.has(screen)
-
-  const destinations: readonly Destination<Screen>[] = screensFor(
-    payload.site.capabilities,
-    payload.journal !== undefined,
-  )
-    .filter((entry) => entry.value !== 'account')
-    .map((entry) => ({
-      value: entry.value,
-      label: entry.label,
-      icon: ICONS[entry.value],
-      pending: entry.value === 'messages' ? payload.unread : undefined,
-    }))
-
-  const account = (form?: 'nav') => (
-    <AccountMenu label="Réglages" form={form} current={screen === 'account'}>
-      <Stack gap="xs">
-        <div className="basalte-menu__note">
-          <Text role="label" tone="meta">
-            {payload.account}
-          </Text>
-        </div>
-        <Row current={screen === 'account'} onClick={() => onScreen('account')}>
-          <RowGlyph>{ICONS.account}</RowGlyph>
-          <RowText>Compte</RowText>
-        </Row>
-        <Divider />
-        <Row disabled={busy} onClick={onSignOut}>
-          <RowGlyph>
-            <Logout />
-          </RowGlyph>
-          <RowText>Se déconnecter</RowText>
-        </Row>
-      </Stack>
-    </AccountMenu>
-  )
+  const destination = (value: Screen, label: string): Destination<Screen> => ({
+    value,
+    label,
+    icon: ICONS[value],
+    pending: value === 'messages' ? payload.unread : undefined,
+  })
 
   const navigation = (form: 'side' | 'bottom') => (
     <Navigation
       form={form}
-      items={destinations}
+      items={screensFor(payload.journal !== undefined)
+        .filter((entry) => entry.value !== 'account')
+        .map((entry) => destination(entry.value, entry.label))}
       current={screen}
       onChange={onScreen}
       head={<Brand name={payload.site.name} />}
-      foot={account('nav')}
+      foot={destination('account', 'Compte')}
     />
   )
-
-  // L’écran ne se nomme devant le titre que lorsque le titre dit autre chose :
-  // une page, un billet. Sur « Médias », le fil se serait répété.
-  const context = SCREENS.find(
-    (entry) => entry.value === screen && entry.label !== heading,
-  )?.label
 
   return (
     <div className="basalte-shell">
@@ -228,42 +148,27 @@ export function Shell({
 
       <div className="basalte-shell__column">
         <TopAppBar
-          context={context}
-          title={
-            <Group gap="md" wrap>
-              <Title level={1} role="title">
-                {heading}
-              </Title>
-              <Publication publication={publication} />
-            </Group>
-          }
+          title={title}
           actions={
-            writes ? (
+            support === undefined && action === undefined ? undefined : (
               <>
-                <Button
-                  variant="secondary"
-                  disabled={!dirty}
-                  busy={busy}
-                  icon={dirty ? undefined : <Check />}
-                  onClick={onSave}
-                >
-                  {dirty ? 'Enregistrer' : 'Enregistré'}
-                </Button>
-                <Button
-                  variant="primary"
-                  disabled={busy}
-                  busy={busyOnline}
-                  onClick={onPublish}
-                >
-                  Mettre en ligne
-                </Button>
+                {support}
+                {action}
               </>
-            ) : undefined
+            )
           }
           tools={
             <>
               <Help key={screen} screen={screen} payload={payload} />
-              <span className="basalte-appbar__settings">{account()}</span>
+              <span className="basalte-appbar__account">
+                <IconButton
+                  label="Compte"
+                  aria-current={screen === 'account' ? 'page' : undefined}
+                  onClick={() => onScreen('account')}
+                >
+                  <AccountCircle />
+                </IconButton>
+              </span>
             </>
           }
         />
@@ -274,11 +179,14 @@ export function Shell({
             bord à l’autre et sous la barre, là où l’on peut relancer. Ce qui
             se corrige champ par champ reste dans la page, où le clic mène à
             l’endroit fautif. */}
-        {writes && last?.outcome === 'failed' && !busyOnline && (
-          <Alert title="La dernière mise en ligne n’a pas abouti">
-            {last.message}
-          </Alert>
-        )}
+        {screen !== 'home' &&
+          screen !== 'account' &&
+          publication.last?.outcome === 'failed' &&
+          !busyOnline && (
+            <Alert title="La dernière mise en ligne n’a pas abouti">
+              {publication.last.message}
+            </Alert>
+          )}
 
         {issues.length === 0 && problems.length > 0 && (
           <Alert title={refusal ?? 'Rien n’a été enregistré'}>
@@ -286,10 +194,7 @@ export function Shell({
           </Alert>
         )}
 
-        <main
-          className="basalte-main"
-          data-fill={FILLS.has(screen) ? 'true' : undefined}
-        >
+        <main className="basalte-main" data-fill={fill ? 'true' : undefined}>
           <Stack gap="region">
             {/* Chaque ligne mène au champ qu’elle nomme : le serveur sait
                 quelle section et quel champ, et une liste de phrases faisait
@@ -324,32 +229,6 @@ export function Shell({
 
       <Snackbar message={notice} onDone={onNoticeDone} />
     </div>
-  )
-}
-
-/**
- * L’état du site en ligne, en une marque à côté du titre. C’est la même sur
- * tous les écrans, et c’est là que le client vient vérifier que ce qu’il a
- * écrit est bien sorti.
- */
-function Publication({ publication }: { readonly publication: PublishState }) {
-  if (publication.running)
-    return <Badge dot="ink">Mise en ligne en cours…</Badge>
-  if (publication.queued)
-    return <Badge dot="ink">Mise en ligne en attente</Badge>
-
-  const last = publication.last
-
-  if (last === undefined) return <Badge tone="muted">Jamais mis en ligne</Badge>
-
-  return last.outcome === 'published' ? (
-    <Badge dot="online" tone="muted">
-      En ligne depuis le {ONLINE.format(last.at)}
-    </Badge>
-  ) : (
-    <Badge tone="refused">
-      Mise en ligne échouée le {ONLINE.format(last.at)}
-    </Badge>
   )
 }
 

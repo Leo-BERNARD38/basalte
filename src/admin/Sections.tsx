@@ -1,10 +1,9 @@
 // La liste des sections d’une page : ce qu’elle porte, dans quel ordre, et ce
 // qui ne paraît pas.
 //
-// On ne s’en sert plus pour choisir — l’aperçu le fait mieux, en montrant ce
-// qu’on désigne. Ce qu’elle garde est ce que l’aperçu ne peut pas dire : l’ordre
-// des sections, celles qui sont masquées et n’y paraissent donc pas, et celles
-// qu’un contrôle a refusées.
+// L’aperçu désigne une section en la montrant ; la liste dit ce qu’il ne peut
+// pas dire : l’ordre des sections, celles qui sont masquées et n’y paraissent
+// donc pas, et celles qu’un contrôle a refusées.
 //
 // Une entrée fixe — l’en-tête et le pied, la fiche de l’entreprise — porte des
 // emplacements, pas des sections : ni poignée, ni masquage, ni ajout.
@@ -15,8 +14,8 @@ import { useEditing } from './editing.js'
 import { SortableItem, SortableList } from './Sortable.js'
 import { Mark } from './ui/Badge.js'
 import { Button } from './ui/Button.js'
-import { DragIndicator, VisibilityOff, Add } from './ui/icons.js'
-import { Stack } from './ui/Layout.js'
+import { Add, ChevronRight, DragIndicator, VisibilityOff } from './ui/icons.js'
+import { Divider, Group, Stack } from './ui/Layout.js'
 import { Row, RowGlyph, RowStack, RowText } from './ui/Row.js'
 import { Empty } from './ui/Surface.js'
 import { Text } from './ui/Text.js'
@@ -30,6 +29,7 @@ export function Sections({
   onFocus,
   onDraft,
   onAdd,
+  onSearch,
 }: {
   readonly draft: Draft
   readonly types: readonly PanelBlockType[]
@@ -42,8 +42,27 @@ export function Sections({
   readonly onDraft: (draft: Draft) => void
   /** Demander une section de plus, avant celle-ci — vide : à la fin. */
   readonly onAdd: (before: string) => void
+  /** Ouvrir ce que les moteurs de recherche affichent de la page. */
+  readonly onSearch: () => void
 }) {
   const editing = useEditing()
+
+  const enter = (
+    <RowGlyph>
+      <ChevronRight />
+    </RowGlyph>
+  )
+
+  const search = (
+    <>
+      <Divider />
+      <Group>
+        <button type="button" className="basalte-link" onClick={onSearch}>
+          Titre et description pour Google
+        </button>
+      </Group>
+    </>
+  )
 
   if (fixed) {
     return (
@@ -55,8 +74,8 @@ export function Sections({
             wrong={wrong.has(section.id)}
             onClick={() => onFocus(section.id)}
           >
-            <RowGlyph />
             <RowText>{labelOf(types, section.type)}</RowText>
+            {enter}
           </Row>
         ))}
       </Stack>
@@ -78,6 +97,7 @@ export function Sections({
         >
           Ajouter une section
         </Button>
+        {search}
       </Stack>
     )
   }
@@ -140,6 +160,7 @@ export function Sections({
                         masquée
                       </Mark>
                     )}
+                    {enter}
                   </Row>
                 )}
               </SortableItem>
@@ -151,6 +172,7 @@ export function Sections({
       <Button variant="ghost" icon={<Add />} onClick={() => onAdd('')}>
         Ajouter une section
       </Button>
+      {search}
     </Stack>
   )
 }

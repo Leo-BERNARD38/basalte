@@ -1,21 +1,18 @@
-// Où un média sert dans le site, entrée par entrée — et les lignes qui y
-// mènent.
+// Où un média sert dans le site, entrée par entrée.
 //
-// Le serveur ne rend que le nombre d’emplois, et un nombre ne mène nulle part.
+// Le serveur ne rend que le nombre d’emplois, et un nombre ne nomme rien.
 // Le panel, lui, a déjà sous la main les pages, les billets, les deux entrées
 // qui n’en sont pas, et la description des champs de chaque section : le même
-// parcours dit donc où une image est posée, et la ligne y mène.
+// parcours dit donc où une image est posée.
 
 import type { FieldDescription } from '../fields/describe.js'
 import type { PanelPayload } from '../server/panel.js'
 import { asidesOf } from './asides.js'
-import { ChevronRight } from './ui/icons.js'
 import { Stack } from './ui/Layout.js'
-import { Row, RowGlyph, RowText } from './ui/Row.js'
 import { Eyebrow, Text } from './ui/Text.js'
 
 export type Place = {
-  /** L’entrée à ouvrir : une page, l’en-tête et le pied, ou un billet. */
+  /** L’entrée : une page, l’en-tête et le pied, ou un billet. */
   readonly entry: string
   readonly label: string
   readonly kind: 'page' | 'post'
@@ -95,18 +92,16 @@ function used(
   })
 }
 
-/** Les entrées où le média est posé, chacune menant à ce qu’elle nomme. */
+/** Les entrées où le média est posé. */
 export function Places({
   title = 'Utilisée dans',
   places,
   none,
-  onOpen,
 }: {
   readonly title?: string | undefined
   readonly places: readonly Place[]
   /** Ce qui se lit quand rien ne l’emploie : l’absence se dit, elle aussi. */
   readonly none: string
-  readonly onOpen: (place: Place) => void
 }) {
   return (
     <Stack gap="sm">
@@ -118,15 +113,9 @@ export function Places({
       ) : (
         <Stack gap="xs">
           {places.map((place) => (
-            <Row
-              key={`${place.kind}-${place.entry}`}
-              onClick={() => onOpen(place)}
-            >
-              <RowText>{place.label}</RowText>
-              <RowGlyph>
-                <ChevronRight />
-              </RowGlyph>
-            </Row>
+            <Text key={`${place.kind}-${place.entry}`} role="label">
+              {place.label}
+            </Text>
           ))}
         </Stack>
       )}

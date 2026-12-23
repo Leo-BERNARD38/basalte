@@ -4,7 +4,7 @@
 // à la lecture, refus d’un contenu invalide à l’enregistrement, commit à chaque
 // écriture (D17, D60, D62). Comme lui, elle n’est pas une page — pas de route,
 // pas de métadonnées, pas de sections à ajouter — et elle s’ouvre depuis
-// « Édition » plutôt que depuis un sixième écran (D63).
+// « Pages » plutôt que depuis un écran à elle (D63).
 //
 // Le brouillon prend la forme d’une section unique : le suivi des modifications
 // non enregistrées, la confirmation avant de quitter et le refus d’un contenu

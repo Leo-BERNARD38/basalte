@@ -1,5 +1,5 @@
-// La grille de la médiathèque et le téléversement, partagés par l’écran
-// « Médias » et par le choix d’une image depuis un champ.
+// La grille de la médiathèque et le téléversement, tels que la fenêtre
+// « Choisir une image » les compose.
 //
 // La vignette ne porte que l’image : sa description, ses dimensions et les
 // endroits où elle sert se lisent dans le panneau de droite, sur celle qu’on
@@ -44,20 +44,14 @@ export function preview(entry: MediaSummary): string {
 export function MediaGrid({
   media,
   selected,
-  columns,
   flag,
-  slot,
   empty,
   onSelect,
 }: {
   readonly media: readonly MediaSummary[]
   readonly selected: string
-  /** Six colonnes sur l’écran, quatre dans la fenêtre, qui est plus étroite. */
-  readonly columns: 4 | 6
   /** Ce qu’une vignette dit d’elle-même sans qu’on la choisisse. */
   readonly flag?: ((entry: MediaSummary) => string | undefined) | undefined
-  /** L’emplacement vide qui ferme la grille. */
-  readonly slot?: ReactNode | undefined
   readonly empty: ReactNode
   readonly onSelect: (key: string) => void
 }) {
@@ -66,7 +60,7 @@ export function MediaGrid({
   if (media.length === 0) return <>{empty}</>
 
   return (
-    <div className="basalte-tiles" data-cols={columns}>
+    <div className="basalte-tiles">
       {media.map((entry) => {
         const marked = flag?.(entry)
 
@@ -101,16 +95,8 @@ export function MediaGrid({
           </button>
         )
       })}
-      {slot}
     </div>
   )
-}
-
-export function usageLabel(usage: number): string {
-  if (usage === 0) return 'Jamais utilisée'
-  if (usage === 1) return 'Utilisée une fois'
-
-  return `Utilisée ${usage} fois`
 }
 
 type Chosen = {

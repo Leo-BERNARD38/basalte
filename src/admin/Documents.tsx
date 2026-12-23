@@ -1,5 +1,5 @@
-// La liste des documents et leur téléversement, partagés par l’écran
-// « Médias » et par le choix d’un document depuis un champ.
+// La liste des documents, leur téléversement, et ce que dit celui qu’on a
+// choisi : la fenêtre qui s’ouvre depuis un champ les réunit (D233).
 //
 // Un document n’a rien à décrire : il n’est jamais affiché, seulement
 // téléchargé. Le nom du fichier est donc tout ce que le client voit, et c’est
@@ -16,8 +16,8 @@ import { Button } from './ui/Button.js'
 import { Group, Spacer, Stack } from './ui/Layout.js'
 import { Modal } from './ui/Overlay.js'
 import { Row, RowText } from './ui/Row.js'
-import { Card, CardBody, Empty } from './ui/Surface.js'
-import { Mono, Text, Title } from './ui/Text.js'
+import { Card } from './ui/Surface.js'
+import { Text } from './ui/Text.js'
 
 export function DocumentList({
   documents,
@@ -49,13 +49,6 @@ export function DocumentList({
       ))}
     </Stack>
   )
-}
-
-function usageLabel(usage: number): string {
-  if (usage === 0) return 'jamais utilisé'
-  if (usage === 1) return 'utilisé une fois'
-
-  return `utilisé ${usage} fois`
 }
 
 export function DocumentUploadButton({
@@ -110,39 +103,26 @@ export function DocumentUploadButton({
   )
 }
 
-/**
- * Les deux colonnes de l’onglet « Documents » : la liste, et ce que le
- * document choisi porte. Elles se posent dans la grille de l’écran, qui tient
- * déjà la liste des images et leur panneau.
- */
-export function DocumentPanel({
-  documents,
-  selected,
-  searching,
+/** Le document choisi : l’ouvrir, voir où il sert, le supprimer. */
+export function DocumentDetail({
+  entry,
   places,
-  onSelect,
-  onOpen,
-  onChanged,
+  held,
+  onDeleted,
   onError,
 }: {
-  readonly documents: readonly DocumentSummary[]
-  readonly selected: string
-  /** Une liste vide ne dit pas la même chose selon qu’on cherche ou non. */
-  readonly searching: boolean
+  readonly entry: DocumentSummary
   readonly places: readonly Place[]
-  readonly onSelect: (key: string) => void
-  readonly onOpen: (place: Place) => void
-  readonly onChanged: () => void
+  /** Le champ ouvert y mène déjà : le supprimer viderait ce champ. */
+  readonly held: boolean
+  readonly onDeleted: () => void
   readonly onError: (message: string) => void
 }) {
   const [busy, setBusy] = useState(false)
   const [asked, setAsked] = useState(false)
-
-  const entry = documents.find((item) => item.key === selected)
+  const used = entry.usage > 0 || held
 
   const drop = async () => {
-    if (entry === undefined) return
-
     setAsked(false)
     setBusy(true)
 
@@ -150,119 +130,65 @@ export function DocumentPanel({
 
     setBusy(false)
 
-    if (answer.ok) {
-      onSelect('')
-      onChanged()
-      return
-    }
-
-    onError(answer.message)
+    if (answer.ok) onDeleted()
+    else onError(answer.message)
   }
 
   return (
-    <>
-      <Card fill>
-        <CardBody>
-          <DocumentList
-            documents={documents}
-            selected={selected}
-            empty={
-              searching ? (
-                <Empty
-                  title="Aucun document ne répond à cette recherche"
-                  note="La recherche porte sur le nom du fichier."
-                />
-              ) : (
-                <Empty
-                  title="Aucun document pour l’instant"
-                  note="Ajoutez-en un : les sections qui proposent un téléchargement pourront y mener."
-                />
-              )
-            }
-            onSelect={onSelect}
-          />
-        </CardBody>
-      </Card>
+    <Card nested>
+      <Stack gap="lg">
+        <Places
+          title="Utilisé dans"
+          places={places}
+          none="Aucune page n’y mène pour l’instant."
+        />
 
-      <Card fill className="basalte-aside">
-        <CardBody>
-          {entry === undefined ? (
-            <Empty
-              title="Aucun document choisi"
-              note="Cliquez une ligne : son poids, les pages qui y mènent et sa suppression s’ouvrent ici."
-            />
-          ) : (
-            <>
-              <Stack>
-                <Title role="title">{entry.name}</Title>
+        <Group gap="md" wrap>
+          <a
+            className="basalte-link"
+            href={documentUrl(entry.key)}
+            download={entry.name}
+          >
+            Télécharger
+          </a>
+          <Spacer />
+          <Button
+            variant="ghost"
+            tone="danger"
+            size="sm"
+            busy={busy}
+            disabled={used}
+            onClick={() => setAsked(true)}
+          >
+            Supprimer
+          </Button>
+        </Group>
+        {used && (
+          <Text tone="meta" role="label">
+            Il est utilisé : retirez-le d’abord de la page pour le supprimer.
+          </Text>
+        )}
+      </Stack>
 
-                <Mono>
-                  {documentWeight(entry.bytes)} · {usageLabel(entry.usage)}
-                </Mono>
-
-                <Group>
-                  <a
-                    className="basalte-link"
-                    href={documentUrl(entry.key)}
-                    download={entry.name}
-                  >
-                    Télécharger ce document
-                  </a>
-                </Group>
-
-                <Places
-                  title="Utilisé dans"
-                  places={places}
-                  none="Aucune page n’y mène pour l’instant."
-                  onOpen={onOpen}
-                />
-
-                <Stack gap="xs">
-                  <Group>
-                    <Button
-                      tone="danger"
-                      busy={busy}
-                      disabled={entry.usage > 0}
-                      onClick={() => setAsked(true)}
-                    >
-                      Supprimer ce document
-                    </Button>
-                  </Group>
-                  {entry.usage > 0 && (
-                    <Text tone="meta" role="label">
-                      Une section y mène : retirez-le d’abord de la page.
-                    </Text>
-                  )}
-                </Stack>
-              </Stack>
-
-              <Modal
-                opened={asked}
-                title="Supprimer ce document"
-                onClose={() => setAsked(false)}
-                foot={
-                  <>
-                    <Spacer />
-                    <Button onClick={() => setAsked(false)}>Le garder</Button>
-                    <Button
-                      variant="primary"
-                      tone="danger"
-                      onClick={() => void drop()}
-                    >
-                      Supprimer
-                    </Button>
-                  </>
-                }
-              >
-                <Text tone="muted">
-                  « {entry.name} » sera effacé du dépôt. Les liens qui y
-                  menaient ne mèneront plus nulle part.
-                </Text>
-              </Modal>
-            </>
-          )}
-        </CardBody>
-      </Card>
-    </>
+      <Modal
+        opened={asked}
+        title="Supprimer ce document"
+        onClose={() => setAsked(false)}
+        foot={
+          <>
+            <Spacer />
+            <Button onClick={() => setAsked(false)}>Le garder</Button>
+            <Button variant="primary" tone="danger" onClick={() => void drop()}>
+              Supprimer
+            </Button>
+          </>
+        }
+      >
+        <Text tone="muted">
+          « {entry.name} » sera effacé définitivement. Il n’est gardé nulle part
+          ailleurs.
+        </Text>
+      </Modal>
+    </Card>
   )
 }
