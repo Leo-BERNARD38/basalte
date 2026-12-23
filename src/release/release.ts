@@ -197,23 +197,35 @@ export async function planRelease(
     }
   }
 
-  const written = readNote(to, await readFile(path.join(cwd, note), 'utf8'))
+  const text = await readFile(path.join(cwd, note), 'utf8')
+  const refused = refusedNote(last, to, text)
 
-  if (written.action === 'inconnue') {
-    return {
-      kind: 'blocked',
-      reason: `« ${note} » ne dit pas son action requise : la ligne « **Action requise :** » vaut aucune, automatique ou manuelle, et rien d’autre.`,
-    }
+  if (refused !== undefined) return { kind: 'blocked', reason: refused }
+
+  return {
+    kind: 'ready',
+    release: { ...release, action: readNote(to, text).action },
+  }
+}
+
+/** Ce qui empêche cette note d’être publiée sous ce numéro, ou rien. */
+export function refusedNote(
+  last: string,
+  to: string,
+  text: string,
+): string | undefined {
+  const { action } = readNote(to, text)
+  const note = noteFile(to)
+
+  if (action === 'inconnue') {
+    return `« ${note} » ne dit pas son action requise : la ligne « **Action requise :** » vaut aucune, automatique ou manuelle, et rien d’autre.`
   }
 
-  if (written.action === 'manuelle' && !isMajor(last, to)) {
-    return {
-      kind: 'blocked',
-      reason: `« ${note} » demande une action manuelle : un site existant a quelque chose à toucher, et cela se publie en majeure, pas en v${to}.`,
-    }
+  if (action === 'manuelle' && !isMajor(last, to)) {
+    return `« ${note} » demande une action manuelle : un site existant a quelque chose à toucher, et cela se publie en majeure, pas en v${to}.`
   }
 
-  return { kind: 'ready', release: { ...release, action: written.action } }
+  return undefined
 }
 
 export async function applyRelease(

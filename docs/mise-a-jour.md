@@ -64,8 +64,22 @@ tombe — chez un client, après avoir écrit son dépôt. Il refuse donc désor
 avant d'écrire quoi que ce soit, en nommant le tag manquant. `--no-install`
 reste le moyen d'engendrer un dépôt sans l'installer.
 
-C'est pourquoi la publication n'est pas une suite de commandes à retenir, mais
-une commande à elle seule (D142) :
+**Une fusion dans `main` publie** (D240). La pull request porte la note de sa
+version, `notes/vX.Y.Z.md` ; à l'arrivée dans `main`, la CI joue
+`basalte release --pending`, qui y lit le numéro et déroule tout ce qui suit.
+
+- Sur la pull request, le contrôle « version » dit ce que la fusion publiera. Il
+  est rouge quand du code livré change et qu'aucune note ne l'annonce.
+- Une fusion qui ne touche que la documentation, les tests ou l'outillage ne
+  publie rien, et n'a pas de note à porter.
+- Un échec laisse `main` intact et sans tag. Relancer le job suffit quand la
+  cause était passagère.
+
+Aucun site ne bouge pour autant : chacun monte de version quand on le lui
+demande, par `npm run update` puis `deploy`.
+
+Le même geste se joue à la main, en une commande (D142) — c'est elle qui ébauche
+la note :
 
 ```bash
 basalte release minor
