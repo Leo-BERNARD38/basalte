@@ -255,6 +255,16 @@ export default function Panel({ site }: { readonly site: string }) {
   }, [appearance])
 
   const chooseAppearance = (next: Appearance) => {
+    // Toutes les couleurs changent à la fois : les faire glisser ensemble
+    // brouille l’écran, elles basculent donc d’un coup.
+    const root = document.documentElement
+
+    root.toggleAttribute('data-switching', true)
+    requestAnimationFrame(() =>
+      requestAnimationFrame(() =>
+        root.toggleAttribute('data-switching', false),
+      ),
+    )
     setAppearance(next)
     writeAppearance(window.localStorage, next)
   }

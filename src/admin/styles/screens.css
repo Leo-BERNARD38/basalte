@@ -30,6 +30,7 @@
 
 /* Le cadre calme autour de la seule couleur vive de l’écran. */
 .basalte-stage__screen {
+  position: relative;
   display: flex;
   min-height: 0;
   flex: 1;
@@ -48,15 +49,26 @@
   max-width: 100%;
 }
 
-/* La phrase qui dit que l’aperçu est en retard sur ce qu’on écrit. Elle est
-   dans le cadre : c’est l’aperçu qu’elle qualifie, pas la
-   page. */
+/* La phrase qui dit que l’aperçu est en retard sur ce qu’on écrit. Elle flotte
+   au pied du cadre : posée dans le flux, elle poussait la page à la première
+   lettre tapée. Elle ne prend pas le clic, qui est pour la section dessous. */
 .basalte-stage__note {
-  flex-shrink: 0;
+  position: absolute;
+  z-index: 1;
+  bottom: var(--panel-space-lg);
+  left: 50%;
+  max-width: calc(100% - 2 * var(--panel-space-lg));
   padding: var(--panel-space-sm) var(--panel-space-md);
-  border-bottom: 1px solid var(--panel-color-border);
-  background: var(--panel-color-canvas);
+  border: 1px solid var(--panel-color-border);
+  border-radius: var(--panel-radius-sm);
+  animation: basalte-rise-centered var(--panel-motion-base)
+    var(--panel-motion-out);
+  background: var(--panel-color-surface);
+  box-shadow: var(--panel-shadow-md);
   font-size: var(--panel-text-caption);
+  pointer-events: none;
+  transform: translateX(-50%);
+  white-space: nowrap;
 }
 
 /* Rien à montrer : le vide occupe le cadre plutôt que de se tasser en haut. */
@@ -89,6 +101,18 @@
   border: 0;
   background: var(--panel-color-surface);
   transform-origin: top left;
+}
+
+.basalte-stage__frame[data-first='true'] {
+  transition: opacity var(--panel-motion-base) var(--panel-motion-ease);
+}
+
+/* Une page qui charge attend sous celle qu’on regarde, à sa taille, sans se
+   voir ni se toucher. La première se découvre en fondu. */
+.basalte-stage__frame[data-pending='true'],
+.basalte-hero__window > iframe[data-pending='true'] {
+  opacity: 0;
+  pointer-events: none;
 }
 
 /* Le rendu bureau est demandé à sa largeur d’écran, puis réduit à l’échelle
@@ -215,6 +239,12 @@
   padding: var(--panel-space-xxl);
 }
 
+.basalte-hero__state {
+  display: flex;
+  flex-direction: column;
+  gap: var(--panel-space-md);
+}
+
 .basalte-hero__title {
   font-size: clamp(
     var(--panel-text-headline),
@@ -284,6 +314,7 @@
   border: 0;
   transform: scale(var(--hero-scale));
   transform-origin: top left;
+  transition: opacity var(--panel-motion-slow) var(--panel-motion-ease);
   pointer-events: none;
 }
 
@@ -346,6 +377,16 @@
   .basalte-shortcut:hover {
     border-color: var(--panel-color-control);
   }
+
+  .basalte-shortcut:hover > svg:last-child,
+  .basalte-post:hover > svg {
+    transform: translateX(var(--panel-space-xxs));
+  }
+}
+
+.basalte-shortcut > svg:last-child,
+.basalte-post > svg {
+  transition: transform var(--panel-motion-fast) var(--panel-motion-out);
 }
 
 /* Le grand chiffre des visites, et le seul du panel. */
@@ -823,8 +864,29 @@
   }
 }
 
+/* Le tiroir vient du bord où il se tient. */
+@keyframes basalte-enter {
+  from {
+    opacity: 0;
+    transform: translateX(var(--panel-space-xxl));
+  }
+}
+
+/* Un menu sort du bouton qui l’a ouvert : il grandit depuis son coin. */
+@keyframes basalte-unfold {
+  from {
+    opacity: 0;
+    transform: scale(0.96);
+  }
+}
+
 .basalte-menu {
-  animation: basalte-rise var(--panel-motion-base) var(--panel-motion-out);
+  animation: basalte-unfold var(--panel-motion-fast) var(--panel-motion-out);
+}
+
+/* Un état qui en remplace un autre au même endroit. */
+.basalte-hero__state {
+  animation: basalte-appear var(--panel-motion-base) var(--panel-motion-ease);
 }
 
 .basalte-scrim {
@@ -844,6 +906,12 @@
    pas apparaître d’un coup au milieu de ce qu’on lisait. */
 .basalte-banner {
   animation: basalte-appear var(--panel-motion-base) var(--panel-motion-ease);
+}
+
+[data-switching] *,
+[data-switching] *::before,
+[data-switching] *::after {
+  transition: none !important;
 }
 
 /* Un système réglé sur « moins de mouvement » n’en garde que deux : les
@@ -883,8 +951,8 @@
   /* L’aperçu prend l’écran, et le volet vient par-dessus lui, au bord de
      fin, à la largeur qu’il a ancré : l’aperçu reste visible à côté, et un
      formulaire ne s’étire pas sur toute la largeur. Jamais par-dessus la
-     barre d’application, où « Enregistrer » et « Mettre en ligne » vivent à
-     la même place partout : il se pose dans son écran, en
+     barre d’application, où l’action de l’écran vit à la même place partout :
+     il se pose dans son écran, en
      `position: absolute`, jamais sur la fenêtre. Il flotte, et c’est ce qui
      lui vaut l’ombre. Le volet ne se démonte pas pour autant : c’est la
      seule règle qui change de forme, pas l’arbre. */
@@ -895,6 +963,7 @@
     width: min(100%, var(--panel-width-aside));
     background: var(--panel-color-surface);
     box-shadow: var(--panel-shadow-lg);
+    animation: basalte-enter var(--panel-motion-base) var(--panel-motion-out);
   }
 
   .basalte-inspector[data-open='false'] {
@@ -978,6 +1047,7 @@
     position: static;
     display: flex;
     width: auto;
+    animation: none;
     box-shadow: none;
   }
 
@@ -1030,11 +1100,5 @@
     max-width: none;
     transform: none;
     animation-name: basalte-rise;
-  }
-
-  /* Les contrôles prennent la cible tactile sous un pointeur grossier ; le
-     sélecteur de langue la prend ici, sur un téléphone. */
-  .basalte-selector {
-    min-height: var(--panel-control-touch);
   }
 }

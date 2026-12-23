@@ -8,7 +8,7 @@
 // Ce qu’il a lu la dernière fois reste affiché pendant qu’il relit : revenir ici
 // ne fait pas attendre, et rien ne saute.
 
-import { useEffect, type ReactNode } from 'react'
+import { useEffect, useState, type ReactNode } from 'react'
 
 import type { PublishState } from '../publish/publish.js'
 import type { LeadSummary, PanelPayload } from '../server/panel.js'
@@ -68,6 +68,8 @@ export function Home({
   readonly onSignedOut: (message: string) => void
 }) {
   const measured = payload.site.capabilities.analytics
+  /** La vignette ne se montre qu’une fois peinte. */
+  const [painted, setPainted] = useState(false)
 
   useEffect(() => {
     const read = async () => {
@@ -109,11 +111,13 @@ export function Home({
     <div className="basalte-home">
       <Card className="basalte-hero">
         <div className="basalte-hero__text" aria-live="polite">
-          <span className="basalte-hero__mark" data-tone={standing.tone}>
-            {standing.mark}
-          </span>
-          <Title className="basalte-hero__title">{standing.title}</Title>
-          <Text tone="muted">{standing.note}</Text>
+          <div key={standing.title} className="basalte-hero__state">
+            <span className="basalte-hero__mark" data-tone={standing.tone}>
+              {standing.mark}
+            </span>
+            <Title className="basalte-hero__title">{standing.title}</Title>
+            <Text tone="muted">{standing.note}</Text>
+          </div>
 
           <Group className="basalte-hero__action">
             {standing.gesture === 'visit' ? (
@@ -155,6 +159,8 @@ export function Home({
               title="Votre site"
               tabIndex={-1}
               loading="lazy"
+              data-pending={painted ? undefined : 'true'}
+              onLoad={() => setPainted(true)}
               inert
             />
           </div>

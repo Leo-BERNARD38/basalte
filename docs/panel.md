@@ -524,6 +524,8 @@ suit son contenu quand la liste se réordonne, jamais son rang.
 L'aperçu montre **le dernier enregistrement** : c'est ce que le dépôt contient,
 donc ce qui partira en ligne. Tant que des modifications ne le sont pas,
 l'écran le dit et le cadre se recharge au premier enregistrement réussi.
+La page neuve se charge sous celle qu'on regarde et prend sa place une fois
+prête, à la même hauteur (D239).
 Modifier le texte directement dans l'aperçu demande une route de rendu qui
 accepte un contenu en transit — ce n'est pas fait.
 

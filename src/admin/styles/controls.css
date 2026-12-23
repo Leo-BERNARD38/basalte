@@ -25,7 +25,13 @@
   transition:
     background-color var(--panel-motion-fast) var(--panel-motion-ease),
     border-color var(--panel-motion-fast) var(--panel-motion-ease),
-    color var(--panel-motion-fast) var(--panel-motion-ease);
+    color var(--panel-motion-fast) var(--panel-motion-ease),
+    transform var(--panel-motion-fast) var(--panel-motion-out);
+}
+
+/* Un bouton répond au doigt avant de répondre au serveur. */
+.basalte-button:not(:disabled):active {
+  transform: scale(0.98);
 }
 
 /* L’icône qui précède le libellé recule d’un pixel ou deux : un glyphe a
@@ -438,6 +444,11 @@ textarea.basalte-input {
 @media (pointer: coarse) {
   .basalte-button,
   .basalte-segmented {
+    min-height: var(--panel-control-touch);
+  }
+
+  /* Seul sur sa ligne, un lien prend la hauteur d’un doigt. */
+  .basalte-group > .basalte-link:only-child {
     min-height: var(--panel-control-touch);
   }
 
